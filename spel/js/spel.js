@@ -180,13 +180,14 @@ function ritaVarld(){
     if(rum.typ === 'sal'){ const i = rum.i, ss = s.sal[i], r = R.sal[i], n = r.plats.reduce((a, rad) => a + rad.filter(q => q && q.lage === 'sitter').length, 0), cap = VA.platser(i);
       if(r.lage === 'film'){ rekt(sx(1), sy(rum.y0), 9 * TS, 6 * TS, 'rgba(24,12,34,.42)'); rekt(sx(1), sy(rum.y0), 9 * TS, 10, 'rgba(255,241,214,.10)'); }
       const namn = L(['Screen {0}', 'Salong {0}'], i + 1) + ' · ' + L(r.film.namn);
+      rekt(sx(1), sy(rum.y0) + 2, 9 * TS, 24, 'rgba(42,28,30,.82)'); rekt(sx(1), sy(rum.y0) + 26, 9 * TS, 2, 'rgba(42,28,30,.4)');   // K5: namnraden läses alltid, även över publiken
       text(namn, sx(1) + 6, sy(rum.y0) + 14, { size: 12, bold: true, farg: C.gradde, kant: C.mork, max: 8.6 * TS - 70 });
       text(r.lage === 'film' ? tidText(VA.filmTid(i) - r.t) : n + '/' + cap, sx(10) - 6, sy(rum.y0) + 14, { size: 12, bold: true, farg: r.lage === 'film' ? C.guldL : C.gradde, kant: C.mork, align: 'right' });
       // tryckytor: hela salongen (ruta eller städa) och duken (starta filmen)
       yta('sal-' + i, sx(1), yv + 64, 9 * TS, 6 * TS, () => { if(ss.dricks || ss.smuts){ VA.stada(i); VA.spara(); } else if(!guideAktiv()) A.oppna('salong', { i }); }, { lager: 0 });
       if(ss.dricks > 0 && r.lage !== 'film'){ const by = sy(rum.y0 + 3) - 20 - Math.abs(Math.sin(X.t * 3.2)) * 8; skylt(sx(5.5) - 44, by, 88, 34, { fyll: C.sammet }); ik('kvast', sx(5.5) - 40, by + 3); ik('mynt', sx(5.5) - 12, by + 3); text(fmt(ss.dricks), sx(5.5) + 16, by + 17, { size: 12, bold: true, farg: C.gradde, max: 26 }); }
       if(r.lage === 'in' && n > 0){ const bw = 108, bx = sx(5.5) - bw / 2, by = yv + 14; knapp('duk-' + i, bx, by, bw, 36, L(['Start film', 'Starta filmen']), () => { VA.startaFilm(i, true); }, { farg: 'guld', size: 13, lager: 0 }); }
-    } else if(rum.typ !== 'lobby'){ const d = D.RUM[rum.typ]; text(L(d.namn), sx(1) + 6, sy(rum.y0) + 14, { size: 12, bold: true, farg: C.gradde, kant: C.mork });
+    } else if(rum.typ !== 'lobby'){ const d = D.RUM[rum.typ]; rekt(sx(1), sy(rum.y0) + 2, 9 * TS, 24, 'rgba(42,28,30,.82)'); text(L(d.namn), sx(1) + 6, sy(rum.y0) + 14, { size: 12, bold: true, farg: C.gradde, kant: C.mork });
       const per = d.ink * D.NIVAMULT[s.niva]; text('+' + fmt(per * 60) + ' / min', sx(10) - 6, sy(rum.y0) + 14, { size: 12, bold: true, farg: C.guldL, kant: C.mork, align: 'right' }); }
   }
   // tryckytor i lobbyn: sakerna
@@ -199,7 +200,8 @@ function ritaVarld(){
     if(e.typ === 'damm'){ const f = Math.min(3, Math.floor(e.t * 7)); g.globalAlpha = Math.max(0, 1 - e.t / 0.6); rit(G.damm(f), x - 20, y - 16); g.globalAlpha = 1; }
     else if(e.typ === 'glimt'){ if(Math.floor(e.t * 10) % 2 === 0) rit(G.glimt(), x - 7, y - 7); }
     else if(e.typ === 'tal'){ g.globalAlpha = Math.max(0, Math.min(1, 2 - e.t * 2.2)); text(e.s, x, y - e.t * 40, { size: e.stor ? 16 : 13, bold: true, farg: e.c, kant: C.mork, align: 'center' }); if(e.stj) ikL('stjarna', x + textBredd(e.s, 16, true) / 2 + 2, y - e.t * 40 - 10); g.globalAlpha = 1; } }
-  for(const p of X.prat){ const a = p.g; rit(G.pratbubbla(p.tecken), sx(a.x) - 4, sy(a.y) - 62 - (1.3 - p.t) * 10); }
+  // publikens bubblor hålls under salongens namnrad
+  for(const p of X.prat){ const a = p.g, rum = a.sal >= 0 ? VA.salRum(a.sal) : null; let by = sy(a.y) - 62 - (1.3 - p.t) * 10; if(rum) by = Math.max(by, sy(rum.y0) + 30); rit(G.pratbubbla(p.tecken), sx(a.x) - 4, by); }
 }
 const PERS = [{ hud: 1, har: 3, fris: 1, troja: 0, byxa: 0 }, { hud: 3, har: 1, fris: 0, troja: 0, byxa: 0 }, { hud: 0, har: 4, fris: 0, troja: 0, byxa: 0 }];
 const RUMLOOK = [{ hud: 0, har: 2, fris: 1, troja: 4, byxa: 0 }, { hud: 2, har: 1, fris: 2, troja: 1, byxa: 3 }, { hud: 4, har: 1, fris: 0, troja: 6, byxa: 1 }, { hud: 1, har: 3, fris: 3, troja: 3, byxa: 2 }, { hud: 3, har: 0, fris: 1, troja: 2, byxa: 0 }];
