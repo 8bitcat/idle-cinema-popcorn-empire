@@ -2,6 +2,9 @@
 node_modules/
 dist/
 build/
-*.ipa
-.build/
+www/
+*.log
+.tmp-*
+ios/App/build/
 .secrets/
+spel/bilder/

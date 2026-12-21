@@ -1,0 +1,77 @@
+// Spelar igenom Idle Cinema som en ny spelare i iPhone-storlek (390×844, notch) och tar bilder av alla skärmar.
+// node spel/testa.cjs [--lang de] [--snabb]   → bilderna hamnar i spel/bilder/ (git ignorerar dem).
+// Guiden spelas genom att trycka på de riktiga tryckytorna (window.SPEL.kn()), inte på fasta koordinater.
+const fs = require('fs'), path = require('path'), http = require('http');
+const { chromium } = require('D:/Qisy/QISYFrontend/QISYFrontend-1/node_modules/playwright');
+const ROT = __dirname, UT = path.join(ROT, 'bilder');
+const arg = (n) => { const i = process.argv.indexOf(n); return i > 0 ? process.argv[i + 1] : null; };
+const LANG = arg('--lang') || 'sv', SNABB = process.argv.includes('--snabb');
+const TYP = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.png': 'image/png', '.json': 'application/json', '.m4a': 'audio/mp4', '.ttf': 'font/ttf' };
+setTimeout(() => { console.error('tidsgräns'); process.exit(2); }, 300000);
+const srv = http.createServer((q, s) => { const f = path.join(ROT, decodeURIComponent(q.url.split('?')[0])); if(!f.startsWith(ROT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()){ s.writeHead(404); return s.end(); }
+  s.writeHead(200, { 'Content-Type': TYP[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(s); }).listen(0, '127.0.0.1', async () => {
+  const port = srv.address().port; fs.mkdirSync(UT, { recursive: true });
+  for(const f of fs.readdirSync(UT)) if(f.startsWith(LANG + '-')) fs.unlinkSync(path.join(UT, f));
+  const b = await chromium.launch({ channel: 'msedge' }), p = await b.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: SNABB ? 1 : 2 }), fel = [];
+  p.on('pageerror', e => fel.push(String(e.stack || e))); p.on('console', m => { if(m.type() === 'error' && !/Failed to load resource|ERR_NAME|net::/.test(m.text())) fel.push(m.text()); });
+  await p.goto(`http://127.0.0.1:${port}/index.html?lang=${LANG}&testkop=1&testnotis=1&notch=1`);
+  await p.evaluate(() => localStorage.clear()); await p.reload();
+  await p.waitForFunction(() => window.SPEL, null, { timeout: 60000 });
+  let n = 0; const bild = async (namn) => { n++; await p.waitForTimeout(300); await p.screenshot({ path: path.join(UT, LANG + '-' + String(n).padStart(2, '0') + '-' + namn + '.png') }); };
+  const kn = () => p.evaluate(() => window.SPEL.kn());
+  const tryck = async (re, vant = 300) => {
+    const k = (await kn()).find(k => re.test(k.id || ''));
+    if(!k){ fel.push(`hittar ingen tryckyta ${re} (finns: ${(await kn()).map(k => k.id).join(', ')})`); return false; }
+    await p.mouse.click(k.x + k.w / 2, k.y + k.h / 2); await p.waitForTimeout(vant); return true;
+  };
+  const S = () => p.evaluate(() => { const s = window.SPEL.S(), R = window.SPEL.R(); return { steg: s.guide.steg, klar: s.guide.klar, mynt: Math.floor(s.mynt), dia: s.dia, saker: s.saker.length, folk: R.folk.length, modal: R.modal && R.modal.typ, place: !!R.place }; });
+  const vanta = async (fn, text, ms = 40000) => { try { await p.waitForFunction(fn, null, { timeout: ms, polling: 200 }); return true; } catch { fel.push('väntade förgäves: ' + text + ' ' + JSON.stringify(await S())); return false; } };
+  const steg = (i) => vanta(new Function(`return window.SPEL.S().guide.steg >= ${i}`), 'guidesteg ' + i);
+
+  // ---- guiden som ny spelare ----
+  await p.waitForTimeout(800); await bild('guide-0-bygg');
+  await p.mouse.click(195, 300); console.log('tryck utanför under guiden:', (await S()).steg === 0 ? 'ignorerat ✓' : 'FEL');
+  await tryck(/^bygg$/); await steg(1); await bild('guide-1-reception');
+  await tryck(/^kort-reception$/); await steg(2); await bild('guide-2-placera');
+  await tryck(/^placera-ok$/); await steg(3);
+  await vanta(() => window.SPEL.kn().some(k => k.id === 'medlem-in'), 'medlem vid disken', 60000); await bild('guide-3-medlem');
+  await tryck(/^medlem-in$/); await steg(4); await bild('guide-4-lopband');
+  await tryck(/^sak-lopband-trasig$/); await bild('guide-4b-laga');
+  await tryck(/^laga$/); await steg(5); await bild('guide-5-mal');
+  await tryck(/^mal$/); await vanta(() => window.SPEL.S().guide.klar, 'guiden klar'); await bild('guide-klar');
+  console.log('efter guiden', JSON.stringify(await S()));
+  const stang = async () => { const ids = (await kn()).map(k => k.id); if(ids.includes('notisJa')) await tryck(/^notisJa$/); if(ids.includes('belonOk')) await tryck(/^belonOk$/); else if(ids.includes('stang')) await tryck(/^stang$/); else if(ids.includes('offHamta')) await tryck(/^offHamta$/); else await p.evaluate(() => window.SPEL.stang()); };
+  if((await S()).modal){ await bild('efter-guiden-modal'); await stang(); }
+  await bild('spelet');
+
+  // ---- alla skärmar ----
+  await p.evaluate(() => window.SPEL.ge(500000, 500));
+  for(const [id, namn] of [['bygg', 'bygg'], ['personal', 'personal'], ['butik', 'butik'], ['mal', 'mal'], ['gava', 'gava'], ['meny', 'meny']]){
+    if(await tryck(new RegExp('^' + id + '$'))){ await bild(namn); await stang(); }
+  }
+  for(const typ of ['gymstege', 'album', 'sprak', 'fler', 'kompisar']){ await p.evaluate((t) => window.SPEL.oppna(t), typ); await bild(typ); await stang(); }
+
+  // ---- en spelare som kommit en bit: köp, ställ ut och spola ----
+  const kop = async (id) => {
+    if((await S()).modal) await stang();
+    await tryck(/^bygg$/);
+    for(let f = 0; f < 6; f++){ if((await kn()).some(k => k.id === 'kort-' + id)) break; const fl = (await kn()).filter(k => /^flik-/.test(k.id)); if(!fl[f]) break; await p.mouse.click(fl[f].x + fl[f].w / 2, fl[f].y + fl[f].h / 2); await p.waitForTimeout(200); }
+    if(!(await tryck(new RegExp('^kort-' + id + '$')))){ await stang(); return false; }
+    const ok = await tryck(/^placera-ok$/); if(!ok) return false;
+    const s = await S(); if(s.place){ fel.push('kunde inte ställa ' + id); await tryck(/^placera-avbryt$/); return false; } return true;
+  };
+  // spelaren blippar in medlemmarna själv i början
+  for(let i = 0; i < 14; i++){ await p.evaluate(() => window.SPEL.spola(8)); await p.waitForTimeout(80); const ids = (await kn()).map(k => k.id); if(ids.includes('notisJa')) await tryck(/^notisJa$/); if(ids.includes('belonOk')) await tryck(/^belonOk$/); if(ids.includes('medlem-in')) await tryck(/^medlem-in$/, 120); }
+  console.log('efter blipp', JSON.stringify(await S()), 'mål', await p.evaluate(() => window.SPEL.S().mal));
+  for(const id of ['vaxt', 'lopband', 'bank']) console.log('köp', id, await kop(id));
+  if((await S()).modal) await stang();
+  await tryck(/^personal$/); await bild('personal-niva1'); console.log('anställ rec', (await kn()).some(k => k.id === 'anst-rec') ? await tryck(/^anst-rec$/) : 'låst än'); await stang();
+  for(let i = 0; i < 6; i++){ await p.evaluate(() => window.SPEL.spola(40)); if((await S()).modal) await stang(); } await bild('spolat-4min');
+  const st = await p.evaluate(() => { const s = window.SPEL.S(), R = window.SPEL.R(); return { mynt: Math.floor(s.mynt), mal: s.mal, folk: R.folk.map(f => f.ts).join(','), betyg: R.betyg, ips: s.ips }; });
+  console.log('läge', JSON.stringify(st));
+  for(let i = 0; i < 15; i++){ await p.evaluate(() => window.SPEL.spola(40)); if((await S()).modal) await stang(); } await bild('spolat-14min');
+  console.log('läge 14 min', JSON.stringify(await p.evaluate(() => { const s = window.SPEL.S(), R = window.SPEL.R(); return { mynt: Math.floor(s.mynt), mal: s.mal, folk: R.folk.length, betyg: R.betyg, ips: s.ips, inTotal: s.inTotal }; })));
+
+  console.log(fel.length ? 'FEL:\n' + [...new Set(fel)].join('\n') : 'inga fel');
+  await b.close(); srv.close(); process.exit(fel.length ? 1 : 0);
+});
