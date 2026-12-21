@@ -2,8 +2,8 @@
 //   node tools/storebilder.cjs [en|sv|de…|alla]   → app/store/skarmbilder/<spelspråk>/iphone69-N.png (1320×2868)
 //   node tools/storebilder.cjs iap                → app/store/iap/granskning.jpg (butiken med köpen, 1206×2622)
 // Bara 6,9" behövs: Apple skalar ner till 6,5" (UIDeviceFamily [1], ingen iPad).
-// Sparfilen (ett gym som kommit en bit) spelas fram av provspelaren (window.SPEL.bot) första gången: app/store/spar.json.
-// Bilderna: 1 gymmet fullt med medlemmar, 2 byggmenyn (salarna), 3 personalen, 4 de tio gymmen, 5 medlemsalbumet.
+// Sparfilen (en biograf på nivå 7 med fem salonger) spelas fram av provspelaren (window.SPEL.bot) första gången: app/store/spar.json.
+// Bilderna: 1 salongen full med publik, 2 lobbyn med kö och diskar, 3 affischsamlingen, 4 byggmenyn, 5 vägen till Premiärpalatset.
 const fs = require('fs'), path = require('path'), http = require('http');
 const { chromium } = require('D:/Qisy/QISYFrontend/QISYFrontend-1/node_modules/playwright');
 const ROT = path.resolve(__dirname, '..'), SPEL = path.join(ROT, 'spel'), SPAR = path.join(ROT, 'app', 'store', 'spar.json');
@@ -18,20 +18,20 @@ const srv = http.createServer((q, s) => { const f = path.join(SPEL, decodeURICom
   s.writeHead(200, { 'Content-Type': TYP[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(s); }).listen(0, '127.0.0.1', async () => {
   const port = srv.address().port, fel = [];
   const br = await chromium.launch({ channel: 'msedge', args: ['--use-angle=d3d11'] });
-  const blockera = (pg) => pg.route(/stats\.8bitcat\.io|appar\.8bitcat\.io|gym\.8bitcat\.io|github\.io/, (r) => r.fulfill({ status: 503, body: '' }));
-  // sparfilen: provspelaren spelar fram ett gym med salar, personal och starka medlemmar
+  const blockera = (pg) => pg.route(/stats\.8bitcat\.io|appar\.8bitcat\.io|cinema\.8bitcat\.io|github\.io/, (r) => r.fulfill({ status: 503, body: '' }));
+  // sparfilen: provspelaren spelar fram en biograf med fem salonger, personal och affischer
   if (!fs.existsSync(SPAR)) {
     const pg = await br.newPage({ viewport: { width: VP.w, height: VP.h } }); await blockera(pg);
-    await pg.goto(`http://127.0.0.1:${port}/index.html?lang=en`); await pg.evaluate(() => localStorage.clear()); await pg.reload();
+    await pg.goto(`http://127.0.0.1:${port}/index.html?lang=en`);
     await pg.waitForFunction(() => window.SPEL, null, { timeout: 60000 });
-    await pg.evaluate(() => { window.SPEL.R().modal = null; window.SPEL.guideHoppa(); window.SPEL.R().modal = null; });
-    for (let i = 0; i < 4000; i++) {
-      const s = await pg.evaluate(() => { window.SPEL.spola(5); window.SPEL.bot({ tryck: true }); const S = window.SPEL.S(); window.SPEL.ge(Math.round((S.ips || 0) * 60), 0); /* som tid borta */ return { lokal: S.lokal, mal: S.mal }; });
-      if (s.lokal >= 5 && s.mal >= 28) break;
+    await pg.evaluate(() => { window.SPEL.guideHoppa(); window.SPEL.X().ko.length = 0; window.SPEL.stang(); });
+    for (let i = 0; i < 6000; i++) {
+      const s = await pg.evaluate(() => { const W = window.SPEL; W.X().ko.length = 0; W.X().modal = null; W.X().fira = null; W.spola(5); W.bot({ tryck: true }); const S = W.S(); S.mynt += Math.round((S.ips || 0) * 120); /* som tid borta */ return { niva: S.niva, sal: S.sal.length }; });
+      if (s.niva >= 6 && s.sal >= 5) break;
     }
-    const S = await pg.evaluate(() => { const S = window.SPEL.S(); S.mynt = 148250; S.dia = 85; S.notisFragad = true; S.sessioner = 30; window.SPEL.spara(); return S; });
+    const S = await pg.evaluate(() => { const W = window.SPEL, S = W.S(); S.mynt = 148250; S.bilj = 85; S.notisFragad = true; S.sessioner = 30; S.erbj.start = 1; S.erbj.roda = 1; S.dag.senast = W.VA.idag(); S.nytt = {}; W.VA.spara(); return S; });
     fs.mkdirSync(path.dirname(SPAR), { recursive: true }); fs.writeFileSync(SPAR, JSON.stringify(S));
-    console.log(`sparfil: gym ${S.lokal + 1}, mål ${S.mal}, ${S.saker.length} saker`); await pg.close();
+    console.log(`sparfil: nivå ${S.niva + 1}, ${S.sal.length} salonger, ${S.saker.length} saker`); await pg.close();
   }
   const spar = JSON.parse(fs.readFileSync(SPAR, 'utf8'));
   for (const lang of SPRAK) {
@@ -42,26 +42,26 @@ const srv = http.createServer((q, s) => { const f = path.join(SPEL, decodeURICom
     await pg.goto(`http://127.0.0.1:${port}/index.html?lang=${lang}&notch=1${IAP ? '&testkop=1' : ''}`);
     await pg.waitForFunction(() => window.SPEL, null, { timeout: 60000 });
     const ev = (f, a) => pg.evaluate(f, a);
-    const stang = () => ev(() => { window.SPEL.R().modal = null; });
+    const stang = () => ev(() => { window.SPEL.X().ko.length = 0; window.SPEL.stang(); });
     const tryck = async (re) => { const k = (await ev(() => window.SPEL.kn())).find((k) => re.test(k.id || '')); if (!k) { fel.push(`${lang}: ingen tryckyta ${re}`); return; } await pg.mouse.click(k.x + k.w / 2, k.y + k.h / 2); await pg.waitForTimeout(600); };
     await pg.waitForTimeout(1500); await stang(); await pg.waitForTimeout(400);
     if (IAP) {
       const mapp = path.join(ROT, 'app', 'store', 'iap'); fs.mkdirSync(mapp, { recursive: true });
-      await tryck(/^butik$/); await pg.waitForTimeout(500);
+      await tryck(/^flik-butik$/); await pg.waitForTimeout(500);
       await pg.screenshot({ path: path.join(mapp, 'granskning.jpg'), type: 'jpeg', quality: 92 });
       console.log('✓ app/store/iap/granskning.jpg'); await pg.close(); continue;
     }
     const mapp = path.join(ROT, 'app', 'store', 'skarmbilder', lang); fs.mkdirSync(mapp, { recursive: true });
     for (const f of fs.readdirSync(mapp)) if (f.startsWith('iphone69-')) fs.unlinkSync(path.join(mapp, f));
     let n = 0; const bild = async (vanta) => { await pg.waitForTimeout(vanta); n++; await pg.screenshot({ path: path.join(mapp, `iphone69-${n}.png`) }); };
-    // låt gymmet gå en stund så att medlemmarna kommer in och tränar
-    await ev(() => { window.SPEL.spola(40); window.SPEL.R().modal = null; window.SPEL.R().pop.length = 0; window.SPEL.centrera(); });
+    // låt biografen gå en stund så att publiken sitter i salongerna och köar i lobbyn
+    await ev(() => { const W = window.SPEL; W.spola(45); W.X().ko.length = 0; W.stang(); W.X().fira = null; W.X().cam.y = -99999; });
     await pg.waitForTimeout(2500); await stang();
-    await bild(200);                                                                                       // 1 gymmet
-    await tryck(/^bygg$/); await tryck(/^flik-ytor$/); await bild(300); await stang(); await pg.waitForTimeout(300);   // 2 salarna
-    await tryck(/^personal$/); await bild(300); await stang(); await pg.waitForTimeout(300);              // 3 personalen
-    await tryck(/^gymstege$/); await bild(300); await stang(); await pg.waitForTimeout(300);              // 4 de tio gymmen
-    await tryck(/^album$/); await bild(400); await stang();                                               // 5 medlemsalbumet
+    await bild(200);                                                                                       // 1 salongen högst upp
+    await ev(() => { window.SPEL.X().cam.y = 99999; }); await pg.waitForTimeout(1200); await stang(); await bild(300);   // 2 lobbyn
+    await tryck(/^flik-film$/); await bild(300); await stang(); await pg.waitForTimeout(300);              // 3 affischsamlingen
+    await tryck(/^flik-bygg$/); await bild(300); await stang(); await pg.waitForTimeout(300);              // 4 byggmenyn
+    await tryck(/^mal$/); await bild(400); await stang();                                                  // 5 vägen till Premiärpalatset
     console.log(`✓ ${lang}: ${n} bilder`);
     await pg.close();
   }

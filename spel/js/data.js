@@ -8,12 +8,12 @@ export const NIVAER = [
   { namn: ['Town Cinema', 'Stadsbion'], stj: 40, oppnar: ['Screen 2', 'Salong 2'], ger: [['Screen 2', 'Salong 2'], ['Soda machine', 'Läskautomat'], ['Cleaner', 'Städare'], ['Adventure films', 'Äventyrsfilmer']] },
   { namn: ['Cinema Centre', 'Biocentret'], stj: 300, oppnar: ['Screen 3', 'Salong 3'], ger: [['Screen 3', 'Salong 3'], ['Arcade corner', 'Arkadhörnan'], ['Candy counter', 'Godisdisk'], ['Projectionist', 'Maskinist']] },
   { namn: ['Film House', 'Filmhuset'], stj: 2000, oppnar: ['the Waiting Hall', 'Vänthallen'], ger: [['Waiting hall: a bigger lobby', 'Vänthall: större lobby'], ['A second box office', 'En andra biljettkassa'], ['Usher', 'Biovärd'], ['Space epics', 'Rymdepos']] },
-  { namn: ['The Multiplex', 'Multiplexen'], stj: 7000, oppnar: ['Screen 4', 'Salong 4'], ger: [['Screen 4', 'Salong 4'], ['A second popcorn machine', 'En andra popcornmaskin'], ['Palm trees', 'Palmer']] },
-  { namn: ['Picture Palace', 'Biopalatset'], stj: 16000, oppnar: ['the Party Room', 'Kalasrummet'], ger: [['Birthday party room', 'Kalasrum för födelsedagar'], ['Scary movie nights', 'Skräckkvällar'], ['Fountain', 'Fontän']] },
-  { namn: ['Star Cinema', 'Stjärnbion'], stj: 30000, oppnar: ['Screen 5', 'Salong 5'], ger: [['Screen 5', 'Salong 5'], ['A third box office', 'En tredje biljettkassa']] },
-  { namn: ['Gala Cinema', 'Galabiografen'], stj: 48000, oppnar: ['the VIP Lounge', 'VIP-loungen'], ger: [['VIP lounge', 'VIP-lounge'], ['Golden star statue', 'Guldstjärna på sockel']] },
-  { namn: ['Rooftop Cinema', 'Takbion'], stj: 70000, oppnar: ['the Rooftop Drive-in', 'Drive-in på taket'], ger: [['Drive-in on the roof', 'Drive-in på taket']] },
-  { namn: ['Premiere Palace', 'Premiärpalatset'], stj: 95000, oppnar: ['the Red Carpet', 'Röda mattan'], ger: [['The red carpet at the entrance', 'Röda mattan vid entrén'], ['Double stars at every premiere', 'Dubbla stjärnor på varje premiär']] },
+  { namn: ['The Multiplex', 'Multiplexen'], stj: 12000, oppnar: ['Screen 4', 'Salong 4'], ger: [['Screen 4', 'Salong 4'], ['A second popcorn machine', 'En andra popcornmaskin'], ['Palm trees', 'Palmer']] },
+  { namn: ['Picture Palace', 'Biopalatset'], stj: 28000, oppnar: ['the Party Room', 'Kalasrummet'], ger: [['Birthday party room', 'Kalasrum för födelsedagar'], ['Scary movie nights', 'Skräckkvällar'], ['Fountain', 'Fontän']] },
+  { namn: ['Star Cinema', 'Stjärnbion'], stj: 50000, oppnar: ['Screen 5', 'Salong 5'], ger: [['Screen 5', 'Salong 5'], ['A third box office', 'En tredje biljettkassa']] },
+  { namn: ['Gala Cinema', 'Galabiografen'], stj: 80000, oppnar: ['the VIP Lounge', 'VIP-loungen'], ger: [['VIP lounge', 'VIP-lounge'], ['Golden star statue', 'Guldstjärna på sockel']] },
+  { namn: ['Rooftop Cinema', 'Takbion'], stj: 118000, oppnar: ['the Rooftop Drive-in', 'Drive-in på taket'], ger: [['Drive-in on the roof', 'Drive-in på taket']] },
+  { namn: ['Premiere Palace', 'Premiärpalatset'], stj: 155000, oppnar: ['the Red Carpet', 'Röda mattan'], ger: [['The red carpet at the entrance', 'Röda mattan vid entrén'], ['Double stars at every premiere', 'Dubbla stjärnor på varje premiär']] },
 ];
 export const NIVAMULT = [1, 1.3, 1.7, 2.3, 3.1, 4.2, 5.6, 7.5, 10, 13.5];        // biljett- och snackspriser per nivå
 export const NIVAIPS = [1.5, 4, 12, 30, 70, 150, 300, 600, 1100, 2000];           // lägsta «intäkt per sekund» när köp räknas om till mynt

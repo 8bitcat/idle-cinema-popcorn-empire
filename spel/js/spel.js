@@ -116,13 +116,14 @@ function guideSteg(){
 function guideKlar(belona){
   const gd = S().guide; if(gd.klar) return; gd.klar = true; gd.steg = GUIDE.length; hStat('intro_klar');
   for(const s of S().saker) if(s.trasig) VA.laga(s.u);
-  if(belona){ hStat('forsta_vinst'); S().mynt += 100; S().bilj += 5; flyg('mynt', V.W / 2, V.H / 2, 100, 8); flyg('bilj', V.W / 2, V.H / 2, 5, 3); ljud('fanfar'); konfetti(V.W / 2, V.H * 0.4, 70);
+  if(belona && S().guideBelonad){ ljud('pling'); A.toast(L(['That was the whole guide.', 'Det var hela guiden.'])); }   // guiden en gång till ger ingen ny belöning
+  else if(belona){ S().guideBelonad = 1; hStat('forsta_vinst'); S().mynt += 100; S().bilj += 5; flyg('mynt', V.W / 2, V.H / 2, 100, 8); flyg('bilj', V.W / 2, V.H / 2, 5, 3); ljud('fanfar'); konfetti(V.W / 2, V.H * 0.4, 70);
     A.ko('belon', { rubrik: L(['Well done!', 'Bra jobbat!']), text: L(['Your cinema is up and running. Here are 100 coins and 5 golden tickets to start with.', 'Biografen är igång. Här är 100 mynt och 5 guldbiljetter att börja med.']), ik: 'premiar', knapp: L(['Continue', 'Fortsätt']) }); }
   if(PL.kanFraga() && !S().notisFragad){ S().notisFragad = true; A.ko('notis'); }
   VA.spara();
 }
 A.guideHoppa = () => { if(X.modal) X.modal = null; guideKlar(false); };
-A.guideIgen = () => { const s = S(); s.guide = { steg: 2, klar: false, salda: 3 }; if(s.sal[0].rader >= D.MAXRADER) s.guide.steg = 4; X.modal = null; A.visaLobby(); GUIDE[s.guide.steg].in?.(); };
+A.guideIgen = () => { const s = S(); s.guide = { steg: 0, klar: false, salda: 0 }; X.modal = null; A.visaLobby(); GUIDE[s.guide.steg].in?.(); };
 
 // ---------- ritning: världen ----------
 function ritaFigur(l, wx, wy, dir, gt, gar, o = {}){
@@ -305,7 +306,7 @@ function ritaGuide(){
     const pu = Math.floor(X.t * 3) & 1 ? 2 : 0, kc = X.skak > 0 ? C.rod : C.guldL;
     rekt(x - pu + dx, y - pu, w + pu * 2, 4, kc); rekt(x - pu + dx, y + h - 4 + pu, w + pu * 2, 4, kc); rekt(x - pu + dx, y - pu, 4, h + pu * 2, kc); rekt(x + w - 4 + pu + dx, y - pu, 4, h + pu * 2, kc);
     const upp = k.y + k.h / 2 > V.H / 2, hy = upp ? y - 34 - Math.abs(Math.sin(X.t * 5)) * 10 : y + h + 6 + Math.abs(Math.sin(X.t * 5)) * 10;
-    g.save(); if(!upp){ g.translate(0, hy * 2 + 28); g.scale(1, -1); } rit(G.ikon('pil'), x + w / 2 - 14 + dx, hy); g.restore(); if(upp){ g.save(); g.translate(x + w / 2 + dx, hy + 14); g.scale(1, -1); g.translate(-(x + w / 2 + dx), -(hy + 14)); rit(G.ikon('pil'), x + w / 2 - 14 + dx, hy); g.restore(); }
+    g.save(); if(upp){ g.translate(0, hy * 2 + 28); g.scale(1, -1); } rit(G.ikon('pil'), x + w / 2 - 14 + dx, hy); g.restore();   // pilen pekar alltid mot målet
     bubY = upp ? Math.max(hudH() + 6, y - 190) : Math.min(V.H - barH() - 136, y + h + 60);
     if(upp && bubY + 130 > y - 40) bubY = Math.max(V.ST + 6, y - 180);
   } else bubY = V.H - barH() - 140;
@@ -324,7 +325,7 @@ function ritaOverst(dt){
   for(const k of X.konf){ rekt(k.x, k.y, k.s, k.s, k.c); }
   for(const f of X.flyg){ if(f.t < 0) continue; const [tx, ty] = malPos[f.typ](), u = Math.min(1, f.t / f.dur), e = u * u * (3 - 2 * u), x = f.x0 + (tx - f.x0) * e + f.bx * Math.sin(u * Math.PI) * 0.5, y = f.y0 + (ty - f.y0) * e - Math.sin(u * Math.PI) * 70; rit(G.ikon(f.typ === 'stj' ? 'stjarna' : f.typ === 'bilj' ? 'biljett' : 'mynt'), x - 14, y - 14); }
   // firandet av en ny nivå: en kort paus med banderoll innan rutan kommer
-  if(X.fira){ const f = X.fira, a = Math.min(1, f.t * 5) * Math.min(1, (1.6 - f.t) * 4); if(a > 0){ g.globalAlpha = a; const w = V.W - 40, y = V.H * 0.36; skylt(20, y, w, 76, { fyll: C.sammet, kant: C.guld, kantL: C.guldL }); text(L(['Level {0}!', 'Nivå {0}!'], f.niva + 1), V.W / 2, y + 26, { size: 22, bold: true, farg: C.guldL, align: 'center' }); text(L(D.NIVAER[f.niva].namn), V.W / 2, y + 54, { size: 16, bold: true, farg: C.gradde, align: 'center', max: w - 20 }); g.globalAlpha = 1; } }
+  if(X.fira && !X.modal){ const f = X.fira, a = Math.min(1, f.t * 5) * Math.min(1, (1.6 - f.t) * 4); if(a > 0){ g.globalAlpha = a; const w = V.W - 40, y = V.H * 0.36; skylt(20, y, w, 76, { fyll: C.sammet, kant: C.guld, kantL: C.guldL }); text(L(['Level {0}!', 'Nivå {0}!'], f.niva + 1), V.W / 2, y + 26, { size: 22, bold: true, farg: C.guldL, align: 'center' }); text(L(D.NIVAER[f.niva].namn), V.W / 2, y + 54, { size: 16, bold: true, farg: C.gradde, align: 'center', max: w - 20 }); g.globalAlpha = 1; } }
 }
 
 // ---------- tryck ----------
@@ -384,7 +385,7 @@ function uppdatera(dt){
   for(let i = X.prat.length - 1; i >= 0; i--){ X.prat[i].t -= dt; if(X.prat[i].t <= 0 || X.prat[i].g.lage !== 'sitter') X.prat.splice(i, 1); }
   if(X.skak > 0) X.skak -= dt; if(X.toast){ X.toast.t -= dt; if(X.toast.t <= 0) X.toast = null; }
   if(X.cam.mal != null){ const d = X.cam.mal - X.cam.y; if(Math.abs(d) < 1){ X.cam.y = X.cam.mal; X.cam.mal = null; } else X.cam.y += d * Math.min(1, dt * 5); }
-  if(X.fira){ X.fira.t += dt; if(X.fira.t > 1.6){ const n = X.fira.niva; X.fira = null; A.ko('niva', { niva: n }); } }
+  if(X.fira && !X.modal){ X.fira.t += dt; if(X.fira.t > 1.6){ const n = X.fira.niva; X.fira = null; A.ko('niva', { niva: n }); } }
   // kön av rutor: en i taget, aldrig under guiden, firandet eller medan något ställs ut
   if(!X.modal && X.ko.length && !guideAktiv() && !X.place && !X.fira){ X.koT += dt; if(X.koT > 0.35){ X.koT = 0; const k = X.ko.shift(); A.oppna(k.typ, k.data); } } else X.koT = 0;
   // startpaketet: en gång, efter den första fulla salongen, tidigast i pass 3 (aldrig i guiden)

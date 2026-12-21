@@ -249,7 +249,7 @@ export function steg(dt){
     let behov = 0; for(let i = 0; i < S.sal.length; i++) behov += platser(i) - R.sal[i].res + Math.min(platser(i), 8) - R.sal[i].nasta;
     let iKo = 0, ute = 0; for(const g of R.folk){ if(g.ko) iKo++; if(g.lage !== 'sitter') ute++; }
     const tot = allaPlatser();
-    if(iKo < Math.min(behov, 6 + R.koer.size * 4) && ute < FOLKTAK && slappIn(false)) R.spawn = Math.max(0.3, Math.min(2.6, 30 / tot)) / (R.premiar ? 1.6 : 1) * (0.7 + Math.random() * 0.6);
+    if(iKo < Math.min(behov, 6 + R.koer.size * 4) && ute < FOLKTAK + 12 * (S.sal.length - 1) && slappIn(false)) R.spawn = Math.max(0.2, Math.min(2.6, 30 / tot)) / (R.premiar ? 1.6 : 1) * (0.7 + Math.random() * 0.6);
     else R.spawn = 0.4;
   }
   // kassörskan
