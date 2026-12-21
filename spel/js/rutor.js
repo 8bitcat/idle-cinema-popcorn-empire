@@ -39,7 +39,7 @@ function rad(x, y, w, o){
 // knappen för något som kostar mynt: grå om pengarna inte räcker, och då säger ett tryck vad som fattas
 const prisKnapp = (id, pris, kop, efter) => ({ id, etikett: pris === 0 ? L(['Free', 'Gratis']) : fmt(pris), ik: pris === 0 ? null : 'mynt', farg: VA.har(pris) ? 'guld' : 'gra', fn: () => { const r = kop();
   if(r.ok){ A.ljud('kop'); A.spara(); efter?.(r); } else if(r.saknas) A.saknas(r, id); else if(r.las != null) A.toast(L(['Opens at level {0}', 'Öppnas på nivå {0}'], r.las + 1)); else A.nejSkak(); } });
-const lasText = (n) => L(['Opens at level {0} · {1} stars to go', 'Öppnas på nivå {0} · {1} stjärnor kvar'], n + 1, fmt(kvarTill(n)));
+const lasText = (n) => L(['Opens at level {0} · stars left: {1}', 'Öppnas på nivå {0} · stjärnor kvar: {1}'], n + 1, fmt(kvarTill(n)));
 function flikar(m, x, y, w, lst){ const bw = r2((w - (lst.length - 1) * 6) / lst.length); lst.forEach(([id, namn, ikon, pr], i) => { const vald = m.flik === id, bx = x + i * (bw + 6);
   knapp('tab-' + id, bx, y, bw, 44, namn, () => { m.flik = id; m.scroll = 0; m.bytt?.(id); }, { farg: vald ? 'guld' : 'mork', ik: ikon, size: 13 }); if(pr) prick(bx + bw - 12, y - 4); }); }
 
@@ -75,7 +75,7 @@ const sakBild = (id) => { const d = D.SAKER[id], b = G.sak(id, d.w, d.h, 1, 0).c
 function byggRad(r, x, y, w){
   if(r.las != null){ rad(x, y, w, { h: 64, las: true, ik: 'las', namn: r.namn, text: lasText(r.las) }); yta('las-' + r.namn, x, y, w, 60, () => A.oppna('mal')); return; }   // K11: det låsta leder till vägen dit
   let kn = null;
-  if(r.stall){ const bil = r.bilj; kn = bil ? { id: r.id, etikett: String(bil), ik: 'biljett', farg: S().bilj >= bil ? 'petrol' : 'gra', fn: () => { if(S().bilj < bil){ A.toast(L(['You need {0} more golden tickets.', 'Du behöver {0} guldbiljetter till.'], bil - S().bilj)); A.nejSkak(); } else A.placera(r.stall); } }
+  if(r.stall){ const bil = r.bilj; kn = bil ? { id: r.id, etikett: String(bil), ik: 'biljett', farg: S().bilj >= bil ? 'petrol' : 'gra', fn: () => { if(S().bilj < bil){ A.toast(L(['Golden tickets missing: {0}.', 'Guldbiljetter som saknas: {0}.'], bil - S().bilj)); A.nejSkak(); } else A.placera(r.stall); } }
     : { id: r.id, etikett: r.pris === 0 ? L(['Place', 'Ställ ut']) : fmt(r.pris), ik: r.pris === 0 ? null : 'mynt', farg: r.pris === 0 ? 'gron' : VA.har(r.pris) ? 'guld' : 'gra', fn: () => { if(!VA.har(r.pris)) A.saknas({ saknas: Math.ceil(r.pris - S().mynt) }, r.id); else A.placera(r.stall); } }; }
   else if(r.kop) kn = prisKnapp(r.id, r.pris, r.kop, r.efter);
   rad(x, y, w, { h: 64, ik: r.ik, namn: r.namn, text: r.text, kn });
@@ -194,7 +194,7 @@ export const RUTOR = {
       const l = (m.lista && m.lista.vanner) || [], ly = y + 138 + 4 * 48 + 6;
       if(!l.length) stycke(L(['No friends yet. Invite someone and compare your cinemas!', 'Inga kompisar än. Bjud in någon och jämför era biografer!']), x + w / 2, ly + 30, w - 20, { size: 12, farg: C.gradde, align: 'center', mitt: true });
       else lista(m, x, ly, w, y + h - ly - 46, 48, l.length, (i, rx, ry, rw) => { const v = l[i]; papper(rx, ry, rw, 44, { vald: v.inne }); ik(v.inne ? 'premiar' : 'kompis', rx + 6, ry + 8);
-        text(v.namn || v.kod, rx + 40, ry + 15, { size: 13, bold: true, max: rw - 150 }); text(v.inne ? L(['Running the cinema right now', 'Driver sin bio just nu']) : L(['Level {0} · {1} tickets today', 'Nivå {0} · {1} biljetter i dag'], v.rang || 1, v.idag | 0), rx + 40, ry + 31, { size: 11, farg: C.text2, max: rw - 100 });
+        text(v.namn || v.kod, rx + 40, ry + 15, { size: 13, bold: true, max: rw - 150 }); text(v.inne ? L(['Running the cinema right now', 'Driver sin bio just nu']) : L(['Level {0} · tickets today: {1}', 'Nivå {0} · biljetter i dag: {1}'], v.rang || 1, v.idag | 0), rx + 40, ry + 31, { size: 11, farg: C.text2, max: rw - 100 });
         if(v.streak > 1){ rit(G.ikonLiten('eld'), rx + rw - 50, ry + 12); text(String(v.streak), rx + rw - 28, ry + 22, { size: 13, bold: true }); } });
       knapp('nykod', x + r2(w / 2) - 110, y + h - 42, 220, 36, L(['Reset my friend code', 'Nollställ min kompiskod']), async () => { const r = await PL.vanner.nollstall(); A.toast(r.ok ? L(['Done. You have a new code.', 'Klart. Du har en ny kod.']) : L(['No connection. Try again later.', 'Ingen kontakt. Försök igen senare.'])); m.lista = PL.vanner.cachad(); }, { farg: 'mork', size: 11 });
     } },

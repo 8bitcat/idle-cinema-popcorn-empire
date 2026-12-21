@@ -42,10 +42,10 @@ Mätt med `node spel/testa.cjs --snabb --lang sv|de|fi` (390×844 och 430×932, 
 - K1 ✓ 0 tryckytor under 44 pt i sv, de och fi, 217 mätta per storlek.
 - K2 ✓ 0 tryckytor under notchen eller hemlinjen.
 - K3 ✓ Meny, Gåva, Bygg, Film, Folk och Butik har ord under ikonen. Mynt- och guldbiljettsräknarna öppnar butiken men sa inte det. **Rättat:** de har nu ett grönt plus.
-- K4 ✗ delvis. Text bryts överallt, och tyska och finska vid 390 pt får plats (de-390-*, fi-390-*). Följande är rättat utan nya textpar:
+- K4 ✓ (rättat 23:15). Text bryts överallt, och tyska och finska vid 390 pt får plats (de-390-*, fi-390-*). Följande är rättat utan nya textpar:
   - Butikens beskrivningar rann ut på en tredje rad i de och fi. Raden blir nu 72 pt med tre rader.
   - «Svit: 1 dagar i rad» och «visad 1 gånger».
-  - **Kvar:** «{1} stjärnor kvar» (exakt 1 kvar), «Du behöver {0} guldbiljetter till» (1) och kompislistans «{1} biljetter i dag» (1). Det kräver singularformer (3 nya textpar, plus polskans tre former) på 15 språk.
+  - De tre texterna som blev fel vid talet 1 är omskrivna så att talet står efter ett kolon och ingen pluralform behövs: «stjärnor kvar: {1}», «Guldbiljetter som saknas: {0}.» och «biljetter i dag: {1}», på alla 15 språk (i18n-koll 0 fel, testa.cjs de 0 fel).
 - K5 ✓ Guidebubblan ligger på motsatt sida om målet. Salongens namnrad läses alltid. HUD och flikrad fångar tryck. **Rättat:** konfettin flög över räknarna, rubrikerna och ✕. Den ritas nu under HUD och rutor.
 - K6 ✓ Listorna (Bygg, Film, Vägen, Fler spel) tonas ut nertill med «▼ N till».
 - K7 ✓ ✕ är 44×44 pt uppe till höger. Rutor utan ✕ (kassaskåp, belöning, tack, notis) har en egen knapp ut. «Hoppa över» sitter i bubblans hörn, långt från hemlinjen.
