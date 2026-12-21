@@ -449,8 +449,8 @@ export function pratbubbla(tecken){ return minns('prat:' + tecken, () => { const
 export function appikon(){
   return minns('appikon', () => { const P = Pix(64, 64);
     for(let x = 0; x < 64; x++){ const k = x & 7; P.rect(x, 0, 1, 64, F.sammet[k < 2 ? 1 : k < 5 ? 2 : k < 7 ? 3 : 4]); }
-    P.rect(12, 8, 40, 30, F.mork[2]); P.rect(14, 10, 36, 26, F.gradde[1]); P.rect(14, 10, 36, 2, F.gradde[0]); P.rect(14, 34, 36, 2, F.gradde[2]);
-    for(const [x, y] of [[18, 14], [44, 16], [22, 28], [46, 30]]) bm(P, x, y, ['.y.', 'yyy', '.y.'], { y: F.guld[1] });
+    P.rect(12, 8, 40, 30, F.mork[2]); P.rect(14, 10, 36, 26, F.petrol[3]); P.rect(14, 10, 36, 2, F.petrol[2]); P.rect(14, 34, 36, 2, F.petrol[4]);
+    for(const [x, y] of [[18, 14], [44, 16], [22, 28], [46, 30]]) bm(P, x, y, ['.y.', 'yyy', '.y.'], { y: F.guld[0] });
     P.rect(0, 0, 64, 7, F.guld[2]); P.rect(0, 0, 64, 2, F.guld[0]); P.rect(0, 6, 64, 1, F.guld[4]); for(let x = 0; x < 64; x++){ const k = x % 8; if(k >= 2 && k <= 5) P.px(x, 7, F.guld[3]); if(k === 3 || k === 4) P.px(x, 8, F.guld[3]); }
     for(let y = 7; y < 64; y++){ const w = 6 + Math.round(Math.sin(y / 9) * 2); for(let x = 0; x < w; x++){ const k = x & 3; P.px(x, y, F.sammet[k === 0 ? 0 : k === 1 ? 1 : k === 2 ? 2 : 3]); P.px(63 - x, y, F.sammet[k === 0 ? 3 : k === 1 ? 2 : k === 2 ? 1 : 1]); } }
     P.rect(0, 56, 64, 8, F.mork[2]); P.rect(0, 56, 64, 1, F.mork[0]);

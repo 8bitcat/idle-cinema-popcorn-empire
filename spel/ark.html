@@ -1,33 +1,34 @@
-<!doctype html><html><head><meta charset="utf-8"><style>body{margin:0;background:#4c8a36}canvas{image-rendering:pixelated}</style></head><body>
+<!doctype html><html><head><meta charset="utf-8"><title>Idle Cinema – provark</title><style>body{margin:0;background:#3a2a2c}canvas{image-rendering:pixelated}</style></head><body>
 <canvas id="c" width="1200" height="1100"></canvas>
 <script src="js/kit.js"></script>
 <script type="module">
+// Provark: all grafik i spelet på en bild, i spelets egen skala (1 bildpunkt = 2×2). node tools/ark.cjs [ut.png]
 import * as G from './js/grafik.js';
+import * as D from './js/data.js';
 const g = document.getElementById('c').getContext('2d'); g.imageSmoothingEnabled = false;
-const S = 2, T = 16;
-const dr = (c, x, y) => g.drawImage(c, x, y, c.width * S, c.height * S);
-// golv
-for(let y = 0; y < 6; y++) for(let x = 0; x < 8; x++) dr(G.golvRuta(y < 3 ? 0 : 1, x, y), 10 + x * 32, 10 + y * 32);
-for(let x = 0; x < 4; x++) dr(G.vaggRuta(x % 2 ? 0 : 1, x), 280 + x * 32, 10);
-for(let x = 0; x < 4; x++) dr(G.vaggRuta(2 + (x % 2), x), 280 + x * 32, 80);
-dr(G.trad(1), 420, 10); dr(G.cykelstall(), 480, 30);
-const SAKER = [['reception',3,2],['blipp',1,1],['lopband',1,2],['bank',1,2],['hantel',2,2],['rodd',2,1],['cykel',1,1],['knaboj',2,2],['kabel',2,2],['sack',2,1],['pullup',2,1],['rigg',3,2],['yoga',3,3],['spin',4,3],['pump',4,3],['hyrox',4,2],['snack',1,1],['klader',2,1],['omkl',3,2],['bastu',2,2],['vaxt',1,1],['staty',1,1],['vatten',1,1],['hogtalare',1,1],['spegel',1,1]];
-let x = 10, y = 230, rad = 0;
-for(const [id, w, h] of SAKER){ for(let n = 1; n <= (['lopband','bank','hantel','rodd','cykel','knaboj','kabel','sack','pullup','rigg'].includes(id) ? 3 : 1); n++){
-  const s = G.sak(id, w, h, n, 0); const W = s.c.width * S;
-  if(x + W > 1180){ x = 10; y += rad + 10; rad = 0; }
-  g.fillStyle = 'rgba(0,0,0,.15)'; g.fillRect(x + s.ox * S, y + s.oy * S, w * 32, h * 32);
-  dr(s.c, x, y); x += W + 8; rad = Math.max(rad, s.c.height * S); } }
-const t = G.sak('lopband', 1, 2, 1, 1); dr(t.c, x, y);
-y += rad + 20; x = 10;
-const looks = [ { hud:0,har:0,frisyr:1,troja:0,byxa:0,linne:0,flicka:1,sko:1 }, { hud:3,har:2,frisyr:3,troja:1,byxa:1,linne:1,flicka:0,sko:0 }, { hud:1,har:3,frisyr:2,troja:2,byxa:2,linne:0,flicka:1,sko:2 }, { hud:4,har:6,frisyr:4,troja:5,byxa:0,linne:1,flicka:0,sko:1 } ];
-const poser = ['sta','ga','gaUpp','gaSida','spring','bank','curl','rodd','cykel','knaboj','kabel','boxa','pullup','yoga','pump','hyrox','hopp','sitta','jubel','ledsen','moppa','disk','coach'];
-for(const steg of [0,1,2]){ x = 10; for(const p of poser){ dr(G.figur(looks[steg % 4], steg, p, p === 'yoga' ? 4 : 1, false), x, y); x += 64 * 0 + 50; } y += 72; }
-x = 10; for(const r of ['pt','rec','stad','yoga','spin','pump','hyrox']){ dr(G.figur(looks[0], 1, r === 'stad' ? 'moppa' : r === 'pt' || r === 'hyrox' ? 'coach' : 'sta', 1, false, r), x, y); x += 50; }
-dr(G.figur(looks[2], 1, 'sta', 1, false, 0, 1), x, y); x += 50;
-for(const st of [0,2]) for(let f = 0; f < 4; f++){ dr(G.figur(looks[1], st, 'bank', f), x, y); x += 50; }
-y += 80; x = 10;
-for(const n of ['mynt','diamant','stjarna','bygg','personal','butik','gava','meny','hantel','lopband','hjarta','svett','las','pil','bock','kryss','kompis','album','blixt','klocka','musik','ljud','notis','sprak','fler','guide','kassa','flytta','salj','upp','yoga','bastu','tshirt','snack','proteinburk','pt','vip','startpaket','smuts','betyg','aterstall','info','stjarnaGra']){ dr(G.ikon(n), x, y); x += 38; if(x > 1150){ x = 10; y += 38; } }
-for(const b of ['lopband','hantel','hjarta','upp','yoga','blixt','kryss','kassa','stjarna']){ dr(G.bubbla(b), x, y); x += 36; }
+const dr = (c, x, y) => { g.drawImage(c, x, y, c.width * 2, c.height * 2); return c.width * 2; };
+let x = 10, y = 10, rad = 0;
+const lagg = (c) => { if(x + c.width * 2 > 1190){ x = 10; y += rad + 10; rad = 0; } dr(c, x, y); x += c.width * 2 + 8; rad = Math.max(rad, c.height * 2); };
+const nyRad = () => { x = 10; y += rad + 14; rad = 0; };
+// rummen
+lagg(G.rumBild('sal', { rader: 4, duk: 0 })); lagg(G.rumBild('sal', { rader: 4, duk: 4, guld: true })); lagg(G.rumBild('lobby', {})); nyRad();
+for(const t of ['arkad', 'kalas', 'vip', 'tak']) lagg(G.rumBild(t, {})); nyRad();
+lagg(G.gata(5, false)); lagg(G.entretak(0)); lagg(G.stolsrad(false)); lagg(G.stolsrad(true)); nyRad();
+// sakerna i lobbyn (diskarna på nivå 1, 3 och 5)
+for(const [id, d] of Object.entries(D.SAKER)) for(const n of d.typ === 'disk' ? [1, 3, 5] : [1]) lagg(G.sak(id, d.w, d.h, n, 0).c);
+nyRad();
+// figurerna: publik i fyra riktningar och två steg, med popcorn, jublande, och personalen
+let s = 7; const slump = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
+for(let i = 0; i < 6; i++){ const l = G.nyttUtseende(slump); for(const dir of [0, 1, 2, 3]) for(const f of [0, 1]) lagg(G.figur(l, dir, f)); lagg(G.figur(l, 0, 0, { bar: 'popcorn' })); lagg(G.figur(l, 0, 1, { jubel: 1 })); }
+for(const pers of [1, 2, 3, 4]) lagg(G.figur(G.nyttUtseende(slump), 0, 0, { pers }));
+nyRad();
+// affischerna och filmrutorna
+for(const f of D.ALLAFILMER) lagg(G.affisch(f, false));
+lagg(G.affisch(D.ALLAFILMER[0], true)); lagg(G.affischTom()); nyRad();
+for(const f of D.ALLAFILMER.slice(0, 12)) lagg(G.filmruta(f, 2, 1)); nyRad();
+// ikonerna
+for(const n of ['mynt', 'stjarna', 'stjarnaGra', 'biljett', 'bygg', 'film', 'folk', 'butik', 'popcorn', 'lask', 'godis', 'gava', 'meny', 'las', 'bock', 'kryss', 'kugg', 'ljud', 'musik', 'guide', 'sprak', 'fler', 'kompis', 'betyg', 'aterstall', 'skold', 'kassa', 'stol', 'duk', 'kvast', 'klocka', 'premiar', 'kassaskap', 'eld', 'pil', 'uppgr', 'flytta', 'lada', 'dekor', 'rum', 'notis', 'info', 'dela', 'smuts', 'turbo']) lagg(G.ikon(n));
+for(const n of ['stjarna', 'mynt', 'biljett', 'bock', 'pil', 'film', 'eld']) lagg(G.ikonLiten(n));
+lagg(G.appikon());
 window.KLAR = true;
 </script></body></html>
