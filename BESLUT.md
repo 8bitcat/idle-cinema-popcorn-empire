@@ -36,3 +36,43 @@ Rekommenderade val som togs utan att fråga (uppdraget 2026-12-21: «fråga inte
 - Texter att översätta: 322 par (`node tools/texter.mjs` → tools/texter.json).
 - 2026-12-21: Köpen skapade i ASC (READY_TO_SUBMIT): popcorn $0.99, startpaket $1.99, biljettsack $2.99, rodamattan $3.99, dubbelkassa $4.99, valv $9.99, premiar $19.99. Röda mattans svenska text utan ★ (Apple tar inte emot symboler i köpens beskrivning).
 - 2026-12-21: Likhetskoll (4.3) mot elva spel: högst 19 % (Fitness Tycoon; Hotel och Hospital 18 %), annars 1–5 %. Det som liknar är de gemensamma modulerna i18n, ljud, plattform och vanner. Gränsen är 30 %.
+
+## Kontrollen före inskick (K1–K27), 2026-12-21
+Mätt med `node spel/testa.cjs --snabb --lang sv|de|fi` (390×844 och 430×932, notch och hemlinje avdragna) och filmat med `node spel/filma.mjs forsta|detaljer` (tornets filma.mjs, pausad klocka, d3d11, 30 bilder/s). Klipp, logg och bildremsor ligger i spel/bilder/film/ (forsta.mp4, detaljer.mp4, remsa-*.jpg). Rättat i c9000a5 och ff28c0e.
+- K1 ✓ 0 tryckytor under 44 pt i sv, de och fi, 217 mätta per storlek.
+- K2 ✓ 0 tryckytor under notchen eller hemlinjen.
+- K3 ✓ Meny, Gåva, Bygg, Film, Folk och Butik har ord under ikonen. Mynt- och guldbiljettsräknarna öppnar butiken men sa inte det. **Rättat:** de har nu ett grönt plus.
+- K4 ✗ delvis. Text bryts överallt, och tyska och finska vid 390 pt får plats (de-390-*, fi-390-*). Följande är rättat utan nya textpar:
+  - Butikens beskrivningar rann ut på en tredje rad i de och fi. Raden blir nu 72 pt med tre rader.
+  - «Svit: 1 dagar i rad» och «visad 1 gånger».
+  - **Kvar:** «{1} stjärnor kvar» (exakt 1 kvar), «Du behöver {0} guldbiljetter till» (1) och kompislistans «{1} biljetter i dag» (1). Det kräver singularformer (3 nya textpar, plus polskans tre former) på 15 språk.
+- K5 ✓ Guidebubblan ligger på motsatt sida om målet. Salongens namnrad läses alltid. HUD och flikrad fångar tryck. **Rättat:** konfettin flög över räknarna, rubrikerna och ✕. Den ritas nu under HUD och rutor.
+- K6 ✓ Listorna (Bygg, Film, Vägen, Fler spel) tonas ut nertill med «▼ N till».
+- K7 ✓ ✕ är 44×44 pt uppe till höger. Rutor utan ✕ (kassaskåp, belöning, tack, notis) har en egen knapp ut. «Hoppa över» sitter i bubblans hörn, långt från hemlinjen.
+- K8 ✓ Meny uppe till vänster pausar världen. Pausrutan har Fortsätt, Ljud, Musik, Guide, Språk och Notiser. Spelet saknar startmeny. **Rättat:** pausen sparar nu när den öppnas.
+- K9 ✓ Allt som öppnas av sig självt går genom `A.ko`, en ruta i taget. Inget öppnas under guiden, firandet eller placering. Vid start öppnas bara kassaskåpet. Risk: om nivå och ny affisch kommer vid samma filmslut visas två rutor efter varandra. Det är ovanligt.
+- K10 ✓ Målraden «33/40 ★ till Salong 2» har en stapel. Nivårutan har «Bygg nu», och nivå 10 har «Samla alla affischer».
+- K11 ✓ En grå knapp öppnar «För lite mynt», som visar det som fattas, «ungefär 6 min spel, eller 11 visningar», växla och köp (köpet från pass 2). Låsta rader visar «Öppnas på nivå 2 · 7 stjärnor kvar». **Rättat:** ett tryck på en låst rad (Bygg, Folk) öppnar nu Vägen till Premiärpalatset.
+- K12 ✓ Nivå har «Bygg nu», affisch har «Samlingen» och tack har «Ställ ut nu».
+- K13 ✓ Filmad ny spelare (forsta.mp4, 107 s):
+  - Första biljett och mynt efter 3,5 s, fast boten väntade 1,5 s och gjorde ett fel tryck först. testa.cjs i realtid mätte 4,0–4,6 s.
+  - Guiden var klar efter 18,7 s och första målet (nivå 2) nåddes efter 93 s.
+  - Längsta tid utan händelse (såld biljett, mynt, stjärnor, ruta) var 2,0 s.
+  - Inga kriser.
+  - **Rättat:** förut tog förköpen till nästa visning slut efter 8, och kassan stod «Slutsålt» 2,8–6,3 s per film utan något att göra. Nu går hela nästa visning att förköpa. `tools/sim.cjs 21 3 6` ger fortfarande nivå 10 dag 16, efter 283 min mot 285 förut.
+- K14 ✓ Guiden har 6 steg genom alla kärnmoment och slutar med att hämta dricksen. **Rättat (engångstips):**
+  - En pil mot Folk med «Kassörska · Säljer biljetter själv: 0,5 i sekunden.» visas första gången kassörskan går att anställa, och likadant för städaren på nivå 2. Det används befintliga texter. I filmen anställdes kassörskan 22,6 s efter guiden.
+  - Två pilar vid kanten visar att biografen går att dra, så länge den är högre än skärmen och spelaren inte har dragit (remsa-dra-pilar.jpg).
+- K15 ✓ Steg som pekar har ingen «Nästa». Ett fel tryck på golvet i steg 1 gav en röd skakande ram efter 0,03 s (remsa-fel-tryck-i-guiden.jpg).
+- K16 ✓ Rutor skalas och glider in på 0,2 s (6 bildrutor) och tonas ut på 0,15 s (5 bildrutor). Nivåbanderollen tonar in och ut. **Rättat:** lappen och guidens nya steg dök upp på en bildruta. Nu tonar de in på 0,17 respektive 0,2 s (remsa-guidesteg-tonar-in.jpg).
+- K17 ✓ Mynt flyger i båge från kassan, dricksen och gåvan till räknaren, som studsar med ljud. Stjärnorna flyger till målraden, som räknar upp (remsa-niva2-firas.jpg). Gåvan skakas 0,5 s innan mynten flyger (remsa-dagens-gava.jpg). Spelet har ingen resultatruta med stjärnor.
+- K18 ✓ Nivå 2 firas med 90 konfettibitar, fanfar och banderoll i 1,6 s innan rutan kommer. Salong 2 byggs med dammoln på plats, kameran åker dit och sedan kommer konfetti efter 0,7 s (remsa-salong2-dammoln.jpg). Inget lås faller.
+- K19 ✓ Publiken kommer från gatans kanter och går in genom ytterdörren med en gångcykel i fyra steg. Den vänder sig åt det håll den går och går ut genom salongens dörr. Den jublar, hoppar och bär popcorn. **Rättat:** den som stod still var helt stilla och andas nu (kroppen sjunker en bildpunkt, var och en i egen takt).
+- K20 ✓ Ett rätt tryck i kassan får kassan att gunga, ger «+4», ett mynt som flyger, ljud och vibrate(8). Ett fel tryck i guiden ger röd ram, skakning och «oj». En grå knapp ger «oj» och «För lite mynt». Spelet har inga förluster.
+- K21 ✓ Se ovan (stats8.butik, kop_*, pengar_racker_inte, guide_steg_N m.fl.). Provkörningar på localhost räknas inte.
+- K22 ✓ «För lite mynt» visar det som fattas, gratisvägen och köpet. Räknarna öppnar butiken, och inget visas i guiden. **Rättat:** köpet visades varje gång. Nu visas det högst en gång per pass.
+- K23 ✓ Startpaketet visas bara när `sessioner >= 3` och efter en full salong, via kön och aldrig i guiden. Nedräkningen står som «{0} h kvar», och Butik har en prick. Inget köperbjudande i första passet (testa.cjs: 0 fel).
+- K24 ✓ Ordningen är startpaket, Premiärpalatset (Allt), Dubbel biljettkassa, Regissörens valv, Röda mattan, Biljettsäck och Popcornhink. Varje vara visas med siffror och vad den räcker till, och priset står på knappen. Vid 390×844 på nivå 4 syns allt och Återställ köp utan rullning (sv-390-38, även de och fi efter rättningen i K4).
+- K25 ✓ Prickar på Gåva, Bygg (nytt att bygga), Film (ny affisch) och Butik (erbjudande).
+- K26 ✓ Notisfrågan är en egen ruta direkt efter guiden: «påminna dig när kvällens premiär börjar kl. 18, och när kassaskåpet är fullt?». iPhones egen ruta kommer först efter «Ja tack». **Rättat:** betygsfrågan efter nivå och guldduk gick förbi kön och kunde hamna på en ruta i kön. Nu går den via samma kontroll.
+- K27 ✓ Varje App Store-bild har en rubrik, och bild 1 visar kärnmomentet (a6fc250, 4fc0871).
