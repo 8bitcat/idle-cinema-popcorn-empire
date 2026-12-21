@@ -7,13 +7,13 @@ export const NIVAER = [
   { namn: ['Corner Cinema', 'Kvartersbion'], stj: 0, oppnar: ['Screen 1', 'Salong 1'], ger: [['One screen with twelve creaky seats', 'En salong med tolv knarrande stolar']] },
   { namn: ['Town Cinema', 'Stadsbion'], stj: 40, oppnar: ['Screen 2', 'Salong 2'], ger: [['Screen 2', 'Salong 2'], ['Soda machine', 'Läskautomat'], ['Cleaner', 'Städare'], ['Adventure films', 'Äventyrsfilmer']] },
   { namn: ['Cinema Centre', 'Biocentret'], stj: 300, oppnar: ['Screen 3', 'Salong 3'], ger: [['Screen 3', 'Salong 3'], ['Arcade corner', 'Arkadhörnan'], ['Candy counter', 'Godisdisk'], ['Projectionist', 'Maskinist']] },
-  { namn: ['Film House', 'Filmhuset'], stj: 1500, oppnar: ['the Waiting Hall', 'Vänthallen'], ger: [['Waiting hall: a bigger lobby', 'Vänthall: större lobby'], ['A second box office', 'En andra biljettkassa'], ['Usher', 'Biovärd'], ['Space epics', 'Rymdepos']] },
-  { namn: ['The Multiplex', 'Multiplexen'], stj: 4200, oppnar: ['Screen 4', 'Salong 4'], ger: [['Screen 4', 'Salong 4'], ['A second popcorn machine', 'En andra popcornmaskin'], ['Palm trees', 'Palmer']] },
-  { namn: ['Picture Palace', 'Biopalatset'], stj: 9000, oppnar: ['the Party Room', 'Kalasrummet'], ger: [['Birthday party room', 'Kalasrum för födelsedagar'], ['Scary movie nights', 'Skräckkvällar'], ['Fountain', 'Fontän']] },
-  { namn: ['Star Cinema', 'Stjärnbion'], stj: 16500, oppnar: ['Screen 5', 'Salong 5'], ger: [['Screen 5', 'Salong 5'], ['A third box office', 'En tredje biljettkassa']] },
-  { namn: ['Gala Cinema', 'Galabiografen'], stj: 27000, oppnar: ['the VIP Lounge', 'VIP-loungen'], ger: [['VIP lounge', 'VIP-lounge'], ['Golden star statue', 'Guldstjärna på sockel']] },
-  { namn: ['Rooftop Cinema', 'Takbion'], stj: 41000, oppnar: ['the Rooftop Drive-in', 'Drive-in på taket'], ger: [['Drive-in on the roof', 'Drive-in på taket']] },
-  { namn: ['Premiere Palace', 'Premiärpalatset'], stj: 60000, oppnar: ['the Red Carpet', 'Röda mattan'], ger: [['The red carpet at the entrance', 'Röda mattan vid entrén'], ['Double stars at every premiere', 'Dubbla stjärnor på varje premiär']] },
+  { namn: ['Film House', 'Filmhuset'], stj: 2000, oppnar: ['the Waiting Hall', 'Vänthallen'], ger: [['Waiting hall: a bigger lobby', 'Vänthall: större lobby'], ['A second box office', 'En andra biljettkassa'], ['Usher', 'Biovärd'], ['Space epics', 'Rymdepos']] },
+  { namn: ['The Multiplex', 'Multiplexen'], stj: 7000, oppnar: ['Screen 4', 'Salong 4'], ger: [['Screen 4', 'Salong 4'], ['A second popcorn machine', 'En andra popcornmaskin'], ['Palm trees', 'Palmer']] },
+  { namn: ['Picture Palace', 'Biopalatset'], stj: 16000, oppnar: ['the Party Room', 'Kalasrummet'], ger: [['Birthday party room', 'Kalasrum för födelsedagar'], ['Scary movie nights', 'Skräckkvällar'], ['Fountain', 'Fontän']] },
+  { namn: ['Star Cinema', 'Stjärnbion'], stj: 30000, oppnar: ['Screen 5', 'Salong 5'], ger: [['Screen 5', 'Salong 5'], ['A third box office', 'En tredje biljettkassa']] },
+  { namn: ['Gala Cinema', 'Galabiografen'], stj: 48000, oppnar: ['the VIP Lounge', 'VIP-loungen'], ger: [['VIP lounge', 'VIP-lounge'], ['Golden star statue', 'Guldstjärna på sockel']] },
+  { namn: ['Rooftop Cinema', 'Takbion'], stj: 70000, oppnar: ['the Rooftop Drive-in', 'Drive-in på taket'], ger: [['Drive-in on the roof', 'Drive-in på taket']] },
+  { namn: ['Premiere Palace', 'Premiärpalatset'], stj: 95000, oppnar: ['the Red Carpet', 'Röda mattan'], ger: [['The red carpet at the entrance', 'Röda mattan vid entrén'], ['Double stars at every premiere', 'Dubbla stjärnor på varje premiär']] },
 ];
 export const NIVAMULT = [1, 1.3, 1.7, 2.3, 3.1, 4.2, 5.6, 7.5, 10, 13.5];        // biljett- och snackspriser per nivå
 export const NIVAIPS = [1.5, 4, 12, 30, 70, 150, 300, 600, 1100, 2000];           // lägsta «intäkt per sekund» när köp räknas om till mynt
@@ -21,8 +21,8 @@ export function nivaAv(stj){ let n = 0; for(let i = 0; i < NIVAER.length; i++) i
 
 // ---------- salongerna ----------
 export const SAL_NIVA = [0, 1, 2, 4, 6];                       // nivån (0-räknad) då salong 1–5 får byggas
-export const SAL_PRIS = [0, 500, 6000, 80000, 900000];
-const SALF = [1, 5, 30, 200, 1400];
+export const SAL_PRIS = [0, 500, 8000, 400000, 25000000];
+const SALF = [1, 6, 60, 1500, 40000];
 export const MAXRADER = 4, PLATSER = 6, MAXDUK = 4;
 export const radPris = (sal, rader) => Math.round(60 * Math.pow(2.6, rader - 2) * SALF[sal]);
 export const dukPris = (sal, duk) => Math.round(250 * Math.pow(4, duk) * SALF[sal]);
@@ -35,10 +35,10 @@ export const BILJETT = 4;                                      // grundpris för
 // ink = mynt per sekund (× nivåns faktor), stj = extra stjärnor i procent. niva är 0-räknad.
 export const RUM = {
   arkad: { niva: 2, pris: 3500, rader: 5, ink: 3, stj: 6, ikon: 'fler', namn: ['Arcade Corner', 'Arkadhörnan'], text: ['Guests play while they wait. Earns coins by itself.', 'Publiken spelar medan den väntar. Tjänar mynt av sig själv.'] },
-  vanthall: { niva: 3, pris: 14000, rader: 0, ink: 0, stj: 8, ikon: 'rum', namn: ['Waiting Hall', 'Vänthallen'], text: ['Two more rows of floor in the lobby for counters and decor.', 'Två rader golv till i lobbyn för diskar och dekor.'] },
-  kalas: { niva: 5, pris: 120000, rader: 5, ink: 30, stj: 8, ikon: 'gava', namn: ['Party Room', 'Kalasrummet'], text: ['Birthday parties with cake. Earns coins by itself.', 'Födelsedagskalas med tårta. Tjänar mynt av sig själv.'] },
-  vip: { niva: 7, pris: 1200000, rader: 5, ink: 160, stj: 10, ikon: 'premiar', namn: ['VIP Lounge', 'VIP-loungen'], text: ['Velvet sofas and a bar for the stars of the town.', 'Sammetssoffor och bar för stadens stjärnor.'] },
-  tak: { niva: 8, pris: 6000000, rader: 6, ink: 600, stj: 12, ikon: 'duk', namn: ['Rooftop Drive-in', 'Drive-in på taket'], text: ['Cars, night sky and a giant screen on the roof.', 'Bilar, natthimmel och en jätteduk på taket.'] },
+  vanthall: { niva: 3, pris: 60000, rader: 0, ink: 0, stj: 8, ikon: 'rum', namn: ['Waiting Hall', 'Vänthallen'], text: ['Two more rows of floor in the lobby for counters and decor.', 'Två rader golv till i lobbyn för diskar och dekor.'] },
+  kalas: { niva: 5, pris: 2500000, rader: 5, ink: 30, stj: 8, ikon: 'gava', namn: ['Party Room', 'Kalasrummet'], text: ['Birthday parties with cake. Earns coins by itself.', 'Födelsedagskalas med tårta. Tjänar mynt av sig själv.'] },
+  vip: { niva: 7, pris: 60000000, rader: 5, ink: 160, stj: 10, ikon: 'premiar', namn: ['VIP Lounge', 'VIP-loungen'], text: ['Velvet sofas and a bar for the stars of the town.', 'Sammetssoffor och bar för stadens stjärnor.'] },
+  tak: { niva: 8, pris: 400000000, rader: 6, ink: 600, stj: 12, ikon: 'duk', namn: ['Rooftop Drive-in', 'Drive-in på taket'], text: ['Cars, night sky and a giant screen on the roof.', 'Bilar, natthimmel och en jätteduk på taket.'] },
 };
 // figurer som står i rummen (x, y i rutor från rummets golv, riktning)
 export const RUMFOLK = { arkad: [[1.8, 0.9, 1], [3.2, 0.9, 1], [5.9, 0.9, 1], [7.6, 2.6, 2], [1.4, 4.1, 1]], kalas: [[2.4, 2.2, 2], [4.3, 3.9, 1], [6.2, 3.9, 1], [8.3, 2.2, 3], [5.2, 1.2, 0]], vip: [[2.2, 1.5, 0], [3.3, 1.5, 0], [6.6, 2.2, 1], [8.2, 2.2, 1], [2.8, 4.0, 0]], tak: [[4.3, 4.3, 1], [3.2, 2.2, 1], [8.6, 4.6, 1]] };
@@ -70,17 +70,17 @@ export const SAKER = {
 export const MAXDEKOR = 4;                                      // högst fyra av varje dekor
 export const DISKMULT = [0, 1, 1.8, 3, 5, 8];                   // vad en disk tar betalt på nivå 1–5
 export const sakPris = (id, antal) => Math.round(SAKER[id].pris * Math.pow(SAKER[id].typ === 'dekor' ? 1.6 : 12, antal));
-export const diskUppPris = (id, niva) => Math.round(Math.max(120, SAKER[id].pris || 900) * 1.6 * Math.pow(4.5, niva - 1));
-export const kassaUppPris = (niva) => Math.round(400 * Math.pow(6, niva - 1));
+export const diskUppPris = (id, niva) => Math.round(Math.max(120, SAKER[id].pris || 900) * 1.6 * Math.pow(8, niva - 1));
+export const kassaUppPris = (niva) => Math.round(400 * Math.pow(10, niva - 1));
 export const KASSAMULT = [0, 1, 1.15, 1.3, 1.5, 1.75];          // en finare kassa tar lite mer betalt per biljett
 
 // ---------- personalen ----------
 // niva = när rollen öppnas (0-räknad). Varje steg kostar pris × faktor^steg.
 export const PERSONAL = {
-  kassa:  { niva: 0, pris: 150, faktor: 5, max: 6, ikon: 'kassa', namn: ['Cashier', 'Kassörska'], text: ['Sells tickets by herself: {0} per second.', 'Säljer biljetter själv: {0} i sekunden.'], takt: [0, 0.5, 0.9, 1.5, 2.4, 3.6, 5.5] },
-  stad:   { niva: 1, pris: 400, faktor: 6, max: 4, ikon: 'kvast', namn: ['Cleaner', 'Städare'], text: ['Cleans the screens and collects the tips: {0} s per screen.', 'Städar salongerna och hämtar dricksen: {0} s per salong.'], tid: [0, 8, 5, 3, 1.5] },
-  maskin: { niva: 2, pris: 2500, faktor: 7, max: 4, ikon: 'film', namn: ['Projectionist', 'Maskinist'], text: ['Shorter breaks: {0} % more showings.', 'Kortare pauser: {0} % fler visningar.'], fler: [0, 12, 25, 40, 60] },
-  vakt:   { niva: 3, pris: 9000, faktor: 7, max: 4, ikon: 'folk', namn: ['Usher', 'Biovärd'], text: ['Shows guests to their seats: {0} % more stars.', 'Visar publiken till platserna: {0} % fler stjärnor.'], stj: [0, 6, 12, 20, 30] },
+  kassa:  { niva: 0, pris: 150, faktor: 8, max: 6, ikon: 'kassa', namn: ['Cashier', 'Kassörska'], text: ['Sells tickets by herself: {0} per second.', 'Säljer biljetter själv: {0} i sekunden.'], takt: [0, 0.5, 0.9, 1.5, 2.4, 3.6, 5.5] },
+  stad:   { niva: 1, pris: 400, faktor: 10, max: 4, ikon: 'kvast', namn: ['Cleaner', 'Städare'], text: ['Cleans the screens and collects the tips: {0} s per screen.', 'Städar salongerna och hämtar dricksen: {0} s per salong.'], tid: [0, 8, 5, 3, 1.5] },
+  maskin: { niva: 2, pris: 2500, faktor: 12, max: 4, ikon: 'film', namn: ['Projectionist', 'Maskinist'], text: ['Shorter breaks: {0} % more showings.', 'Kortare pauser: {0} % fler visningar.'], fler: [0, 12, 25, 40, 60] },
+  vakt:   { niva: 3, pris: 9000, faktor: 14, max: 4, ikon: 'folk', namn: ['Usher', 'Biovärd'], text: ['Shows guests to their seats: {0} % more stars.', 'Visar publiken till platserna: {0} % fler stjärnor.'], stj: [0, 6, 12, 20, 30] },
 };
 export const personalPris = (id, steg) => Math.round(PERSONAL[id].pris * Math.pow(PERSONAL[id].faktor, steg));
 
