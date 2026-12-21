@@ -98,3 +98,10 @@ Mätt med `node spel/testa.cjs --snabb --lang sv|de|fi` (390×844 och 430×932, 
 
 ## 2026-12-22 – 1.0-rapporten
 - Apprapporten (fem flikar, 38 förslag varav 34 som självuppdatering) ligger på https://kingensdator.taildec823.ts.net/rapport/idle-cinema-popcorn-empire/. Störst: «Bygg nu» efter nivå 2 öppnar Rum med gråa knappar fast Läskautomaten (180) går att köpa, målraden visar Salong 3, Salong 2 står tom 52 s, premiären är en textrad, och kassaskåpet gör myntköpen värdelösa efter dag 1. tools/slapp.mjs saknas och måste kopieras från Cafe Tycoon före första självuppdateringen.
+
+## 2026-12-22 – Carls val i 1.0-rapporten (38 förslag)
+- p8 (belöningsvideo) hoppas över: spelet och App Store-sidan lovar «inga annonser och ingen spårning», och den kräver ATT och ny App Privacy (rapportens eget råd).
+- p6 (PPO-test, In-App Event) väntar tills 1.0 är READY_FOR_SALE.
+- p4 och p7 (nya köp) byggs i koden men släpps med bygge 1.0.1, eftersom nya köp kräver ett nytt inskick.
+- Självuppdateringarna byggs och committas nu men publiceras först när 1.0 är godkänd (App Store-läget: ingen självuppdatering under granskning).
+- Arbetet delas i två spår som körs samtidigt i var sin worktree och slås ihop: UX och flöde (u1–u3, u5, m1–m3, m5–m7, m9, a1, a2, p1, p2, p5) och lobbyn, grafiken och animationerna (u4/a4, u6, a3, a6–a9, m8). Därefter nya saker att göra (s1–s8, m10).
