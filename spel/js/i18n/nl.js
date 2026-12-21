@@ -90,7 +90,6 @@ export default {
   "One-time purchases, no subscriptions and no ads. Everything can be reached for free.": "Eenmalige aankopen, geen abonnementen en geen reclame. Alles is ook zonder betalen te halen.",
   "Paused": "Pauze",
   "Sound: {0}": "Geluid: {0}",
-  "on": "aan",
   "Music: {0}": "Muziek: {0}",
   "Guide": "Uitleg",
   "Language": "Taal",
@@ -326,4 +325,6 @@ export default {
   "Build your cinema room by room": "Bouw je bios zaal voor zaal",
   "From corner cinema to premiere palace": "Van buurtbios tot premièrepaleis",
   "Collect film posters": "Verzamel filmposters",
+  "On": "Aan",
+  "Off": "Uit",
 };

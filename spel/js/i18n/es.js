@@ -90,7 +90,6 @@ export default {
   "One-time purchases, no subscriptions and no ads. Everything can be reached for free.": "Compras únicas, sin suscripciones ni anuncios. Todo se puede conseguir sin pagar.",
   "Paused": "Pausa",
   "Sound: {0}": "Sonido: {0}",
-  "on": "sí",
   "Music: {0}": "Música: {0}",
   "Guide": "Guía",
   "Language": "Idioma",
@@ -326,4 +325,6 @@ export default {
   "Build your cinema room by room": "Construye tu cine sala a sala",
   "From corner cinema to premiere palace": "Del cine de barrio al palacio de estrenos",
   "Collect film posters": "Colecciona carteles de cine",
+  "On": "Sí",
+  "Off": "No",
 };

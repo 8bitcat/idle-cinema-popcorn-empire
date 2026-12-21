@@ -95,7 +95,6 @@ export default {
   "One-time purchases, no subscriptions and no ads. Everything can be reached for free.": "Achats uniques, sans abonnement ni pub. Tout peut s’obtenir sans payer.",
   "Paused": "Pause",
   "Sound: {0}": "Son : {0}",
-  "on": "oui",
   "Music: {0}": "Musique : {0}",
   "Guide": "Guide",
   "Language": "Langue",
@@ -326,4 +325,6 @@ export default {
   "Your daily gift is waiting in the lobby. Keep the streak going!": "Ton cadeau du jour t’attend dans le hall. Garde ta série !",
   "The popcorn is getting cold! Your audience misses you.": "Le popcorn refroidit ! Ton public s’ennuie de toi.",
   "A week without a film? The projector is warm and the seats are waiting.": "Une semaine sans film ? Le projecteur est chaud et les fauteuils t’attendent.",
+  "On": "Oui",
+  "Off": "Non",
 };

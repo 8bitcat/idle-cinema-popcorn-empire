@@ -157,11 +157,11 @@ export const RUTOR = {
       const bw = r2((w - 8) / 2), I = installning();
       knapp('fortsatt', x, y, w, 46, L(['Continue', 'Fortsätt']), () => A.stang(), { farg: 'gron', size: 16 });
       const kn = [
-        ['ljud', L(['Sound: {0}', 'Ljud: {0}'], I.effekter ? L(['on', 'på']) : L(['off', 'av'])), 'ljud', () => sattLjud('effekter', !I.effekter), I.effekter ? 'guld' : 'gra'],
-        ['musik', L(['Music: {0}', 'Musik: {0}'], I.musik ? L(['on', 'på']) : L(['off', 'av'])), 'musik', () => sattLjud('musik', !I.musik), I.musik ? 'guld' : 'gra'],
+        ['ljud', L(['Sound: {0}', 'Ljud: {0}'], I.effekter ? L(['On', 'På']) : L(['Off', 'Av'])), 'ljud', () => sattLjud('effekter', !I.effekter), I.effekter ? 'guld' : 'gra'],
+        ['musik', L(['Music: {0}', 'Musik: {0}'], I.musik ? L(['On', 'På']) : L(['Off', 'Av'])), 'musik', () => sattLjud('musik', !I.musik), I.musik ? 'guld' : 'gra'],
         ['guide', L(['Guide', 'Guide']), 'guide', () => A.guideIgen(), 'gradde'],
         ['sprak', L(['Language', 'Språk']), 'sprak', () => A.oppna('sprak'), 'gradde'],
-        ['notiser', L(['Reminders: {0}', 'Notiser: {0}'], PL.notisPa() ? L(['on', 'på']) : L(['off', 'av'])), 'notis', () => { PL.satNotis(!PL.notisPa()); S().notisFragad = true; }, PL.notisPa() ? 'guld' : 'gra'],
+        ['notiser', L(['Reminders: {0}', 'Notiser: {0}'], PL.notisPa() ? L(['On', 'På']) : L(['Off', 'Av'])), 'notis', () => { PL.satNotis(!PL.notisPa()); S().notisFragad = true; }, PL.notisPa() ? 'guld' : 'gra'],
         ['kompisar', L(['Friends', 'Kompisar']), 'kompis', () => A.oppna('kompisar'), 'gradde'],
         ['fler', L(['More games', 'Fler spel']), 'fler', () => A.oppna('fler'), 'petrol'],
         ['betyg', L(['Rate the game', 'Betygsätt']), 'betyg', () => PL.betygKnapp(), 'petrol'],
