@@ -1,0 +1,9 @@
+{
+ "popcorn": ["Popcornsanko", "40 kultalippua"],
+ "startpaket": ["Ensi-iltapaketti", "15 000 kolikkoa, kultainen popcornkone"],
+ "biljettsack": ["Lippusäkki", "Kolikoita noin kahden tunnin tuloista"],
+ "rodamattan": ["Punamattosetti", "Punainen matto, köydet, valo, +10 % tähtiä"],
+ "dubbelkassa": ["Tuplakassa", "Tuplatulot kassasta ja isompi kassakaappi"],
+ "valv": ["Ohjaajan holvi", "Kolikoita tasoon, lisähenkilö ja koristeet"],
+ "premiar": ["Ensi-iltapalatsi", "Kaikki kertapaketit ja 500 kultalippua"]
+}

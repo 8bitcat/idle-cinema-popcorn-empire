@@ -1,0 +1,9 @@
+{
+ "popcorn": ["Mısır Kovası", "40 altın bilet"],
+ "startpaket": ["Gala Paketi", "15.000 para, altın mısır makinesi, afiş"],
+ "biljettsack": ["Bilet Çuvalı", "Yaklaşık iki saatlik gelir kadar para"],
+ "rodamattan": ["Kırmızı Halı Dekoru", "Kırmızı halı, altın ip, ışık, +%10 yıldız"],
+ "dubbelkassa": ["Çift Gişe", "Gişeden çift gelir ve daha büyük kasa"],
+ "valv": ["Yönetmenin Hazinesi", "Bir seviyelik para, ek personel, dekor"],
+ "premiar": ["Gala Sarayı Pasosu", "Tüm tek seferlik paketler ve 500 altın bilet"]
+}
