@@ -10,43 +10,49 @@ Idle Cinema: Popcorn Empire
 
 **Subtitle** (max 30)
 ```
-Bygg stadens starkaste klubb
+Idle-bio med popcorn och film
 ```
 
 **Promotional Text** (max 170)
 ```
-Ta över Pump Club, ett pyttelitet källargym. Placera ut maskiner, anställ tränare, se medlemmarna bli starkare och bygg upp 10 gym ända till City Arena.
+Ta över en knarrig liten enkelsalong med en trasig popcornmaskin. Sälj biljetter, poppa popcorn, visa egna påhittade filmer och bygg upp ett premiärpalats.
 ```
 
 **Description** (max 4,000)
 ```
-Börja i en liten källare med en rostig bänk och en reception. Bygg upp 10 gym, från Källaren hela vägen till City Arena.
+Du ärver en sliten liten kvartersbio med en salong, tolv knarrande stolar och en trasig popcornmaskin. Steg för steg gör du den till stadens största nöjescenter: 10 biografer, ända till Premiärpalatset med röda mattan.
 
-STÄLL UT DET SJÄLV
-Du bestämmer hur varje gym ser ut. Placera receptionen, löpband, bänkpress, hantlar, cyklar, roddmaskiner, boxsäckar, ställningar för pull-ups och calisthenics, squatrack och kabelmaskiner. Lägg till en snackautomat, en klädbutik, ett omklädningsrum och en bastu.
+SÄLJ BILJETTER OCH POPCORN
+Publiken går in genom dörren och ställer sig i kö till kassan. Tryck på biljettkassan och se mynten flyga. Sedan köper de popcorn, läsk och godis innan filmen.
 
-SE MEDLEMMARNA VÄXA
-Medlemmarna blippar in vid receptionen eller kortgrinden, hittar en maskin och tränar. Nybörjare blir vältränade och de vältränade blir starka. Det syns på kropparna.
+RULLA FILMEN
+Gongen ljuder, duken flimrar och nedräkningen rullar. Publiken skrattar åt komedierna och hoppar till på skräckkvällarna. Efter filmen ger de stjärnor och dricks.
 
-ANSTÄLL DITT TEAM
-En receptionist, en städare, personliga tränare som går runt i gymmet, en yogalärare, en spininstruktör, en Pump-instruktör och en Hybrid-coach. Bygg gruppträningsrum och fyll dem.
+BYGG SJÄLV
+Ställ ut kassan, popcornmaskinen, godisdisken, affischerna och bänkarna där du vill. Köp nya stolsrader, större dukar och nya rum: vänthall, arkadhörna, födelsedagsrum, VIP-lounge och mer.
 
-TJÄNA PENGAR NÄR DU ÄR BORTA
-Kassan fylls på även när appen är stängd, upp till en gräns som du kan höja. En gåva väntar varje dag, och en daglig utmaning håller dig igång.
+ANSTÄLL PERSONAL
+Kassörer, popcornmakare och vaktmästare i röda västar håller köerna i rörelse och salongerna rena.
 
-BESÖK DINA VÄNNER
-Dela din kompiskod, besök kompisarnas gym och klättra på topplistan.
+KVÄLLENS PREMIÄR
+Varje kväll har en ny påhittad film premiär med extra stor publik. Samla en affisch för varje film du visar och fyll en genre för att vinna en guldduk.
 
-Handritad pixelgrafik. Korta pass, en hand, stående format.
+TJÄNA NÄR DU ÄR BORTA
+Biljettkassan säljer vidare när appen är stängd, och kassaskåpet fylls i upp till 8 timmar. Varje dag väntar en gåva.
 
-Ingen reklam, inga slumplådor och ingen spårning. Alla gym går att nå utan att betala. Valfria köp: VIP Allt, Guldkort (dubbel inkomst), Startpaket och diamantpaket.
+BESÖK DINA KOMPISAR
+Dela din kompiskod och se vems bio som lyser starkast.
+
+Handritad pixelgrafik. Korta pass, en hand, stående.
+
+Ingen reklam, inga slumplådor och ingen spårning. Varje biograf går att nå utan att betala. Köp som du kan välja: Premiärpalatset, Regissörens valv, Dubbel biljettkassa, Röda mattan-dekor, Premiärpaketet, Biljettsäck och Popcornhink.
 
 Finns på 15 språk.
 ```
 
 **Keywords** (max 100, commas without spaces – words already in the name and subtitle are indexed anyway)
 ```
-träning,simulator,klubb,tränare,muskler,företag,pixel,styrka,bygga,sport,hantera,gymmet,yoga,pt
+biograf,bio,film,popcorn,tycoon,spel,bygga,manager,simulator,pixel,mysigt,affär,idle
 ```
 
 **Support URL**

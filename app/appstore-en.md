@@ -11,43 +11,49 @@ Idle Cinema: Popcorn Empire
 
 **Subtitle** (max 30)
 ```
-Build the strongest club
+Idle movie theater & popcorn
 ```
 
 **Promotional Text** (max 170)
 ```
-Take over Pump Club, a tiny basement gym. Place machines, hire trainers, watch your members grow stronger and build up 10 gyms, all the way to the City Arena.
+Take over a creaky one-screen cinema with a broken popcorn machine. Sell tickets, pop popcorn, show your own made-up movies and grow it into a premiere palace.
 ```
 
 **Description** (max 4,000)
 ```
-Start in a tiny basement with a rusty bench and a reception desk. Build up 10 gyms, from the Basement all the way to the City Arena.
+Inherit a worn little neighborhood cinema with one screening room, twelve creaky seats and a broken popcorn machine. Step by step, turn it into the biggest entertainment center in town: 10 cinemas, all the way to the Premiere Palace with its red carpet.
 
-PLACE IT YOURSELF
-You decide how every gym looks. Put down the reception, treadmills, bench presses, dumbbells, bikes, rowers, punching bags, pull-up and calisthenics rigs, squat racks and cable machines. Add a snack machine, a clothes shop, a locker room and a sauna.
+SELL TICKETS AND POPCORN
+The audience walks in through the front door and lines up at the box office. Tap the ticket booth and watch the coins fly. Then they buy popcorn, soda and candy before the show.
 
-WATCH YOUR MEMBERS GROW
-Members check in at the desk or the card gate, find a machine and train. Beginners turn fit, and fit members turn strong. You can see it on their bodies.
+ROLL THE FILM
+The gong sounds, the screen flickers and the countdown rolls. Your audience laughs at the comedies and jumps at the spooky nights. After the show they give stars and tips.
 
-HIRE YOUR TEAM
-A receptionist, a cleaner, personal trainers who walk the floor, a yoga teacher, a spin instructor, a Pump instructor and a Hybrid coach. Build class rooms and fill them.
+BUILD IT YOURSELF
+Place the box office, popcorn machine, candy counter, posters and benches where you want them. Buy new seat rows, bigger screens and new rooms: a waiting lounge, an arcade corner, a party room, a VIP lounge and more.
+
+HIRE YOUR CREW
+Cashiers, popcorn makers and ushers in red vests keep the lines moving and the screening rooms clean.
+
+TONIGHT'S PREMIERE
+Every evening a brand new made-up movie premieres with an extra big crowd. Collect a poster for every film you show and complete a genre to win a golden screen.
 
 EARN WHILE YOU ARE AWAY
-The till keeps filling when the app is closed, up to a limit you can raise. A gift waits every day, and a daily challenge keeps you going.
+The box office keeps selling while the app is closed, and the safe fills up for up to 8 hours. A gift waits every day.
 
 VISIT YOUR FRIENDS
-Share your friend code, visit your friends' gyms and climb the leaderboard.
+Share your friend code and see whose cinema shines brightest.
 
 Hand-drawn pixel art. Short sessions, one hand, portrait.
 
-No ads, no loot boxes and no tracking. Every gym can be reached without paying. Optional purchases: VIP Everything, Gold Card (double income), Starter Pack and diamond packs.
+No ads, no loot boxes and no tracking. Every cinema can be reached without paying. Optional purchases: Premiere Palace Pass, Director's Vault, Double Box Office, Red Carpet Decor, Premiere Pack, Ticket Sack and Popcorn Bucket.
 
 Available in 15 languages.
 ```
 
 **Keywords** (max 100, commas without spaces – words already in the name and subtitle are indexed anyway)
 ```
-workout,manager,simulator,club,trainer,muscle,business,pixel,lifting,bodybuilding,sport,build,cozy
+cinema tycoon,movie theater,movie tycoon,tycoon game,manager,simulator,film,business,pixel,cozy
 ```
 
 **Support URL**
@@ -69,13 +75,13 @@ https://8bitcat.github.io/idle-cinema-popcorn-empire/
 ```
 1) No account or login. On first launch a short guide points at the real buttons and moves on only when the right thing is tapped. It can be skipped and opened again from the menu.
 
-2) How to play (portrait, one hand): you take over a tiny basement gym. Members arrive and check in at the reception desk or card gate, walk to a machine, train and pay. Tap the Build button in the bottom bar to place the reception, machines, snack machine, clothes shop, locker room, sauna and class rooms (yoga, spin, Pump, Hybrid) with coins. Staff (receptionist, cleaner, personal trainers and class instructors) are hired in the same way and work automatically. Members get stronger in three body stages (beginner, fit, strong). The goal bar shows what is needed to move on to the next of 10 gyms.
+2) How to play (portrait, one hand): you take over a small one-screen cinema. The audience walks in, lines up at the box office, buys popcorn and candy and watches a made-up movie in the screening room. Tap the box office to sell tickets. Tap Build in the bottom bar to place the box office, popcorn machine, candy counter, posters, seat rows and new rooms with coins. Staff are hired the same way and work automatically. After each show the audience gives stars; the goal bar shows how many stars are needed for the next of 10 cinemas. All movie titles and posters are invented for the game.
 
-3) Purpose and audience: a calm building and management game about running a gym, for a general audience. No violence, no chat, no user generated content, no gambling, no loot boxes or random paid rewards, no ads.
+3) Purpose and audience: a calm building and management game about running a cinema, for a general audience. No violence, no chat, no user generated content, no gambling, no loot boxes or random paid rewards, no ads.
 
-4) In-app purchases are in the Shop: VIP Everything (non-consumable), Gold Card (non-consumable: double income), Starter Pack (non-consumable) and diamond packs (consumable: Protein Shake and Protein Tubs). Diamonds speed things up and can also be earned in the game. Nothing has to be bought; every gym can be reached without paying. "Restore purchases" is in the Shop and in the menu.
+4) In-app purchases are in the Shop: Premiere Palace Pass, Director's Vault, Double Box Office, Red Carpet Decor and Premiere Pack (non-consumable), Ticket Sack and Popcorn Bucket (consumable: coins and gold tickets). Gold tickets can also be earned in the game. Nothing has to be bought; every cinema can be reached without paying. "Restore purchases" is in the Shop and in the menu.
 
-5) Notifications: the game asks with its own explanation first, then Apple's prompt. Local notifications say when the till is full, at most twice a day and never at night. If allowed, the push token, language, time zone and the number of stars are sent to our own server cinema.8bitcat.io, which sends a reminder after 3, 7 and 14 days away and a note when a friend (added by a 6-digit friend code) is training. No personal information. Can be turned off in the menu or in iOS Settings.
+5) Notifications: the game asks with its own explanation first, then Apple's prompt. Local notifications say when the safe is full and when tonight's premiere starts, never at night. If allowed, the push token, language, time zone and the number of tickets sold today are sent to our own server cinema.8bitcat.io, which sends a reminder after 3, 7 and 14 days away and a note when a friend (added by a 6-digit friend code) is running their cinema. No personal information. Can be turned off in the menu or in iOS Settings.
 
 6) Anonymous statistics (no tracking, no IDFA, no App Tracking Transparency prompt): a random install id and game events go to stats.8bitcat.io to measure retention. No ads of any kind.
 ```

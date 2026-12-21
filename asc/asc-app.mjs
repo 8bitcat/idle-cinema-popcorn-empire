@@ -163,7 +163,7 @@ async function info() {
   // En ny app har null i alla fält, så typen avgörs av listorna (samma svar som Pixelcity har, 2026-11-25).
   // Ja/nej-frågorna → false, gradfrågorna → NONE. Okända fält med värde följer typen på värdet.
   const JANEJ = ['messagingAndChat', 'gambling', 'parentalControls', 'advertising', 'healthOrWellnessTopics', 'unrestrictedWebAccess', 'lootBox', 'socialMedia', 'ageAssurance', 'userGeneratedContent', 'socialMediaAgeRestricted', 'sharedLocation', 'datingAndRelationships'];
-  // Idle Cinema: bygga gym, träna medlemmar, anställa personal – inget våld, ingen skräck, inga slumplådor, ingen chatt
+  // Idle Cinema: bygga en biograf, sälja biljetter och popcorn, visa påhittade filmer – inget våld, ingen skräck på riktigt, inga slumplådor, ingen chatt
   // (kompiskoden är sex siffror utan text), inget konto, ingen reklam → allt NONE/false = 4+. Köp i appen anges separat.
   const MILD = {};
   const GRAD = ['sexualContentGraphicAndNudity', 'horrorOrFearThemes', 'violenceRealisticProlongedGraphicOrSadistic', 'matureOrSuggestiveThemes', 'violenceCartoonOrFantasy', 'medicalOrTreatmentInformation', 'alcoholTobaccoOrDrugUseOrReferences', 'gamblingSimulated', 'violenceRealistic', 'profanityOrCrudeHumor', 'contests', 'gunsOrOtherWeapons', 'sexualContentOrNudity'];
