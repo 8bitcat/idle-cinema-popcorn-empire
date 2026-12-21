@@ -37,7 +37,7 @@ async function kor(b, port, W, H, tot){
   const steg = (i) => vanta(new Function(`return window.SPEL.S().guide.steg >= ${i}`), 'guidesteg ' + i, 8000);
   const spola = (s) => p.evaluate((s) => window.SPEL.spola(s), s);
   const oppna = async (typ, data, namn) => { await p.evaluate(([t, d]) => { window.SPEL.X().ko.length = 0; window.SPEL.oppna(t, d); }, [typ, data || {}]); await p.waitForTimeout(450); await bild('ruta-' + (namn || typ)); };
-  const stang = () => p.evaluate(() => { window.SPEL.X().ko.length = 0; window.SPEL.stang(); });
+  const stang = () => p.evaluate(() => { window.SPEL.X().ko.length = 0; window.SPEL.X().fira = null; window.SPEL.stang(); });   // firandet av en ny nivå lägger annars en ruta i kön mitt i nästa tryck
 
   // ---- guiden som ny spelare ----
   await p.waitForTimeout(700); await bild('guide-0-kassan');
