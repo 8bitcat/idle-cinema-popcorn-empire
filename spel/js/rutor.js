@@ -217,7 +217,7 @@ export const RUTOR = {
         text(nivaNamn(i), rx + 44, ry + 15, { size: 14, bold: true, max: rw - 150, farg: !nadd && !nasta ? '#6c5c4c' : C.text });
         textIk([fmt(nv.stj), { ik: 'stjarna' }], rx + rw - 10, ry + 15, { size: 12, bold: true, align: 'right', farg: C.text2 });
         stycke(nv.ger.map(a => L(a)).join(' · '), rx + 44, ry + 33, rw - 54, { size: 11, farg: !nadd && !nasta ? '#7c6c5c' : C.text2, maxRader: 2, lh: 13 });
-        if(nasta){ stapel(rx + 44, ry + 60, rw - 54, 12, (s.stj - D.NIVAER[i - 1].stj) / (nv.stj - D.NIVAER[i - 1].stj)); }
+        if(nasta){ stapel(rx + 44, ry + 60, rw - 54, 12, s.stj / nv.stj); }
         else if(nu) text(L(['You are here', 'Du är här']), rx + 44, ry + 66, { size: 11, bold: true, farg: C.sammet }); });
     } },
   niva: { h: (m) => 58 + 150 + D.NIVAER[m.niva].ger.length * 24 + 76, titel: (m) => L(['Level {0}!', 'Nivå {0}!'], m.niva + 1),

@@ -2,7 +2,7 @@
 // biljettkassan, handlar popcorn och sätter sig i salongen. Du säljer biljetter, startar filmen, städar och bygger
 // ut, rum för rum uppåt, till ett premiärpalats. Världen räknas i varld.js, rutorna ritas i rutor.js, och den här
 // filen ritar biografen, räknarna och guiden och tar emot trycken. Allt i Drömgården-stilen: 1 bildpunkt = 2×2.
-import { L } from './i18n.js';
+import { L, LANG } from './i18n.js';
 import { ljudStart, ljud, musik } from './ljud.js';
 import * as G from './grafik.js';
 import * as D from './data.js';
@@ -214,6 +214,9 @@ function tryckKassa(q, sak){
 }
 
 // ---------- ritning: räknarna, målet och flikarna ----------
+// stjärnorna i målraden: en decimal på tusental (79,6K) och aldrig avrundat upp till målet
+function fmtMal(n, mal){ n = Math.min(Math.floor(n), mal - 1); if(n < 1e4 || n >= 1e6) return fmt(n); return (Math.floor(n / 100) / 10).toFixed(1).replace('.', DEC) + 'K'; }
+const DEC = LANG === 'en' || LANG === 'ms' ? '.' : ',';   // decimaltecknet i spelets språk
 function ritaHud(){
   const s = S(), y0 = V.ST + 4; UI.lager = 1;
   // skyltband överst med lampor
@@ -241,8 +244,8 @@ function ritaHud(){
   skylt(6, my, V.W - 12, 44, { fyll: C.mork2 });
   text(L(['Level {0}/10', 'Nivå {0}/10'], n + 1) + ' · ' + L(D.NIVAER[n].namn), 16, my + 14, { size: 13, bold: true, farg: C.gradde, max: V.W * 0.46 });
   const visS = Math.max(0, s.stj - vantar('stj'));
-  if(nasta){ textIk([fmt(visS) + '/' + fmt(nasta.stj), { ik: 'stjarna' }, L(['to {0}', 'till {0}'], L(nasta.oppnar))], V.W - 16, my + 14, { size: 12, bold: true, farg: C.guldL, align: 'right' });
-    stapel(14, my + 26, V.W - 28, 12, (visS - D.NIVAER[n].stj) / (nasta.stj - D.NIVAER[n].stj)); }
+  if(nasta){ textIk([fmtMal(visS, nasta.stj) + '/' + fmt(nasta.stj), { ik: 'stjarna' }, L(['to {0}', 'till {0}'], L(nasta.oppnar))], V.W - 16, my + 14, { size: 12, bold: true, farg: C.guldL, align: 'right' });
+    stapel(14, my + 26, V.W - 28, 12, visS / nasta.stj); }   // samma två tal som står i texten
   else { textIk([fmt(visS), { ik: 'stjarna' }], V.W - 16, my + 14, { size: 12, bold: true, farg: C.guldL, align: 'right' }); text(L(['The Premiere Palace is yours! Collect every poster.', 'Premiärpalatset är ditt! Samla alla affischer.']), 16, my + 32, { size: 11, farg: C.guld, max: V.W - 32 }); }
   yta('mal', 6, my, V.W - 12, 46, () => A.oppna('mal'));
   // kvällens premiär
