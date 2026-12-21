@@ -45,7 +45,7 @@ const PRODUKTER = [
   { sku: PFX + 'popcorn', typ: 'CONSUMABLE', usd: 0.99, loc: { 'en-US': ['Popcorn Bucket', '40 golden tickets'], sv: ['Popcornhink', '40 guldbiljetter'] } },
   { sku: PFX + 'startpaket', typ: 'NON_CONSUMABLE', usd: 1.99, loc: { 'en-US': ['Premiere Pack', '15,000 coins, gold popcorn machine, poster'], sv: ['Premiärpaketet', '15 000 mynt, guldpopcornmaskin och affisch'] } },
   { sku: PFX + 'biljettsack', typ: 'CONSUMABLE', usd: 2.99, loc: { 'en-US': ['Ticket Sack', 'Coins worth about two hours of income'], sv: ['Biljettsäck', 'Mynt för ungefär två timmars intäkter'] } },
-  { sku: PFX + 'rodamattan', typ: 'NON_CONSUMABLE', usd: 3.99, loc: { 'en-US': ['Red Carpet Decor', 'Red carpet, gold rope, spotlight, +10% stars'], sv: ['Röda mattan-dekor', 'Röd matta, guldrep, strålkastare, +10 % ★'] } },
+  { sku: PFX + 'rodamattan', typ: 'NON_CONSUMABLE', usd: 3.99, loc: { 'en-US': ['Red Carpet Decor', 'Red carpet, gold rope, spotlight, +10% stars'], sv: ['Röda mattan-dekor', 'Röd matta, guldrep, ljus och +10 % stjärnor'] } },
   { sku: PFX + 'dubbelkassa', typ: 'NON_CONSUMABLE', usd: 4.99, loc: { 'en-US': ['Double Box Office', 'Double box office income, bigger safe'], sv: ['Dubbel biljettkassa', 'Dubbla kassaintäkter och större kassaskåp'] } },
   { sku: PFX + 'valv', typ: 'NON_CONSUMABLE', usd: 9.99, loc: { 'en-US': ["Director's Vault", 'Coins for a level, extra staff, decor'], sv: ['Regissörens valv', 'Mynt för en nivå, extra personal och dekor'] } },
   { sku: PFX + 'premiar', typ: 'NON_CONSUMABLE', usd: 19.99, loc: { 'en-US': ['Premiere Palace Pass', 'Every one-time pack and 500 golden tickets'], sv: ['Premiärpalatset', 'Alla engångspaket och 500 guldbiljetter'] } },
