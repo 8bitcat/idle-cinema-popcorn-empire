@@ -95,3 +95,6 @@ Mätt med `node spel/testa.cjs --snabb --lang sv|de|fi` (390×844 och 430×932, 
 - Bygge 1 (b4939ea) gick till TestFlight först; dess uppladdning väntade 25 min på Apples bearbetning och skriptet gav upp, men bygget blev VALID. Bygget gjordes i en egen git-worktree så att kontrollagentens ocommittade ändringar inte kom med.
 - 1.0-rapporten beställd i tornet (POST /api/rapport) när Carl stod som INSTALLED.
 - 6,5-tumsbilder laddades inte upp (Apple skalar ner 6,9-tum, som för Fitness Tycoon).
+
+## 2026-12-22 – 1.0-rapporten
+- Apprapporten (fem flikar, 38 förslag varav 34 som självuppdatering) ligger på https://kingensdator.taildec823.ts.net/rapport/idle-cinema-popcorn-empire/. Störst: «Bygg nu» efter nivå 2 öppnar Rum med gråa knappar fast Läskautomaten (180) går att köpa, målraden visar Salong 3, Salong 2 står tom 52 s, premiären är en textrad, och kassaskåpet gör myntköpen värdelösa efter dag 1. tools/slapp.mjs saknas och måste kopieras från Cafe Tycoon före första självuppdateringen.
