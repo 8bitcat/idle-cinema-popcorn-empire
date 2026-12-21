@@ -1,0 +1,9 @@
+{
+ "popcorn": ["Popcorneimer", "40 Goldtickets"],
+ "startpaket": ["Premierenpaket", "15.000 Münzen, Goldpopcornmaschine, Plakat"],
+ "biljettsack": ["Ticketsack", "Münzen für etwa zwei Stunden Einnahmen"],
+ "rodamattan": ["Roter-Teppich-Deko", "Teppich, Goldkordel, Strahler, +10% Sterne"],
+ "dubbelkassa": ["Doppelte Kasse", "Doppelte Kasseneinnahmen, größerer Tresor"],
+ "valv": ["Tresor des Regisseurs", "Münzen für eine Stufe, Personal und Deko"],
+ "premiar": ["Premierenpalast-Pass", "Alle Einmalpakete und 500 Goldtickets"]
+}
