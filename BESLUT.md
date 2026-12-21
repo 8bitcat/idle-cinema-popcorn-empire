@@ -34,3 +34,5 @@ Rekommenderade val som togs utan att fråga (uppdraget 2026-12-21: «fråga inte
 - Första passet minut för minut: 170 mynt efter minut 1, 260 efter minut 2, salong 2 (500 mynt) byggd under minut 4. Nästa bygge kostar hela tiden ungefär en minuts intäkt.
 - Före ombalanseringen nådde provspelaren nivå 10 redan dag 10 och hade inget kvar att köpa efter dag 5. Priserna på salong 4–5, rummen och personalen höjdes och stjärnkraven räknades om.
 - Texter att översätta: 322 par (`node tools/texter.mjs` → tools/texter.json).
+- 2026-12-21: Köpen skapade i ASC (READY_TO_SUBMIT): popcorn $0.99, startpaket $1.99, biljettsack $2.99, rodamattan $3.99, dubbelkassa $4.99, valv $9.99, premiar $19.99. Röda mattans svenska text utan ★ (Apple tar inte emot symboler i köpens beskrivning).
+- 2026-12-21: Likhetskoll (4.3) mot elva spel: högst 19 % (Fitness Tycoon; Hotel och Hospital 18 %), annars 1–5 %. Det som liknar är de gemensamma modulerna i18n, ljud, plattform och vanner. Gränsen är 30 %.
