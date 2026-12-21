@@ -11,7 +11,8 @@
 
 ## Nästa steg
 1. Vänta på Apples beslut (tornet meddelar). Vid avslag: läs skälet, rätta, nytt bygge via BYGGKO (gör det i en git-worktree om någon annan ändrar i spel/), `node asc/asc-app.mjs bygge` + `skicka`.
-2. Det rapporten hittar byggs i 1.0.1 eller som självuppdatering. Kända förslag redan nu: mer textur och detaljer i grafiken (golv, väggar, figurer) så att den når Drömgårdens detaljnivå; låset som faller när Salong 2 byggs (K18); två rutor efter varandra när nivå och affisch kommer samtidigt (K9).
+2. 1.0-rapporten är klar (22 dec): https://kingensdator.taildec823.ts.net/rapport/idle-cinema-popcorn-empire/ – 38 förslag, 34 som självuppdatering. Carl väljer i tornet («Börja med detta»). Störst: «Bygg nu» efter nivå 2 leder till gråa saker, salongsuppgraderingar som ger stjärnor (s2), dagens tre uppdrag (s1). `tools/slapp.mjs` saknas – kopiera från Cafe Tycoon före första självuppdateringen, och publicera ingen självuppdatering medan 1.0 är i granskning.
+   Det rapporten hittar byggs i 1.0.1 eller som självuppdatering. Kända förslag redan nu: mer textur och detaljer i grafiken (golv, väggar, figurer) så att den når Drömgårdens detaljnivå; låset som faller när Salong 2 byggs (K18); två rutor efter varandra när nivå och affisch kommer samtidigt (K9).
 3. Valfritt: 6,5-tumsbilder (Apple skalar ner 6,9-tum, inget krav).
 
 ## Verktyg i repot
