@@ -7,7 +7,45 @@ import * as G from './grafik.js';
 export const cv = document.getElementById('spel'), g = cv.getContext('2d');
 // Pixelify Sans slår ihop «fi» och «fl» till ett tecken som ser ut som ett A. En osynlig bindehämmare stoppar det.
 const utanLig = s => String(s).replace(/f(?=[fil])/g, 'f\u200c');
-{ const ft = g.fillText.bind(g), mt = g.measureText.bind(g); g.fillText = (s, ...a) => ft(utanLig(s), ...a); g.measureText = s => mt(utanLig(s)); }
+// ---------- egna siffror ----------
+// I Pixelify Sans liknar 5 och 3 en 8. I ett tycoon är talen kärnan, så alla tal ritas med en egen pixelfont:
+// 1 bildpunkt = 2×2 som allt annat, öppen 5 med rak överdel, 3 med platt topp och 8 med två slutna öglor.
+// Bokstäver ritas som vanligt med Pixelify Sans. Uppdelningen görs i fillText/measureText, så den gäller all text.
+const SIF7 = {   // 7 rader höga (14 punkter), för text i storlek 12 och uppåt
+  0: ['.##.', '#..#', '#..#', '#..#', '#..#', '#..#', '.##.'], 1: ['.#.', '##.', '.#.', '.#.', '.#.', '.#.', '###'],
+  2: ['.##.', '#..#', '...#', '..#.', '.#..', '#...', '####'], 3: ['####', '...#', '..#.', '.##.', '...#', '#..#', '.##.'],
+  4: ['#..#', '#..#', '#..#', '####', '...#', '...#', '...#'], 5: ['####', '#...', '#...', '###.', '...#', '...#', '###.'],
+  6: ['.##.', '#...', '#...', '###.', '#..#', '#..#', '.##.'], 7: ['####', '...#', '...#', '..#.', '..#.', '.#..', '.#..'],
+  8: ['.##.', '#..#', '#..#', '.##.', '#..#', '#..#', '.##.'], 9: ['.##.', '#..#', '#..#', '.###', '...#', '...#', '.##.'],
+  K: ['#..#', '#.#.', '##..', '##..', '#.#.', '#..#', '#..#'], M: ['#...#', '##.##', '#.#.#', '#.#.#', '#...#', '#...#', '#...#'],
+  B: ['###.', '#..#', '#..#', '###.', '#..#', '#..#', '###.'],
+  ',': ['..', '..', '..', '..', '..', '.#', '#.'], '.': ['.', '.', '.', '.', '.', '.', '#'], ':': ['.', '.', '#', '.', '.', '#', '.'],
+  '/': ['..#', '..#', '.#.', '.#.', '.#.', '#..', '#..'], '+': ['...', '...', '.#.', '###', '.#.', '...', '...'], '-': ['...', '...', '...', '###', '...', '...', '...'],
+  '%': ['##..#', '##.#.', '...#.', '..#..', '.#...', '.#.##', '#..##'], ' ': ['..', '..', '..', '..', '..', '..', '..'],
+};
+const SIF5 = {   // 5 rader höga (10 punkter), för den minsta texten
+  0: ['###', '#.#', '#.#', '#.#', '###'], 1: ['.#.', '##.', '.#.', '.#.', '###'], 2: ['###', '..#', '###', '#..', '###'], 3: ['###', '..#', '.##', '..#', '###'],
+  4: ['#.#', '#.#', '###', '..#', '..#'], 5: ['###', '#..', '###', '..#', '###'], 6: ['###', '#..', '###', '#.#', '###'], 7: ['###', '..#', '..#', '.#.', '.#.'],
+  8: ['###', '#.#', '###', '#.#', '###'], 9: ['###', '#.#', '###', '..#', '###'],
+  K: ['#.#', '#.#', '##.', '#.#', '#.#'], M: ['#...#', '##.##', '#.#.#', '#...#', '#...#'], B: ['##.', '#.#', '##.', '#.#', '##.'],
+  ',': ['..', '..', '..', '.#', '#.'], '.': ['.', '.', '.', '.', '#'], ':': ['.', '#', '.', '#', '.'], '/': ['..#', '..#', '.#.', '#..', '#..'],
+  '+': ['...', '.#.', '###', '.#.', '...'], '-': ['...', '...', '###', '...', '...'], '%': ['##..#', '##.#.', '..#..', '.#.##', '#..##'], ' ': ['.', '.', '.', '.', '.'],
+};
+const SIFRE = /[+\-−]?\d(?:[\d.,:\/]|[\u00a0\u202f](?=\d))*(?:[KMB](?![A-Za-zÀ-ÿ]))?(?:[\u00a0 ]?%)?/g;
+const sifTecken = (ch) => ch === '−' ? '-' : ch === '\u00a0' || ch === '\u202f' ? ' ' : ch;
+// typsnittet och bildpunkten för den textstorlek som är satt i g.font
+function sifFont(){ const size = +(/(\d+(?:\.\d+)?)px/.exec(g.font) || [0, 14])[1]; return size < 12 ? [SIF5, 2] : size < 26 ? [SIF7, 2] : [SIF7, 4]; }
+function sifBredd(s, F, p){ let w = 0; for(const ch of s){ const gl = F[sifTecken(ch)]; if(gl) w += (gl[0].length + 1) * p; } return Math.max(0, w - p); }
+function sifRita(s, x, y, F, p){ const hojd = F[0].length * p, y0 = Math.round(y - hojd / 2); x = Math.round(x);
+  for(const ch of s){ const gl = F[sifTecken(ch)]; if(!gl) continue; for(let r = 0; r < gl.length; r++){ const rad = gl[r]; for(let c = 0; c < rad.length; c++) if(rad[c] === '#') g.fillRect(x + c * p, y0 + r * p, p, p); } x += (gl[0].length + 1) * p; } }
+// delar texten i bokstavsdelar och taldelar
+function delar(s){ const ut = []; let i = 0; for(const m of s.matchAll(SIFRE)){ if(m.index > i) ut.push([s.slice(i, m.index), 0]); ut.push([m[0], 1]); i = m.index + m[0].length; } if(i < s.length) ut.push([s.slice(i), 0]); return ut; }
+{ const ft = g.fillText.bind(g), mt = g.measureText.bind(g);
+  const bredd = (d, F, p) => d.reduce((a, [t, tal]) => a + (tal ? sifBredd(t, F, p) + 2 : mt(t).width), 0);
+  g.measureText = (s) => { s = utanLig(s); if(!/\d/.test(s)) return mt(s); const [F, p] = sifFont(); return { width: bredd(delar(s), F, p) }; };
+  g.fillText = (s, x, y) => { s = utanLig(s); if(!/\d/.test(s)){ ft(s, x, y); return; }
+    const [F, p] = sifFont(), d = delar(s), tot = bredd(d, F, p), al = g.textAlign; let cx = al === 'center' ? x - tot / 2 : al === 'right' ? x - tot : x;
+    g.textAlign = 'left'; for(const [t, tal] of d){ if(tal){ sifRita(t, cx + 1, y, F, p); cx += sifBredd(t, F, p) + 2; } else { ft(t, cx, y); cx += mt(t).width; } } g.textAlign = al; }; }
 export const FONT = '"Pix", system-ui, sans-serif';
 export const Q = (() => { try { return new URLSearchParams(location.search); } catch { return new URLSearchParams(); } })();
 export const V = { W: 390, H: 844, ST: 0, SB: 0, DPR: 1, OX: 0, t: 0 };

@@ -63,7 +63,12 @@ const srv = http.createServer((q, s) => { const f = path.join(SPEL, decodeURICom
     await ev(() => { window.SPEL.spola(45); });
     // 1 kärnmomentet: kö till kassorna, mynt som flyger och film i salong 1
     await ev(() => window.SPEL.rubrik(0)); await full(0); await ev(() => { window.SPEL.X().cam.y = 99999; }); await pg.waitForTimeout(500);
-    await ev(() => { window.SPEL.X().cam.y -= 150; }); await pg.waitForTimeout(1600); await stang(); await bild(100);
+    await ev(() => { window.SPEL.X().cam.y -= 150; }); await pg.waitForTimeout(1200); await stang();
+    // välj en bildruta där minst två mynt flyger och inget av dem ligger över listerna överst, och håll kvar mynten där
+    await pg.waitForFunction(() => { const W = window.SPEL, X = W.X(), V = W.V(), fl = X.flyg.filter(f => f.t >= 0);
+      const y = (f) => { const u = Math.min(1, f.t / f.dur), e = u * u * (3 - 2 * u); return f.y0 + (V.ST + 30 - f.y0) * e - Math.sin(u * Math.PI) * 70; };
+      if(fl.length < 2 || fl.some(f => y(f) < V.hud + 24)) return false; for(const f of X.flyg){ f.t *= 1000; f.dur *= 1000; } return true; }, null, { polling: 'raf', timeout: 8000 }).catch(() => {});
+    await bild(0); await ev(() => { window.SPEL.X().flyg.length = 0; });
     // 2 filmen rullar i den översta salongen
     await ev(() => window.SPEL.rubrik(1)); await full(-1); await ev(() => { window.SPEL.X().cam.y = -99999; }); await pg.waitForTimeout(1500); await stang(); await bild(200);
     await ev(() => window.SPEL.rubrik(2)); await tryck(/^flik-bygg$/); await bild(300); await stang(); await pg.waitForTimeout(300);   // 3 byggmenyn
