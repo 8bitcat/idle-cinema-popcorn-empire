@@ -1,139 +1,129 @@
-// Katalogen, personalen, lokalerna, målen och balansen i Fitness Tycoon: Idle Gym.
-// Alla texter är par [engelska, svenska] (i18n.js L()). Priser i spelets mynt; dia = diamanter.
-//
-// Saker (SAKER): w×h rutor (rutfoten, där medlemmen också står), niva = gymnivån som krävs, pris, ink = mynt per pass,
-// tid = sekunder per pass, typ = vad medlemmen vill träna (önskan), platser = var medlemmarna står (rutor från
-// rutfotens hörn) med pose, larare = vilken personal som krävs, trivsel = poäng till betyget.
+// Idle Cinema: Popcorn Empire – spelets tabeller: nivåerna, rummen, sakerna i lobbyn, personalen, filmerna och priserna.
+// All text är par [engelska, svenska] (L() i i18n.js väljer).
+
+// ---------- de tio nivåerna ----------
+// stj = stjärnor som krävs totalt. oppnar = det viktigaste som nivån öppnar (står i målraden: «238/300 ★ till Salong 3»).
+export const NIVAER = [
+  { namn: ['Corner Cinema', 'Kvartersbion'], stj: 0, oppnar: ['Screen 1', 'Salong 1'], ger: [['One screen with twelve creaky seats', 'En salong med tolv knarrande stolar']] },
+  { namn: ['Town Cinema', 'Stadsbion'], stj: 40, oppnar: ['Screen 2', 'Salong 2'], ger: [['Screen 2', 'Salong 2'], ['Soda machine', 'Läskautomat'], ['Cleaner', 'Städare'], ['Adventure films', 'Äventyrsfilmer']] },
+  { namn: ['Cinema Centre', 'Biocentret'], stj: 300, oppnar: ['Screen 3', 'Salong 3'], ger: [['Screen 3', 'Salong 3'], ['Arcade corner', 'Arkadhörnan'], ['Candy counter', 'Godisdisk'], ['Projectionist', 'Maskinist']] },
+  { namn: ['Film House', 'Filmhuset'], stj: 1500, oppnar: ['the Waiting Hall', 'Vänthallen'], ger: [['Waiting hall: a bigger lobby', 'Vänthall: större lobby'], ['A second box office', 'En andra biljettkassa'], ['Usher', 'Biovärd'], ['Space epics', 'Rymdepos']] },
+  { namn: ['The Multiplex', 'Multiplexen'], stj: 4200, oppnar: ['Screen 4', 'Salong 4'], ger: [['Screen 4', 'Salong 4'], ['A second popcorn machine', 'En andra popcornmaskin'], ['Palm trees', 'Palmer']] },
+  { namn: ['Picture Palace', 'Biopalatset'], stj: 9000, oppnar: ['the Party Room', 'Kalasrummet'], ger: [['Birthday party room', 'Kalasrum för födelsedagar'], ['Scary movie nights', 'Skräckkvällar'], ['Fountain', 'Fontän']] },
+  { namn: ['Star Cinema', 'Stjärnbion'], stj: 16500, oppnar: ['Screen 5', 'Salong 5'], ger: [['Screen 5', 'Salong 5'], ['A third box office', 'En tredje biljettkassa']] },
+  { namn: ['Gala Cinema', 'Galabiografen'], stj: 27000, oppnar: ['the VIP Lounge', 'VIP-loungen'], ger: [['VIP lounge', 'VIP-lounge'], ['Golden star statue', 'Guldstjärna på sockel']] },
+  { namn: ['Rooftop Cinema', 'Takbion'], stj: 41000, oppnar: ['the Rooftop Drive-in', 'Drive-in på taket'], ger: [['Drive-in on the roof', 'Drive-in på taket']] },
+  { namn: ['Premiere Palace', 'Premiärpalatset'], stj: 60000, oppnar: ['the Red Carpet', 'Röda mattan'], ger: [['The red carpet at the entrance', 'Röda mattan vid entrén'], ['Double stars at every premiere', 'Dubbla stjärnor på varje premiär']] },
+];
+export const NIVAMULT = [1, 1.3, 1.7, 2.3, 3.1, 4.2, 5.6, 7.5, 10, 13.5];        // biljett- och snackspriser per nivå
+export const NIVAIPS = [1.5, 4, 12, 30, 70, 150, 300, 600, 1100, 2000];           // lägsta «intäkt per sekund» när köp räknas om till mynt
+export function nivaAv(stj){ let n = 0; for(let i = 0; i < NIVAER.length; i++) if(stj >= NIVAER[i].stj) n = i; return n; }
+
+// ---------- salongerna ----------
+export const SAL_NIVA = [0, 1, 2, 4, 6];                       // nivån (0-räknad) då salong 1–5 får byggas
+export const SAL_PRIS = [0, 500, 6000, 80000, 900000];
+const SALF = [1, 5, 30, 200, 1400];
+export const MAXRADER = 4, PLATSER = 6, MAXDUK = 4;
+export const radPris = (sal, rader) => Math.round(60 * Math.pow(2.6, rader - 2) * SALF[sal]);
+export const dukPris = (sal, duk) => Math.round(250 * Math.pow(4, duk) * SALF[sal]);
+export const DUKMULT = [1, 1.5, 2.2, 3.2, 4.6];                // biljettpriset
+export const DUKSTJ = [1, 1.15, 1.3, 1.5, 1.75];               // stjärnorna
+export const DUKNAMN = [['Bedsheet screen', 'Lakansduk'], ['Silver screen', 'Silverduk'], ['Wide screen', 'Bredduk'], ['Giant screen', 'Jätteduk'], ['Premiere screen', 'Premiärduk']];
+export const BILJETT = 4;                                      // grundpris för en biljett
+
+// ---------- de andra rummen ----------
+// ink = mynt per sekund (× nivåns faktor), stj = extra stjärnor i procent. niva är 0-räknad.
+export const RUM = {
+  arkad: { niva: 2, pris: 3500, rader: 5, ink: 3, stj: 6, ikon: 'fler', namn: ['Arcade Corner', 'Arkadhörnan'], text: ['Guests play while they wait. Earns coins by itself.', 'Publiken spelar medan den väntar. Tjänar mynt av sig själv.'] },
+  vanthall: { niva: 3, pris: 14000, rader: 0, ink: 0, stj: 8, ikon: 'rum', namn: ['Waiting Hall', 'Vänthallen'], text: ['Two more rows of floor in the lobby for counters and decor.', 'Två rader golv till i lobbyn för diskar och dekor.'] },
+  kalas: { niva: 5, pris: 120000, rader: 5, ink: 30, stj: 8, ikon: 'gava', namn: ['Party Room', 'Kalasrummet'], text: ['Birthday parties with cake. Earns coins by itself.', 'Födelsedagskalas med tårta. Tjänar mynt av sig själv.'] },
+  vip: { niva: 7, pris: 1200000, rader: 5, ink: 160, stj: 10, ikon: 'premiar', namn: ['VIP Lounge', 'VIP-loungen'], text: ['Velvet sofas and a bar for the stars of the town.', 'Sammetssoffor och bar för stadens stjärnor.'] },
+  tak: { niva: 8, pris: 6000000, rader: 6, ink: 600, stj: 12, ikon: 'duk', namn: ['Rooftop Drive-in', 'Drive-in på taket'], text: ['Cars, night sky and a giant screen on the roof.', 'Bilar, natthimmel och en jätteduk på taket.'] },
+};
+// figurer som står i rummen (x, y i rutor från rummets golv, riktning)
+export const RUMFOLK = { arkad: [[1.8, 0.9, 1], [3.2, 0.9, 1], [5.9, 0.9, 1], [7.6, 2.6, 2], [1.4, 4.1, 1]], kalas: [[2.4, 2.2, 2], [4.3, 3.9, 1], [6.2, 3.9, 1], [8.3, 2.2, 3], [5.2, 1.2, 0]], vip: [[2.2, 1.5, 0], [3.3, 1.5, 0], [6.6, 2.2, 1], [8.2, 2.2, 1], [2.8, 4.0, 0]], tak: [[4.3, 4.3, 1], [3.2, 2.2, 1], [8.6, 4.6, 1]] };
+
+// ---------- sakerna i lobbyn ----------
+// typ: 'disk' säljer något, 'dekor' ger trivsel. w×h i rutor. niva (0-räknad) = när den går att köpa.
+// max(niva) = hur många man får ha. sal = mynt per såld vara på nivå 1. gar = publiken kan gå på den.
 export const SAKER = {
-  reception: { w: 3, h: 2, niva: 0, pris: 0, max: 1, kat: 'service', ikon: 'kassa', namn: ['Reception', 'Reception'], text: ['Members check in here and pay their fee.', 'Här blippar medlemmarna in och betalar avgiften.'] },
-  lopband: { w: 1, h: 2, niva: 0, pris: 120, ink: 6, tid: 7, typ: 'spring', kat: 'maskin', ikon: 'lopband', platser: [[0.5, 1.55, 'spring']], namn: ['Treadmill', 'Löpband'], text: ['Cardio for everyone. Cheap and popular.', 'Kondition för alla. Billigt och populärt.'] },
-  bank: { w: 1, h: 2, niva: 0, pris: 150, ink: 7, tid: 7, typ: 'bank', kat: 'vikter', ikon: 'hantel', platser: [[0.5, 1.45, 'bank']], namn: ['Bench press', 'Bänkpress'], text: ['The classic. Members get strong here.', 'Klassikern. Här blir medlemmarna starka.'] },
-  cykel: { w: 1, h: 1, niva: 1, pris: 300, ink: 7, tid: 6, typ: 'cykel', kat: 'maskin', ikon: 'lopband', platser: [[0.42, 0.86, 'cykel']], namn: ['Spin bike', 'Spincykel'], text: ['Small and quick. Fits in any corner.', 'Liten och snabb. Får plats i varje hörn.'] },
-  hantel: { w: 2, h: 2, niva: 1, pris: 400, ink: 9, tid: 7, typ: 'curl', kat: 'vikter', ikon: 'hantel', platser: [[1, 1.75, 'curl']], namn: ['Dumbbell rack', 'Hantelställ'], text: ['Free weights for curls and presses.', 'Fria vikter för curls och press.'] },
-  rodd: { w: 2, h: 1, niva: 3, pris: 1200, ink: 11, tid: 7, typ: 'rodd', kat: 'maskin', ikon: 'lopband', platser: [[0.95, 0.85, 'rodd']], namn: ['Rowing machine', 'Roddmaskin'], text: ['Full-body cardio. Members love it.', 'Kondition för hela kroppen. Medlemmarna älskar den.'] },
-  blipp: { w: 1, h: 1, niva: 4, pris: 2000, max: 2, kat: 'service', ikon: 'kassa', namn: ['Card gate', 'Blippgrind'], text: ['Members beep in with their card by themselves.', 'Medlemmarna blippar in med kortet själva.'] },
-  sack: { w: 2, h: 1, niva: 4, pris: 3000, ink: 14, tid: 7, typ: 'boxa', kat: 'maskin', ikon: 'hjarta', platser: [[0.55, 0.9, 'boxa']], namn: ['Punching bag', 'Boxningssäck'], text: ['Jab, jab, cross! Boxing pays well.', 'Jabb, jabb, kross! Boxning betalar bra.'] },
-  pullup: { w: 2, h: 1, niva: 5, pris: 5000, ink: 16, tid: 7, typ: 'pullup', kat: 'fritt', ikon: 'upp', platser: [[1, 0.95, 'pullup']], namn: ['Pull-up bar', 'Pull-up-ställning'], text: ['For the calisthenics crowd.', 'För calisthenics-folket.'] },
-  snack: { w: 1, h: 1, niva: 2, pris: 800, salj: 6, kat: 'service', ikon: 'snack', namn: ['Snack machine', 'Snackautomat'], text: ['Members buy a protein bar after training.', 'Medlemmarna köper en proteinbar efter passet.'] },
-  omkl: { w: 3, h: 2, niva: 6, pris: 8000, trivsel: 6, kat: 'service', ikon: 'svett', namn: ['Locker room', 'Omklädningsrum'], text: ['Lockers and showers. Members are happier.', 'Skåp och duschar. Medlemmarna blir nöjdare.'] },
-  knaboj: { w: 2, h: 2, niva: 6, pris: 12000, ink: 22, tid: 8, typ: 'knaboj', kat: 'vikter', ikon: 'hantel', platser: [[1, 1.4, 'knaboj']], namn: ['Squat rack', 'Knäböjsställning'], text: ['Heavy squats. Big pay, big muscles.', 'Tunga knäböj. Bra betalt och stora muskler.'] },
-  klader: { w: 2, h: 1, niva: 7, pris: 15000, salj: 30, kat: 'service', ikon: 'tshirt', namn: ['Gym clothes shop', 'Klädbutik'], text: ['Members buy your gym T-shirt and wear it.', 'Medlemmarna köper gymmets tröja och bär den.'] },
-  yoga: { w: 3, h: 3, niva: 7, pris: 25000, ink: 20, tid: 10, typ: 'yoga', kat: 'ytor', larare: 'yoga', ikon: 'yoga', platser: [[0.75, 1.15, 'yoga'], [2.25, 1.15, 'yoga'], [0.75, 2.55, 'yoga'], [2.25, 2.55, 'yoga']], larPlats: [1.5, 0.35, 'yoga'], namn: ['Yoga studio', 'Yogasal'], text: ['Four mats. Needs a yoga teacher.', 'Fyra mattor. Kräver en yogalärare.'] },
-  kabel: { w: 2, h: 2, niva: 8, pris: 45000, ink: 30, tid: 8, typ: 'kabel', kat: 'maskin', ikon: 'hantel', platser: [[1, 1.55, 'kabel']], namn: ['Cable machine', 'Kabelmaskin'], text: ['Pulls and presses from every angle.', 'Drag och press från alla håll.'] },
-  rigg: { w: 3, h: 2, niva: 8, pris: 60000, ink: 26, tid: 8, typ: 'rigg', kat: 'fritt', ikon: 'upp', platser: [[0.8, 0.95, 'pullup'], [2.2, 1.6, 'hopp']], namn: ['Calisthenics rig', 'Calisthenics-rigg'], text: ['Rings, bars and dips for two at once.', 'Ringar, stänger och dips för två samtidigt.'] },
-  bastu: { w: 2, h: 2, niva: 9, pris: 80000, salj: 35, trivsel: 8, kat: 'service', ikon: 'bastu', platser: [[1, 1.9, 'dold'], [1, 1.9, 'dold'], [1, 1.9, 'dold']], namn: ['Sauna', 'Bastu'], text: ['A warm rest after training. Members pay extra.', 'Varm vila efter passet. Medlemmarna betalar extra.'] },
-  spin: { w: 4, h: 3, niva: 9, pris: 200000, ink: 32, tid: 10, typ: 'spin', kat: 'ytor', larare: 'spin', ikon: 'lopband', platser: [[0.6, 1.75, 'cykel'], [1.6, 1.75, 'cykel'], [2.6, 1.75, 'cykel'], [1.1, 2.75, 'cykel'], [2.1, 2.75, 'cykel']], larPlats: [3.5, 0.75, 'cykel'], namn: ['Spin studio', 'Spinsal'], text: ['Five bikes and loud music. Needs a spin instructor.', 'Fem cyklar och hög musik. Kräver en spininstruktör.'] },
-  pump: { w: 4, h: 3, niva: 10, pris: 400000, ink: 40, tid: 10, typ: 'pump', kat: 'ytor', larare: 'pump', ikon: 'hantel', platser: [[0.85, 1.55, 'pump'], [2.0, 1.55, 'pump'], [3.15, 1.55, 'pump'], [1.4, 2.55, 'pump'], [2.6, 2.55, 'pump']], larPlats: [2, 0.55, 'pump'], namn: ['Pump studio', 'Pump-sal'], text: ['Group class for five. Needs a Pump instructor.', 'Gruppass för fem. Kräver en Pump-instruktör.'] },
-  hyrox: { w: 4, h: 2, niva: 11, pris: 900000, ink: 60, tid: 10, typ: 'hyrox', kat: 'ytor', larare: 'hyrox', ikon: 'blixt', platser: [[0.7, 1.2, 'hyrox'], [2.0, 1.55, 'hopp'], [3.2, 1.3, 'hopp']], larPlats: [2.0, 0.6, 'coach'], namn: ['Hybrid lane', 'Hybrid-bana'], text: ['Sled, wall balls and sandbags. Top pay.', 'Släde, wall balls och sandsäckar. Bäst betalt.'] },
-  vaxt: { w: 1, h: 1, niva: 0, pris: 80, trivsel: 1, kat: 'dekor', ikon: 'hjarta', namn: ['Plant', 'Växt'], text: ['A little green makes the gym nicer.', 'Lite grönt gör gymmet trivsammare.'] },
-  vatten: { w: 1, h: 1, niva: 1, pris: 300, trivsel: 2, kat: 'dekor', ikon: 'svett', namn: ['Water cooler', 'Vattenautomat'], text: ['Free water. Members like that.', 'Gratis vatten. Det gillar medlemmarna.'] },
-  spegel: { w: 1, h: 1, niva: 2, pris: 800, trivsel: 2, kat: 'dekor', ikon: 'stjarna', namn: ['Mirror', 'Spegel'], text: ['For checking your form. And your muscles.', 'För att kolla tekniken. Och musklerna.'] },
-  hogtalare: { w: 1, h: 1, niva: 3, pris: 1200, trivsel: 3, kat: 'dekor', ikon: 'musik', namn: ['Speaker', 'Högtalare'], text: ['Pumping music for better workouts.', 'Pumpande musik för bättre pass.'] },
-  staty: { w: 1, h: 1, niva: 0, dia: 120, trivsel: 6, kat: 'dekor', ikon: 'stjarna', namn: ['Golden dumbbell', 'Guldhantel'], text: ['A golden statue. Looks only.', 'En staty i guld. Bara utseende.'] },
+  kassa:   { typ: 'disk', w: 2, h: 1, pris: 2500, niva: 0, max: (n) => n >= 6 ? 3 : n >= 3 ? 2 : 1, ikon: 'kassa', namn: ['Box Office', 'Biljettkassa'], text: ['Sells tickets. Tap it, or hire a cashier.', 'Säljer biljetter. Tryck på den eller anställ en kassörska.'] },
+  popcorn: { typ: 'disk', w: 1, h: 1, pris: 900, niva: 0, max: (n) => n >= 4 ? 2 : 1, sal: 3, andel: 0.7, ikon: 'popcorn', namn: ['Popcorn Machine', 'Popcornmaskin'], text: ['Most guests want popcorn.', 'De flesta vill ha popcorn.'] },
+  lask:    { typ: 'disk', w: 1, h: 1, pris: 180, niva: 1, max: (n) => n >= 5 ? 2 : 1, sal: 2, andel: 0.55, ikon: 'lask', namn: ['Soda Machine', 'Läskautomat'], text: ['A cold drink for the film.', 'Något kallt att dricka till filmen.'] },
+  godis:   { typ: 'disk', w: 2, h: 1, pris: 1200, niva: 2, max: () => 1, sal: 5, andel: 0.4, ikon: 'godis', namn: ['Candy Counter', 'Godisdisk'], text: ['Glass jars full of sweets.', 'Glasburkar fulla med godis.'] },
+  guldpop: { typ: 'disk', w: 1, h: 1, pris: 0, niva: 0, max: () => 1, sal: 9, andel: 0.7, kop: 'startpaket', ikon: 'popcorn', namn: ['Golden Popcorn Machine', 'Guldpopcornmaskin'], text: ['From the Premiere Pack. Sells popcorn for three times the price.', 'Från Premiärpaketet. Säljer popcorn för tre gånger priset.'] },
+  vaxt:    { typ: 'dekor', w: 1, h: 1, pris: 40, niva: 0, triv: 1, ikon: 'dekor', namn: ['Potted Plant', 'Krukväxt'] },
+  bank:    { typ: 'dekor', w: 2, h: 1, pris: 90, niva: 0, triv: 2, ikon: 'stol', namn: ['Velvet Bench', 'Sammetsbänk'] },
+  affisch: { typ: 'dekor', w: 1, h: 1, pris: 160, niva: 1, triv: 2, ikon: 'film', namn: ['Poster Stand', 'Affischställ'] },
+  lampa:   { typ: 'dekor', w: 1, h: 1, pris: 400, niva: 2, triv: 3, ikon: 'premiar', namn: ['Floor Lamp', 'Golvlampa'] },
+  matta:   { typ: 'dekor', w: 2, h: 2, pris: 900, niva: 3, triv: 4, gar: 1, ikon: 'rum', namn: ['Lobby Rug', 'Lobbymatta'] },
+  palm:    { typ: 'dekor', w: 1, h: 1, pris: 3000, niva: 4, triv: 5, ikon: 'dekor', namn: ['Palm Tree', 'Palm'] },
+  fontan:  { typ: 'dekor', w: 2, h: 2, pris: 20000, niva: 5, triv: 10, ikon: 'lask', namn: ['Fountain', 'Fontän'] },
+  staty:   { typ: 'dekor', w: 1, h: 1, pris: 150000, niva: 7, triv: 15, ikon: 'stjarna', namn: ['Golden Star', 'Guldstjärna'] },
+  neon:    { typ: 'dekor', w: 1, h: 1, bilj: 25, niva: 0, triv: 8, ikon: 'popcorn', namn: ['Neon Sign', 'Neonskylt'] },
+  guldpalm:{ typ: 'dekor', w: 1, h: 1, bilj: 60, niva: 0, triv: 15, ikon: 'dekor', namn: ['Golden Palm', 'Guldpalm'] },
+  rodmatta:    { typ: 'dekor', w: 2, h: 2, pris: 0, niva: 0, triv: 6, gar: 1, kop: 'rodamattan', ikon: 'premiar', namn: ['Red Carpet', 'Röd matta'] },
+  guldrep:     { typ: 'dekor', w: 2, h: 1, pris: 0, niva: 0, triv: 6, kop: 'rodamattan', ikon: 'premiar', namn: ['Golden Rope', 'Guldrep'] },
+  stralkastare:{ typ: 'dekor', w: 1, h: 1, pris: 0, niva: 0, triv: 6, kop: 'rodamattan', ikon: 'premiar', namn: ['Spotlight', 'Strålkastare'] },
+  fotovagg:    { typ: 'dekor', w: 2, h: 1, pris: 0, niva: 0, triv: 6, kop: 'rodamattan', ikon: 'premiar', namn: ['Photo Wall', 'Fotovägg'] },
 };
-export const KATEGORIER = [
-  ['maskin', ['Machines', 'Maskiner'], 'lopband'], ['vikter', ['Weights', 'Vikter'], 'hantel'], ['fritt', ['Calisthenics', 'Calisthenics'], 'upp'],
-  ['ytor', ['Studios', 'Salar'], 'yoga'], ['service', ['Service', 'Service'], 'kassa'], ['dekor', ['Decor', 'Dekor'], 'hjarta'],
-];
-// En sak till av samma sort blir dyrare. Uppgraderingen ger nivå 2 och 3.
-export const prisFor = (id, antal) => Math.round((SAKER[id].pris || 0) * Math.pow(1.35, antal) / 10) * 10;
-export const uppPris = (id, niva) => Math.round((SAKER[id].pris || 100) * (niva === 1 ? 2.5 : 8) / 10) * 10;
-export const NIVA_INK = [0, 1, 2.2, 4.5], NIVA_TID = [0, 1, 0.85, 0.72];
-export const NIVANAMN = [null, ['Worn', 'Sliten'], ['Standard', 'Standard'], ['Pro', 'Proffs']];
+export const MAXDEKOR = 4;                                      // högst fyra av varje dekor
+export const DISKMULT = [0, 1, 1.8, 3, 5, 8];                   // vad en disk tar betalt på nivå 1–5
+export const sakPris = (id, antal) => Math.round(SAKER[id].pris * Math.pow(SAKER[id].typ === 'dekor' ? 1.6 : 12, antal));
+export const diskUppPris = (id, niva) => Math.round(Math.max(120, SAKER[id].pris || 900) * 1.6 * Math.pow(4.5, niva - 1));
+export const kassaUppPris = (niva) => Math.round(400 * Math.pow(6, niva - 1));
+export const KASSAMULT = [0, 1, 1.15, 1.3, 1.5, 1.75];          // en finare kassa tar lite mer betalt per biljett
 
-// Personalen. max = högst så många.
+// ---------- personalen ----------
+// niva = när rollen öppnas (0-räknad). Varje steg kostar pris × faktor^steg.
 export const PERSONAL = {
-  rec: { niva: 1, pris: 400, max: 1, ikon: 'kassa', namn: ['Receptionist', 'Receptionist'], text: ['Checks members in at the reception for you.', 'Blippar in medlemmarna i receptionen åt dig.'] },
-  stad: { niva: 2, pris: 600, max: 3, ikon: 'svett', namn: ['Cleaner', 'Städare'], text: ['Mops up sweat so the gym stays fresh.', 'Torkar upp svett så att gymmet håller sig fräscht.'] },
-  pt: { niva: 5, pris: 6000, max: 3, ikon: 'pt', namn: ['Personal trainer', 'Personlig tränare'], text: ['Walks around and coaches. +50% pay and faster muscles.', 'Går runt och peppar. +50 % betalt och snabbare muskler.'] },
-  yoga: { niva: 7, pris: 20000, max: 2, ikon: 'yoga', namn: ['Yoga teacher', 'Yogalärare'], text: ['Leads the classes in the yoga studio.', 'Leder passen i yogasalen.'] },
-  spin: { niva: 9, pris: 120000, max: 2, ikon: 'lopband', namn: ['Spin instructor', 'Spininstruktör'], text: ['Leads the classes in the spin studio.', 'Leder passen i spinsalen.'] },
-  pump: { niva: 10, pris: 250000, max: 2, ikon: 'hantel', namn: ['Pump instructor', 'Pump-instruktör'], text: ['Leads Pump classes with barbells and music.', 'Leder Pump-passen med skivstång och musik.'] },
-  hyrox: { niva: 11, pris: 600000, max: 2, ikon: 'blixt', namn: ['Hybrid coach', 'Hybrid-coach'], text: ['Runs the Hybrid lane: sleds, wall balls and running.', 'Kör Hybrid-banan: släde, wall balls och löpning.'] },
+  kassa:  { niva: 0, pris: 150, faktor: 5, max: 6, ikon: 'kassa', namn: ['Cashier', 'Kassörska'], text: ['Sells tickets by herself: {0} per second.', 'Säljer biljetter själv: {0} i sekunden.'], takt: [0, 0.5, 0.9, 1.5, 2.4, 3.6, 5.5] },
+  stad:   { niva: 1, pris: 400, faktor: 6, max: 4, ikon: 'kvast', namn: ['Cleaner', 'Städare'], text: ['Cleans the screens and collects the tips: {0} s per screen.', 'Städar salongerna och hämtar dricksen: {0} s per salong.'], tid: [0, 8, 5, 3, 1.5] },
+  maskin: { niva: 2, pris: 2500, faktor: 7, max: 4, ikon: 'film', namn: ['Projectionist', 'Maskinist'], text: ['Shorter breaks: {0} % more showings.', 'Kortare pauser: {0} % fler visningar.'], fler: [0, 12, 25, 40, 60] },
+  vakt:   { niva: 3, pris: 9000, faktor: 7, max: 4, ikon: 'folk', namn: ['Usher', 'Biovärd'], text: ['Shows guests to their seats: {0} % more stars.', 'Visar publiken till platserna: {0} % fler stjärnor.'], stj: [0, 6, 12, 20, 30] },
 };
-export const personalPris = (id, antal) => Math.round(PERSONAL[id].pris * Math.pow(1.8, antal) / 10) * 10;
-export const NAMN_PERSONAL = ['Maja', 'Leo', 'Nora', 'Sami', 'Ines', 'Theo', 'Lova', 'Omar', 'Vera', 'Kai', 'Elsa', 'Nils', 'Aida', 'Juno'];
+export const personalPris = (id, steg) => Math.round(PERSONAL[id].pris * Math.pow(PERSONAL[id].faktor, steg));
 
-// Lokalerna: innermått i rutor, väggstil, golv, pris och nivå.
-export const LOKALER = [
-  { c: 6, r: 6, vagg: 0, golv: 0, pris: 0, niva: 0, namn: ['The Basement', 'Källaren'], text: ['A tiny basement with one bench and a broken treadmill.', 'En liten källare med en bänk och ett trasigt löpband.'] },
-  { c: 7, r: 7, vagg: 0, golv: 0, pris: 1500, niva: 2, namn: ['The Storeroom', 'Förrådet'], text: ['Knock down the storeroom wall for a little more space.', 'Riv väggen till förrådet och få lite mer plats.'] },
-  { c: 8, r: 8, vagg: 0, golv: 0, pris: 6000, niva: 3, namn: ['The Garage', 'Garaget'], text: ['The old garage next door. Room for free weights.', 'Det gamla garaget bredvid. Plats för fria vikter.'] },
-  { c: 10, r: 9, vagg: 1, golv: 1, pris: 20000, niva: 5, namn: ['Street Level', 'Gatuplanet'], text: ['Up into the daylight with a door to the street.', 'Upp i dagsljuset med dörr mot gatan.'] },
-  { c: 11, r: 10, vagg: 1, golv: 1, pris: 60000, niva: 6, namn: ['The Studio', 'Studion'], text: ['Wooden floors and room for the first classes.', 'Trägolv och plats för de första passen.'] },
-  { c: 12, r: 11, vagg: 2, golv: 1, pris: 180000, niva: 8, namn: ['The Whole Floor', 'Hela våningen'], text: ['Big windows and a whole floor of training.', 'Stora fönster och en hel våning med träning.'] },
-  { c: 13, r: 12, vagg: 2, golv: 2, pris: 500000, niva: 10, namn: ['The Corner House', 'Hörnhuset'], text: ['The best address in town.', 'Den bästa adressen i stan.'] },
-  { c: 14, r: 13, vagg: 2, golv: 2, pris: 1400000, niva: 12, namn: ['The Old Factory', 'Gamla fabriken'], text: ['High ceilings and space for big class rooms.', 'Högt i tak och plats för stora salar.'] },
-  { c: 15, r: 13, vagg: 3, golv: 2, pris: 4000000, niva: 13, namn: ['The Sports Hall', 'Sporthallen'], text: ['A real sports hall for the whole town.', 'En riktig sporthall för hela stan.'] },
-  { c: 16, r: 14, vagg: 3, golv: 3, pris: 12000000, niva: 14, namn: ['The City Arena', 'Stadsarenan'], text: ['The biggest gym in the country. You made it!', 'Landets största gym. Du klarade det!'] },
+// ---------- filmerna (alla påhittade) ----------
+// krav = så många visningar som behövs för att affischen ska hamna i samlingen
+export const GENRER = [
+  { id: 'stum', niva: 0, ljud: 'skratt', prat: 'ha', namn: ['Silent films', 'Stumfilm'] },
+  { id: 'komedi', niva: 0, ljud: 'skratt', prat: 'ha', namn: ['Comedies', 'Komedi'] },
+  { id: 'aventyr', niva: 1, ljud: 'jubel', prat: 'st', namn: ['Adventures', 'Äventyr'] },
+  { id: 'rymd', niva: 3, ljud: 'jubel', prat: 'st', namn: ['Space epics', 'Rymdepos'] },
+  { id: 'skrack', niva: 5, ljud: 'flamt', prat: 'ut', namn: ['Scary nights', 'Skräckkväll'] },
 ];
-// Kassaskåpet = taket för det gymmet tjänar medan spelaren är borta (timmar)
-export const KASSA = [{ tim: 2, pris: 0 }, { tim: 4, pris: 2000 }, { tim: 6, pris: 15000 }, { tim: 8, pris: 80000 }, { tim: 12, pris: 300000 }];
-
-// Målen i tur och ordning. Gymnivån = antal klara mål / 3 (nivå 0 i början). typ:
-//   laga · in (antal inblippade totalt) · har (antal av en sak) · anst (personal) · lokal · uppg (någon sak på nivå ≥ n)
-//   starka (medlemmar med kroppssteg ≥ s) · betyg · tjana (mynt totalt)
-export const MAL = [
-  { typ: 'laga', id: 'lopband', mynt: 60, namn: ['Fix the treadmill', 'Laga löpbandet'] },
-  { typ: 'in', n: 5, mynt: 80, namn: ['Check in 5 members', 'Blippa in 5 medlemmar'] },
-  { typ: 'har', id: 'bank', n: 2, mynt: 120, dia: 5, namn: ['Have 2 bench presses', 'Ha 2 bänkpressar'] },
-  { typ: 'har', id: 'vaxt', n: 1, mynt: 100, namn: ['Put out a plant', 'Ställ ut en växt'] },
-  { typ: 'anst', id: 'rec', n: 1, mynt: 200, dia: 10, namn: ['Hire a receptionist', 'Anställ en receptionist'] },
-  { typ: 'har', id: 'cykel', n: 1, mynt: 200, namn: ['Buy a spin bike', 'Köp en spincykel'] },
-  { typ: 'lokal', n: 1, mynt: 400, dia: 10, namn: ['Expand into the storeroom', 'Bygg ut i förrådet'] },
-  { typ: 'har', id: 'hantel', n: 1, mynt: 400, namn: ['Buy a dumbbell rack', 'Köp ett hantelställ'] },
-  { typ: 'uppg', n: 2, mynt: 450, namn: ['Upgrade a machine', 'Uppgradera en maskin'] },
-  { typ: 'lokal', n: 2, mynt: 1200, dia: 10, namn: ['Take over the garage', 'Ta över garaget'] },
-  { typ: 'har', id: 'snack', n: 1, mynt: 500, namn: ['Buy a snack machine', 'Köp en snackautomat'] },
-  { typ: 'anst', id: 'stad', n: 1, mynt: 600, dia: 10, namn: ['Hire a cleaner', 'Anställ en städare'] },
-  { typ: 'starka', s: 1, n: 3, mynt: 800, namn: ['Get 3 members in shape', 'Få 3 medlemmar i form'] },
-  { typ: 'har', id: 'rodd', n: 1, mynt: 900, namn: ['Buy a rowing machine', 'Köp en roddmaskin'] },
-  { typ: 'har', id: 'blipp', n: 1, mynt: 1000, dia: 15, namn: ['Put in a card gate', 'Ställ ut en blippgrind'] },
-  { typ: 'har', id: 'sack', n: 1, mynt: 1200, namn: ['Hang a punching bag', 'Häng upp en boxningssäck'] },
-  { typ: 'lokal', n: 3, mynt: 2500, dia: 20, namn: ['Move up to street level', 'Flytta upp till gatuplanet'] },
-  { typ: 'anst', id: 'pt', n: 1, mynt: 2500, namn: ['Hire a personal trainer', 'Anställ en personlig tränare'] },
-  { typ: 'har', id: 'pullup', n: 1, mynt: 2800, namn: ['Build a pull-up bar', 'Bygg en pull-up-ställning'] },
-  { typ: 'har', id: 'omkl', n: 1, mynt: 3500, namn: ['Build a locker room', 'Bygg ett omklädningsrum'] },
-  { typ: 'betyg', n: 4, mynt: 4000, dia: 20, namn: ['Reach a 4-star rating', 'Nå betyget 4 stjärnor'] },
-  { typ: 'lokal', n: 4, mynt: 6000, dia: 20, namn: ['Open the studio', 'Öppna studion'] },
-  { typ: 'har', id: 'knaboj', n: 1, mynt: 5000, namn: ['Buy a squat rack', 'Köp en knäböjsställning'] },
-  { typ: 'har', id: 'klader', n: 1, mynt: 6000, namn: ['Open a clothes shop', 'Öppna en klädbutik'] },
-  { typ: 'har', id: 'yoga', n: 1, mynt: 7000, namn: ['Build a yoga studio', 'Bygg en yogasal'] },
-  { typ: 'anst', id: 'yoga', n: 1, mynt: 8000, dia: 20, namn: ['Hire a yoga teacher', 'Anställ en yogalärare'] },
-  { typ: 'lokal', n: 5, mynt: 12000, dia: 20, namn: ['Take over the whole floor', 'Ta över hela våningen'] },
-  { typ: 'har', id: 'kabel', n: 1, mynt: 14000, namn: ['Buy a cable machine', 'Köp en kabelmaskin'] },
-  { typ: 'har', id: 'rigg', n: 1, mynt: 16000, namn: ['Build a calisthenics rig', 'Bygg en calisthenics-rigg'] },
-  { typ: 'har', id: 'bastu', n: 1, mynt: 20000, dia: 30, namn: ['Build a sauna', 'Bygg en bastu'] },
-  { typ: 'starka', s: 2, n: 5, mynt: 25000, namn: ['Make 5 members really strong', 'Gör 5 medlemmar riktigt starka'] },
-  { typ: 'lokal', n: 6, mynt: 50000, dia: 30, namn: ['Move into the corner house', 'Flytta in i hörnhuset'] },
-  { typ: 'har', id: 'spin', n: 1, mynt: 40000, namn: ['Build a spin studio', 'Bygg en spinsal'] },
-  { typ: 'anst', id: 'spin', n: 1, mynt: 40000, dia: 30, namn: ['Hire a spin instructor', 'Anställ en spininstruktör'] },
-  { typ: 'har', id: 'pump', n: 1, mynt: 60000, namn: ['Build a Pump studio', 'Bygg en Pump-sal'] },
-  { typ: 'anst', id: 'pump', n: 1, mynt: 60000, dia: 40, namn: ['Hire a Pump instructor', 'Anställ en Pump-instruktör'] },
-  { typ: 'lokal', n: 7, mynt: 250000, dia: 60, namn: ['Move into the old factory', 'Flytta in i gamla fabriken'] },
-  { typ: 'har', id: 'hyrox', n: 1, mynt: 300000, namn: ['Build a Hybrid lane', 'Bygg en Hybrid-bana'] },
-  { typ: 'anst', id: 'hyrox', n: 1, mynt: 300000, dia: 60, namn: ['Hire a Hybrid coach', 'Anställ en Hybrid-coach'] },
-  { typ: 'lokal', n: 8, mynt: 600000, dia: 80, namn: ['Move into the sports hall', 'Flytta in i sporthallen'] },
-  { typ: 'starka', s: 2, n: 12, mynt: 800000, namn: ['Get 12 members really strong', 'Få 12 medlemmar riktigt starka'] },
-  { typ: 'in', n: 5000, mynt: 1000000, dia: 50, namn: ['Check in 5,000 members', 'Blippa in 5 000 medlemmar'] },
-  { typ: 'lokal', n: 9, mynt: 1500000, dia: 100, namn: ['Open the City Arena', 'Öppna stadsarenan'] },
+const film = (genre, nr, motiv, namn) => ({ id: genre + nr, genre, nr, motiv, namn, krav: [2, 6, 14, 30][nr] });
+export const FILMER = [
+  film('stum', 0, 'hatt', ['The Runaway Hat', 'Hatten som rymde']), film('stum', 1, 'mane', ['Moonlight Waltz', 'Månskensvalsen']),
+  film('stum', 2, 'sax', ['The Clumsy Barber', 'Den fumlige barberaren']), film('stum', 3, 'tag', ['Train to Nowhere', 'Tåget till Ingenstans']),
+  film('komedi', 0, 'tarta', ['The Great Pie Party', 'Det stora tårtkalaset']), film('komedi', 1, 'hund', ['My Dog the Mayor', 'Min hund är borgmästare']),
+  film('komedi', 2, 'banan', ['Banana Bandits', 'Bananligan']), film('komedi', 3, 'ring', ['Oops, Wrong Wedding', 'Hoppsan, fel bröllop']),
+  film('aventyr', 0, 'kompass', ['The Lost Compass', 'Den försvunna kompassen']), film('aventyr', 1, 'tempel', ['Temple of Sand', 'Sandtemplet']),
+  film('aventyr', 2, 'skepp', ['Captain Saltspray', 'Kapten Saltstänk']), film('aventyr', 3, 'berg', ['Dragon Peak', 'Draktoppen']),
+  film('rymd', 0, 'hamn', ['Star Harbor', 'Stjärnhamnen']), film('rymd', 1, 'planet', ['Orbit Nine', 'Omlopp nio']),
+  film('rymd', 2, 'komet', ['The Last Comet', 'Den sista kometen']), film('rymd', 3, 'raket', ['Nebula Riders', 'Nebulosaryttarna']),
+  film('skrack', 0, 'vind', ['The Creaking Attic', 'Den knarrande vinden']), film('skrack', 1, 'spoke', ['Midnight Popcorn', 'Midnattspopcorn']),
+  film('skrack', 2, 'dimma', ['Fog over Hollow Hill', 'Dimma över Ihåliga kullen']), film('skrack', 3, 'fladder', ['The Bat on the Stairs', 'Fladdermusen i trappan']),
 ];
-// efter listan: «Tjäna X mynt» i det oändliga
-export function malNr(i){
-  if(i < MAL.length) return MAL[i];
-  const k = i - MAL.length + 1, n = Math.round(1e6 * Math.pow(1.8, k - 1));
-  return { typ: 'tjana', n, mynt: Math.round(n / 8), dia: 20, namn: ['Earn {0} coins in total', 'Tjäna {0} mynt totalt'], arg: n };
-}
-export const gymNiva = (klara) => Math.floor(klara / 3);
+const prem = (nr, motiv, namn) => ({ id: 'premiar' + nr, genre: 'premiar', nr, motiv, namn, krav: 1 });
+// kvällens premiär: en per dag i tur och ordning (kl. 18–21 lokal tid)
+export const PREMIARER = [
+  prem(0, 'stjarna', ['The Golden Reel', 'Den gyllene filmrullen']), prem(1, 'rida', ['The Velvet Curtain', 'Sammetsridån']), prem(2, 'lykta', ['City of Lanterns', 'Lyktornas stad']),
+  prem(3, 'ur', ['The Clockmaker\'s Secret', 'Urmakarens hemlighet']), prem(4, 'plan', ['Paper Planes', 'Pappersflygplan']), prem(5, 'val', ['A Whale in the Sky', 'En val i skyn']),
+  prem(6, 'fyr', ['The Seventh Lighthouse', 'Den sjunde fyren']), prem(7, 'robot', ['Robot Tango', 'Robottango']), prem(8, 'sno', ['Snow over the Cinema', 'Snö över biografen']), prem(9, 'raket', ['Popcorn to the Moon', 'Popcorn till månen']),
+];
+export const FORSTA = { id: 'forsta', genre: 'premiar', nr: 1, motiv: 'rida', namn: ['First Premiere', 'Första premiären'], krav: 0 };
+export const ALLAFILMER = [...FILMER, ...PREMIARER, FORSTA];
+export const filmMed = (id) => ALLAFILMER.find(f => f.id === id);
+export const PREMIAR_FRAN = 18, PREMIAR_TILL = 21;
+export function kvallensPremiar(t = Date.now()){ const d = new Date(t), dag = Math.floor((d.getTime() - d.getTimezoneOffset() * 60000) / 864e5); return PREMIARER[((dag % PREMIARER.length) + PREMIARER.length) % PREMIARER.length]; }
+export const arPremiar = (t = Date.now()) => { const h = new Date(t).getHours(); return h >= PREMIAR_FRAN && h < PREMIAR_TILL; };
 
-// Dagens belöning: sju kort. Mynten växer med gymnivån.
-export const DAGKORT = [{ mynt: 1 }, { mynt: 1.5 }, { dia: 10 }, { mynt: 2.5 }, { dia: 25, sallsynt: 1 }, { mynt: 4 }, { mynt: 6, dia: 50, stor: 1 }];
-export const dagMynt = (niva) => 150 + niva * 220;
+// ---------- dagens gåva: sju kort, ett per dag man spelar ----------
+// mynt = minuter av biografens intäkt, bilj = guldbiljetter
+export const DAGKORT = [{ mynt: 4 }, { mynt: 6 }, { bilj: 5 }, { mynt: 10 }, { bilj: 12 }, { mynt: 15 }, { mynt: 30, bilj: 25 }];
 
-// Medlemmarnas namn (internationella, så att de passar på alla språk)
-export const NAMN = ['Ada', 'Ali', 'Alma', 'Ana', 'Ben', 'Bo', 'Cleo', 'Dan', 'Eli', 'Ella', 'Emil', 'Eva', 'Finn', 'Gus', 'Hana', 'Ida', 'Ivan', 'Jade', 'Jon', 'Kim', 'Lea', 'Leo', 'Liv', 'Luca', 'Mai', 'Max', 'Mia', 'Milo', 'Nadia', 'Nico', 'Noor', 'Ola', 'Otto', 'Pia', 'Rafa', 'Rosa', 'Sam', 'Sara', 'Sven', 'Tara', 'Tim', 'Uma', 'Vik', 'Yara', 'Zoe', 'Hugo', 'Ines', 'Jamal', 'Kenji', 'Lina', 'Mateo', 'Nina', 'Oscar', 'Priya', 'Rami', 'Sofia', 'Tobias', 'Wei', 'Yusuf', 'Zara'];
-export const STEG_XP = [0, 6, 20];          // xp för steg 1 (i form) och 2 (stark)
-export const STEGNAMN = [['Beginner', 'Nybörjare'], ['In shape', 'I form'], ['Strong', 'Stark']];
-// önskan → ikon i pratbubblan
-export const TYPIKON = { spring: 'lopband', bank: 'hantel', cykel: 'lopband', curl: 'hantel', rodd: 'lopband', boxa: 'hjarta', pullup: 'upp', knaboj: 'hantel', kabel: 'hantel', rigg: 'upp', yoga: 'yoga', pump: 'hantel', hyrox: 'blixt', spin: 'lopband' };
-export const TYPNAMN = { spring: ['run on the treadmill', 'springa på löpbandet'], bank: ['bench press', 'köra bänkpress'], cykel: ['ride a spin bike', 'cykla'], curl: ['lift dumbbells', 'lyfta hantlar'], rodd: ['row', 'ro'], boxa: ['box', 'boxas'], pullup: ['do pull-ups', 'göra pull-ups'], knaboj: ['squat', 'köra knäböj'], kabel: ['use the cable machine', 'köra kabelmaskinen'], rigg: ['train on the rig', 'träna i riggen'], yoga: ['do yoga', 'köra yoga'], pump: ['do Pump', 'köra Pump'], hyrox: ['do hybrid training', 'köra hybridträning'], spin: ['join a spin class', 'köra spin'] };
+// ---------- tider ----------
+export const FILMTID = 20, INSLAPP = 14, KASSASKAP_TIM = 8, BORTA_ANDEL = 0.4, GANGFART = 2.7, FOLKTAK = 34;
+export const NAMN_A = ['Velvet', 'Golden', 'Midnight', 'Starry', 'Happy', 'Grand', 'Royal', 'Sunny', 'Lucky', 'Cosy'], NAMN_B = ['Reel', 'Popcorn', 'Matinee', 'Curtain', 'Ticket', 'Projector', 'Balcony', 'Premiere', 'Marquee', 'Usher'];

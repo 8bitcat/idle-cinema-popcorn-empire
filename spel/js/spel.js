@@ -1,1390 +1,427 @@
-// Fitness Tycoon: Idle Gym – spelet. Du tar över ett slitet källargym och ställer själv ut receptionen, maskinerna och
-// ytorna på golvet. Medlemmarna blippar in, tränar, betalar och blir synligt starkare. Lokalen byggs ut i steg.
-// Allt ritas i Drömgården-stilen (grafik.js): 1 bildpunkt = 2×2 CSS-pixlar.
-import { L, LANG, LANGS, langName, setLang } from './i18n.js';
-import { ljudStart, ljud, musik, installning, satt as sattLjud } from './ljud.js';
-import { VERSION } from './config.js';
+// Idle Cinema: Popcorn Empire – spelet. Du ärver en sliten kvartersbio: publiken går in genom ytterdörren, köar till
+// biljettkassan, handlar popcorn och sätter sig i salongen. Du säljer biljetter, startar filmen, städar och bygger
+// ut, rum för rum uppåt, till ett premiärpalats. Världen räknas i varld.js, rutorna ritas i rutor.js, och den här
+// filen ritar biografen, räknarna och guiden och tar emot trycken. Allt i Drömgården-stilen: 1 bildpunkt = 2×2.
+import { L } from './i18n.js';
+import { ljudStart, ljud, musik } from './ljud.js';
 import * as G from './grafik.js';
-import { SAKER, KATEGORIER, prisFor, uppPris, NIVA_INK, NIVA_TID, NIVANAMN, PERSONAL, personalPris, NAMN_PERSONAL, LOKALER, KASSA, malNr, gymNiva, DAGKORT, dagMynt, NAMN, STEG_XP, STEGNAMN, TYPIKON, TYPNAMN } from './data.js';
+import * as D from './data.js';
+import * as VA from './varld.js';
+import { R, UT, DORR, KORR } from './varld.js';
 import * as PL from './plattform.js';
+import { cv, g, V, C, Q, r2, storlek, fmt, text, textBredd, stycke, rekt, rit, ik, biljett, skylt, stapel, prick, knapp, yta, KN, UI, A, X, nedtryckt, textIk, ikL } from './ui.js';
+import { RUTOR } from './rutor.js';
 
-const Q = (() => { try { return new URLSearchParams(location.search); } catch { return new URLSearchParams(); } })();
-const cv = document.getElementById('spel'), g = cv.getContext('2d');
-const FONT = '"Pix", system-ui, sans-serif';
-const TS = 32;                         // en ruta i CSS-pixlar
-const YTOR = ['yoga', 'pump', 'hyrox', 'omkl', 'spin'];
-const LOT_C = 24, LOT_R = 26, IX = 4, IY = 4, TROTT = 22;
-let W = 390, H = 844, DPR = 1, ST = 0, SB = 0;
-const saDiv = document.createElement('div');
-saDiv.style.cssText = 'position:fixed;left:0;top:0;width:0;height:0;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom);pointer-events:none;visibility:hidden';
-document.body.appendChild(saDiv);
-function storlek(){
-  W = window.innerWidth; H = window.innerHeight; DPR = Math.min(3, window.devicePixelRatio || 1);
-  cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR); cv.style.width = W + 'px'; cv.style.height = H + 'px';
-  const cs = getComputedStyle(saDiv); ST = Math.max(parseFloat(cs.paddingTop) || 0, Q.has('notch') ? 47 : 0) | 0; SB = Math.max(parseFloat(cs.paddingBottom) || 0, Q.has('notch') ? 34 : 0) | 0;
-  klampKamera();
-}
-window.addEventListener('resize', storlek);
+const S = () => VA.S;
+const TS = 32;
+const hudH = () => V.ST + 128, barH = () => V.SB + 68;
+const sx = (wx) => V.OX + wx * TS, sy = (wy) => wy * TS - X.cam.y;
+const camMin = () => R.topp * TS - hudH(), camMax = () => (VA.lobbyRader() + 4.5) * TS - (V.H - barH());
+const klampKam = (y) => Math.max(Math.min(camMin(), camMax()), Math.min(camMax(), y));
+window.addEventListener('resize', () => { storlek(); X.cam.y = klampKam(X.cam.y); });
+storlek();
+X.forstaPass = S().sessioner === 0;
 
-// ---------- sparad data ----------
-const KEY = 'fitnesstycoon.spel';
-const idag = (t = Date.now()) => { const d = new Date(t); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
-const SMEK_A = ['Swift', 'Strong', 'Happy', 'Brave', 'Sunny', 'Mighty', 'Lucky', 'Bold', 'Rapid', 'Cosy'], SMEK_B = ['Otter', 'Moose', 'Panda', 'Tiger', 'Falcon', 'Badger', 'Lynx', 'Bear', 'Hare', 'Wolf'];
-function nyttSpel(){
-  return { v: 1, mynt: 150, dia: 10, tjanat: 0, inTotal: 0, lokal: 0, mal: 0, kassa: 0, nid: 3,
-    saker: [ { u: 1, id: 'bank', x: IX + 4, y: IY + 1, n: 1 }, { u: 2, id: 'lopband', x: IX + 5, y: IY + 1, n: 1, trasig: 1 } ],
-    personal: {}, medl: [], pol: [], guide: { steg: 0, klar: false },
-    dag: { senast: '', kort: 0, svit: 0, tagen: true, forra: '' }, utm: null,
-    sist: Date.now(), ips: 0, turbo: 0, kop: {}, tx: [], sessioner: 0, speldagar: 0, forstaDag: idag(), sistDag: '',
-    startpaket: { visad: 0 }, notisFragad: false, glad: 0, gymNamn: 'Pump Club', smek: SMEK_A[Math.floor(Math.random() * 10)] + ' ' + SMEK_B[Math.floor(Math.random() * 10)],
-    utmKlara: 0, idagIn: 0, idagDag: '', gratisStaty: 0, gratisPT: 0, nyttMarke: {} };
-}
-let S;
-const befintlig = (() => { try { return !!localStorage.getItem(KEY); } catch { return false; } })();
-try { S = Object.assign(nyttSpel(), JSON.parse(localStorage.getItem(KEY) || 'null') || {}); } catch { S = nyttSpel(); }
-function spara(){ S.sist = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(S, (k, v) => k.startsWith('_') ? undefined : v)); } catch { /* fullt */ } }
-
-// ---------- körtid ----------
-const R = { folk: [], pers: [], pop: [], modal: null, kn: [], place: null, cam: { x: 0, y: 0 }, t: 0, spawn: 2, tick: 0, betyg: 3, ipsAcc: 0, ipsT: 0,
-  scroll: 0, scrollMax: 0, toast: null, fyrverk: [], flik: 'maskin', ledsen: 0, fokus: null, guideMedlem: null };
-const lok = () => LOKALER[S.lokal];
-const IC = () => lok().c, IR = () => lok().r;
-const DX = () => IX + 1;                            // dörren: kolumn
-const dorrIn = () => ({ x: DX(), y: IY + IR() - 1 });
-const niva = () => gymNiva(S.mal);
-const fmt = (n) => { n = Math.floor(n); if(n >= 1e9) return (n / 1e9).toFixed(n >= 1e10 ? 0 : 1) + 'B'; if(n >= 1e6) return (n / 1e6).toFixed(n >= 1e7 ? 0 : 1) + 'M'; if(n >= 1e4) return Math.floor(n / 1e3) + 'K'; return n.toLocaleString(LANG === 'sv' ? 'sv-SE' : 'en-US'); };
-const antal = (id) => S.saker.filter(s => s.id === id).length;
-const har = (id) => S.saker.some(s => s.id === id && !s.trasig);
-const kopt = (k) => !!S.kop[k] || (k === 'guldkort' && !!S.kop.vip);
-const inkMult = () => (kopt('guldkort') ? 2 : 1) * (S.turbo > Date.now() ? 2 : 1);
-const kassaTim = () => KASSA[S.kassa].tim * (kopt('guldkort') ? 2 : 1);
-
-// ---------- rutnätet ----------
-function occ(){
-  const m = new Map();
-  for(const s of S.saker){ const d = SAKER[s.id]; for(let j = 0; j < d.h; j++) for(let i = 0; i < d.w; i++) m.set((s.x + i) + ',' + (s.y + j), s); }
-  return m;
-}
-let OCC = occ();
-const inne = (x, y) => x >= IX && y >= IY && x < IX + IC() && y < IY + IR();
-const fri = (x, y, O = OCC) => inne(x, y) && !O.has(x + ',' + y);
-function bfs(fx, fy, O = OCC){                   // avstånd från (fx,fy) till alla fria rutor
-  const D = new Map(), q = [[fx, fy]]; D.set(fx + ',' + fy, 0);
-  while(q.length){ const [x, y] = q.shift(), d = D.get(x + ',' + y);
-    for(const [dx, dy] of [[0, 1], [0, -1], [1, 0], [-1, 0]]){ const nx = x + dx, ny = y + dy, k = nx + ',' + ny; if(D.has(k) || !fri(nx, ny, O)) continue; D.set(k, d + 1); q.push([nx, ny]); } }
-  return D;
-}
-function vag(fx, fy, tx, ty){                    // kortaste väg (lista med rutor) eller null
-  fx = Math.floor(fx); fy = Math.floor(fy);
-  if(fx === tx && fy === ty) return [];
-  const prev = new Map(), q = [[fx, fy]]; prev.set(fx + ',' + fy, null);
-  while(q.length){ const [x, y] = q.shift(); if(x === tx && y === ty) break;
-    for(const [dx, dy] of [[0, 1], [0, -1], [1, 0], [-1, 0]]){ const nx = x + dx, ny = y + dy, k = nx + ',' + ny; if(prev.has(k) || !(fri(nx, ny) || (nx === tx && ny === ty))) continue; prev.set(k, [x, y]); q.push([nx, ny]); } }
-  if(!prev.has(tx + ',' + ty)) return null;
-  const ut = []; let c = [tx, ty]; while(c && !(c[0] === fx && c[1] === fy)){ ut.push({ x: c[0] + 0.5, y: c[1] + 0.5 }); c = prev.get(c[0] + ',' + c[1]); }
-  return ut.reverse();
-}
-// rutorna runt en sak som går att stå på, närmast framsidan först
-function tillgang(s, D){
-  const d = SAKER[s.id], ut = [];
-  for(let i = 0; i < d.w; i++) ut.push([s.x + i, s.y + d.h]);
-  for(let j = d.h - 1; j >= 0; j--){ ut.push([s.x - 1, s.y + j]); ut.push([s.x + d.w, s.y + j]); }
-  for(let i = 0; i < d.w; i++) ut.push([s.x + i, s.y - 1]);
-  return ut.filter(([x, y]) => fri(x, y) && (!D || D.has(x + ',' + y)));
-}
-const recFram = (s) => ({ x: s.x + 1, y: s.y + 2 });
-// går det att ställa saken här? (inom lokalen, inget i vägen, dörren och receptionens framsida fria, allt nåbart)
-function kanStalla(id, x, y, ignorera){
-  const d = SAKER[id];
-  for(let j = 0; j < d.h; j++) for(let i = 0; i < d.w; i++){ const k = (x + i) + ',' + (y + j); if(!inne(x + i, y + j)) return false; const o = OCC.get(k); if(o && o !== ignorera) return false; }
-  const O = new Map(OCC); if(ignorera){ for(const [k, v] of [...O]) if(v === ignorera) O.delete(k); }
-  const ny = { id, x, y }; for(let j = 0; j < d.h; j++) for(let i = 0; i < d.w; i++) O.set((x + i) + ',' + (y + j), ny);
-  const di = dorrIn(); if(O.has(di.x + ',' + di.y)) return false;
-  const D = bfs(di.x, di.y, O);
-  const alla = S.saker.filter(s => s !== ignorera).concat([ny]);
-  for(const s of alla){
-    if(s.id === 'reception'){ const f = recFram(s); if(!D.has(f.x + ',' + f.y)) return false; continue; }
-    const sd = SAKER[s.id]; let ok = false;
-    const kand = []; for(let i = 0; i < sd.w; i++){ kand.push([s.x + i, s.y + sd.h], [s.x + i, s.y - 1]); } for(let j = 0; j < sd.h; j++){ kand.push([s.x - 1, s.y + j], [s.x + sd.w, s.y + j]); }
-    for(const [kx, ky] of kand) if(D.has(kx + ',' + ky)){ ok = true; break; }
-    if(!ok) return false;
-  }
-  return true;
-}
-function forstaPlats(id){
-  const d = SAKER[id];
-  for(let y = IY; y <= IY + IR() - d.h; y++) for(let x = IX; x <= IX + IC() - d.w; x++) if(kanStalla(id, x, y)) return { x, y };
-  return null;
-}
-
-// ---------- ekonomi ----------
-function ge(m = 0, d = 0, var_){
-  S.mynt += m; S.dia += d; if(m > 0 && var_ === 'drift'){ S.tjanat += m; R.ipsAcc += m; }   // bara gymmets egna intäkter räknas som intäkt per sekund
-}
-function popText(x, y, text, farg = '#f6d050', ik){ R.pop.push({ x, y, text, farg, ik, t: 0 }); }
-function trivsel(){ let t = 0; for(const s of S.saker) t += SAKER[s.id].trivsel || 0; if(S.personal.stad) t += 2; return t; }
-function rakna_betyg(){
-  const b = 2.8 + Math.min(1.5, trivsel() * 0.09) + Math.min(0.6, S.saker.filter(s => SAKER[s.id].ink).length * 0.06) - Math.min(0.9, S.pol.length * 0.12) - Math.min(0.8, R.ledsen * 0.25);
-  R.betyg = Math.max(1, Math.min(5, b));
-}
-// vilka önskningar som går att uppfylla nu: typ → lista med { s, plats }
-function utbud(){
-  const U = {};
-  for(const s of S.saker){ const d = SAKER[s.id]; if(!d.typ || s.trasig) continue;
-    if(d.larare && !R.pers.some(p => p.roll === d.larare && p.omrade === s)) continue;
-    (U[d.typ] = U[d.typ] || []).push(s); }
-  return U;
-}
-function platser(s){ const d = SAKER[s.id]; return d.platser || [[d.w / 2, d.h - 0.1, 'sta']]; }
-function upptagen(s, i){ return R.folk.some(f => f.sak === s && f.plats === i); }
-function ledigPlats(s){ const p = platser(s); for(let i = 0; i < p.length; i++) if(!upptagen(s, i)) return i; return -1; }
-
-// ---------- medlemmar ----------
-function nyMedlem(){
-  // stamkunder kommer tillbaka och fortsätter bli starkare; nya kommer till när gymmet växer
-  const tak = 8 + niva() * 5 + S.lokal * 6;
-  let m;
-  const ute = S.medl.filter(x => !R.folk.some(f => f.m === x));
-  if(S.medl.length < tak && (Math.random() < 0.45 || !ute.length)){
-    m = { n: NAMN[Math.floor(Math.random() * NAMN.length)], l: G.slumpLook(), xp: 0, b: 0, g: 0 };
-    S.medl.push(m);
-  } else m = ute[Math.floor(Math.random() * ute.length)];
-  return m;
-}
-const steg = (m) => m.xp >= STEG_XP[2] ? 2 : m.xp >= STEG_XP[1] ? 1 : 0;
-function spawna(){
-  const m = nyMedlem(); if(!m) return;
-  const vanster = Math.random() < 0.5;
-  const f = { m, x: vanster ? -0.5 : LOT_C + 0.5, y: TROTT + 0.5, vag: [], ts: 'in', t: 0, fi: Math.random() * 4, pass: 2 + Math.floor(Math.random() * 2), sak: null, plats: -1, onskan: null, vant: 0, dir: vanster ? 3 : 2 };
-  f.vag = utvag().reverse().concat([{ x: dorrIn().x + 0.5, y: dorrIn().y + 0.5 }]);
-  f.vag.unshift({ x: DX() + 0.5, y: TROTT + 0.5 });
-  R.folk.push(f);
-  return f;
-}
-function utvag(){ return [{ x: DX() + 0.5, y: IY + IR() + 0.5 }, { x: DX() + 0.5, y: TROTT - 0.5 }, { x: DX() + 0.5, y: TROTT + 0.5 }]; }
-function gaTill(f, tx, ty, slut){
-  const v = vag(f.x, f.y, tx, ty); if(!v) return false;
-  f.vag = v; if(slut) f.vag.push(slut); return true;
-}
-function valjOnskan(f){
-  const U = utbud(), typer = Object.keys(U);
-  if(!typer.length) return false;
-  // hellre en typ som har en ledig plats
-  const lediga = typer.filter(t => U[t].some(s => ledigPlats(s) >= 0));
-  const lista = lediga.length && Math.random() < 0.8 ? lediga : typer;
-  f.onskan = lista[Math.floor(Math.random() * lista.length)];
-  if(!S.guide.klar && S.guide.steg <= 4 && har('bank')) f.onskan = 'bank';
-  return true;
-}
-function sokPlats(f){
-  const U = utbud()[f.onskan] || [];
-  const D = bfs(Math.floor(f.x), Math.floor(f.y));
-  let bast = null, bd = 1e9;
-  for(const s of U){ const i = ledigPlats(s); if(i < 0) continue; const t = tillgang(s, D); if(!t.length) continue;
-    const dd = D.get(t[0][0] + ',' + t[0][1]); if(dd < bd){ bd = dd; bast = { s, i, t: t[0] }; } }
-  return bast;
-}
-function tillTraning(f){
-  if(!f.onskan && !valjOnskan(f)) return lamna(f, false);
-  const p = sokPlats(f);
-  if(!p){ f.ts = 'vantar'; f.t = 0; return; }
-  const pl = platser(p.s)[p.i];
-  f.sak = p.s; f.plats = p.i;
-  if(!gaTill(f, p.t[0], p.t[1], { x: p.s.x + pl[0], y: p.s.y + pl[1] })){ f.sak = null; f.plats = -1; f.ts = 'vantar'; f.t = 0; return; }
-  f.ts = 'gar'; f.mal = 'tranar';
-}
-function efterPass(f){
-  f.pass--; f.onskan = null;
-  if(f.pass > 0) return tillTraning(f);
-  // service efter passet
-  const val = [];
-  if(har('omkl') && !f.varitOmkl) val.push(['omkl', 0.65]);
-  if(har('bastu') && !f.varitBastu) val.push(['bastu', 0.35]);
-  if(har('snack') && !f.varitSnack) val.push(['snack', 0.4]);
-  if(har('klader') && !f.m.g) val.push(['klader', 0.22]);
-  for(const [id, p] of val){
-    if(Math.random() > p) continue;
-    const kand = S.saker.filter(s => s.id === id);
-    const s = kand[Math.floor(Math.random() * kand.length)];
-    const D = bfs(Math.floor(f.x), Math.floor(f.y)), t = tillgang(s, D);
-    if(!t.length) continue;
-    if(id === 'bastu' && ledigPlats(s) < 0) continue;
-    f['varit' + id[0].toUpperCase() + id.slice(1)] = 1;
-    f.sak = s; f.plats = id === 'bastu' ? ledigPlats(s) : -1;
-    if(gaTill(f, t[0][0], t[0][1])){ f.ts = 'gar'; f.mal = 'service'; return; }
-  }
-  lamna(f, true);
-}
-function lamna(f, glad){
-  f.sak = null; f.plats = -1; f.ts = 'ut'; f.glad = glad;
-  if(!glad){ R.ledsen = Math.min(4, R.ledsen + 1); f.ledsenT = 2; }
-  const di = dorrIn();
-  if(!gaTill(f, di.x, di.y)) f.vag = [];
-  f.vag = f.vag.concat(utvag(), [{ x: Math.random() < 0.5 ? -1 : LOT_C + 1, y: TROTT + 0.5 }]);
-}
-function blippaIn(f){
-  if(f.ts !== 'ko' && f.ts !== 'blipp') return;
-  const avg = 4 + niva() * 2 + S.lokal * 3;
-  const m = Math.round(avg * inkMult());
-  ge(m, 0, 'drift'); popText(f.x, f.y - 1.4, '+' + fmt(m)); ljud('blipp'); ljud('mynt');
-  S.inTotal++; f.m.b++; dagRakna();
-  if(S.utm && S.utm.typ === 'in' && !S.utm.klar){ S.utm.har++; }
-  f.ts = 'inne';
-  if(!S.guide.klar && S.guide.steg === 3) guideNasta();
-  tillTraning(f);
-}
-function dagRakna(){ if(S.idagDag !== idag()){ S.idagDag = idag(); S.idagIn = 0; } S.idagIn++; R.serverPing = true; }
-function passKlart(f){
-  const s = f.sak, d = SAKER[s.id];
-  const pt = f.ptBonus ? 1.5 : 1;
-  const m = Math.max(1, Math.round(d.ink * NIVA_INK[s.n] * pt * inkMult()));
-  ge(m, 0, 'drift'); popText(f.x, f.y - 1.5, '+' + fmt(m)); ljud('mynt');
-  const fore = steg(f.m);
-  f.m.xp += f.ptBonus ? 2 : 1;
-  if(steg(f.m) > fore){ f.jubel = 1.4; popText(f.x, f.y - 2.1, L(STEGNAMN[steg(f.m)]) + '!', '#a8ece0', 'stjarna'); ljud('fanfar'); S.glad++;
-    if(steg(f.m) === 2) gladtOgonblick('stark'); }
-  s.smuts = (s.smuts || 0) + 1;
-  if(s.smuts >= 6){ s.smuts = 0; const t = tillgang(s); if(t.length){ const [px, py] = t[Math.floor(Math.random() * t.length)]; if(!S.pol.some(p => p.x === px && p.y === py) && S.pol.length < 6) S.pol.push({ x: px, y: py }); } }
-  if(S.utm && S.utm.typ === d.typ && !S.utm.klar) S.utm.har++;
-  f.ptBonus = false;
-  f.sak = null; f.plats = -1;
-  efterPass(f);
-}
-function serviceKlar(f){
-  const s = f.sak, d = SAKER[s.id];
-  if(d.salj){ const m = Math.round(d.salj * (1 + niva() * 0.25) * inkMult()); ge(m, 0, 'drift'); popText(f.x, f.y - 1.5, '+' + fmt(m)); ljud('kassa'); }
-  if(s.id === 'klader') f.m.g = 1;
-  if(s.id === 'omkl'){ popText(f.x, f.y - 1.6, '', '#fff', 'hjarta'); }
-  f.sak = null; f.plats = -1; f.dold = false;
-  lamna(f, true);
-}
-function rorelse(f, dt, fart = 2.3){
-  if(!f.vag.length) return true;
-  const p = f.vag[0], dx = p.x - f.x, dy = p.y - f.y, d = Math.hypot(dx, dy), st = fart * dt;
-  if(Math.abs(dx) > Math.abs(dy)) f.dir = dx > 0 ? 3 : 2; else f.dir = dy > 0 ? 0 : 1;
-  if(d <= st){ f.x = p.x; f.y = p.y; f.vag.shift(); return !f.vag.length; }
-  f.x += dx / d * st; f.y += dy / d * st; return false;
-}
-function folkTick(f, dt){
-  f.fi += dt * 7;
-  if(f.jubel > 0) f.jubel -= dt;
-  if(f.ledsenT > 0) f.ledsenT -= dt;
-  switch(f.ts){
-    case 'in': {
-      if(rorelse(f, dt)){
-        const blipp = S.saker.find(s => s.id === 'blipp');
-        const rec = S.saker.find(s => s.id === 'reception');
-        if(blipp){ const t = tillgang(blipp, bfs(Math.floor(f.x), Math.floor(f.y))); if(t.length && gaTill(f, t[0][0], t[0][1])){ f.ts = 'tillBlipp'; break; } }
-        if(rec){ const fr = recFram(rec); if(gaTill(f, fr.x, fr.y)){ f.ts = 'tillKo'; break; } }
-        f.ts = 'ko'; f.t = 0;
-      }
-      break;
-    }
-    case 'tillBlipp': if(rorelse(f, dt)){ f.ts = 'blipp'; f.t = 0.7; f.dir = 1; } break;
-    case 'blipp': f.t -= dt; if(f.t <= 0) blippaIn(f); break;
-    case 'tillKo': if(rorelse(f, dt)){ f.ts = 'ko'; f.t = 0; f.dir = 1; } break;
-    case 'ko': {
-      f.t += dt;
-      // köplats: framför disken, de som kom senare bakom
-      const ko = R.folk.filter(x => x.ts === 'ko');
-      const i = ko.indexOf(f), rec = S.saker.find(s => s.id === 'reception');
-      if(rec){ const fr = recFram(rec); const tx = fr.x + 0.5 + (i % 2 ? 0.3 : -0.1) * Math.min(1, i), ty = fr.y + 0.5 + i * 0.42; f.x += (tx - f.x) * Math.min(1, dt * 4); f.y += (ty - f.y) * Math.min(1, dt * 4); }
-      if(R.pers.some(p => p.roll === 'rec' && p.ts === 'disk') && i === 0 && f.t > 1.1){ blippaIn(f); break; }
-      // utan receptionist blippar medlemmen in sig själv efter en stund (spelarens tryck går fortare)
-      if(i === 0 && S.guide.klar && f.t > 6){ blippaIn(f); break; }
-      if(f.t > 30 && S.guide.klar) lamna(f, false);
-      break;
-    }
-    case 'gar': if(rorelse(f, dt)){
-      if(f.mal === 'tranar'){ f.ts = 'tranar'; const s = f.sak, d = SAKER[s.id]; f.t = d.tid * NIVA_TID[s.n]; f.fi = 0; }
-      else if(f.mal === 'service'){ const id = f.sak.id; f.ts = 'service'; f.t = id === 'bastu' ? 6 : id === 'omkl' ? 3 : 1.4; if(id === 'bastu' || id === 'omkl') f.dold = true; f.dir = 1; }
-    } break;
-    case 'tranar': f.t -= dt; if(f.t <= 0) passKlart(f); break;
-    case 'service': f.t -= dt; if(f.t <= 0) serviceKlar(f); break;
-    case 'vantar': {
-      f.t += dt; f.vant += dt;
-      if(f.t > 1.2){ f.t = 0; const p = sokPlats(f); if(p){ tillTraning(f); break; } }
-      if(f.vant > 12){ f.vant = 0; if(!f.bytt){ f.bytt = 1; f.onskan = null; tillTraning(f); } else lamna(f, false); }
-      break;
-    }
-    case 'ut': if(rorelse(f, dt)) f.ts = 'borta'; break;
-  }
-}
-
-// ---------- personalen ----------
-function personalPa(){
-  // ser till att rätt antal personal finns på golvet
-  for(const id of Object.keys(PERSONAL)){
-    const n = (S.personal[id] || 0) + (id === 'pt' ? (S.gratisPT || 0) : 0);
-    const finns = R.pers.filter(p => p.roll === id);
-    for(let i = finns.length; i < n; i++){
-      const di = dorrIn();
-      R.pers.push({ roll: id, x: di.x + 0.5, y: di.y + 0.5, vag: [], ts: 'fri', t: Math.random() * 2, fi: 0, dir: 0, namn: NAMN_PERSONAL[(i * 5 + id.length * 3) % NAMN_PERSONAL.length], look: G.slumpLook(() => ((i + 1) * 9301 + id.length * 49297) % 233280 / 233280) });
-    }
-  }
-}
-function persTick(p, dt){
-  p.fi += dt * 6;
-  if(p.ts === 'gar'){ if(rorelse(p, dt, 2.0)){ p.ts = p.nasta || 'fri'; p.t = p.ts === 'moppa' ? 2.2 : p.ts === 'coach' ? 6 : 0; } return; }
-  if(p.roll === 'rec'){
-    const rec = S.saker.find(s => s.id === 'reception');
-    if(!rec){ p.ts = 'fri'; return; }
-    const mal = { x: rec.x + 1.5, y: rec.y + 0.75 };
-    if(p.ts !== 'disk'){ if(Math.hypot(p.x - mal.x, p.y - mal.y) < 0.1){ p.ts = 'disk'; } else { const v = vag(p.x, p.y, rec.x + 3 < IX + IC() ? rec.x + 3 : rec.x - 1, rec.y); p.vag = v ? v.concat([{ x: rec.x + 1.5, y: rec.y + 0.75 }]) : [mal]; p.ts = 'gar'; p.nasta = 'disk'; } }
-    p.dir = 0; return;
-  }
-  if(['yoga', 'spin', 'pump', 'hyrox'].includes(p.roll)){
-    const omr = S.saker.filter(s => SAKER[s.id].larare === p.roll);
-    const mina = R.pers.filter(x => x.roll === p.roll), i = mina.indexOf(p);
-    const s = omr[i] || null; p.omrade = s;
-    if(!s){ vandra(p, dt); return; }
-    const lp = SAKER[s.id].larPlats, mx = s.x + lp[0], my = s.y + lp[1];
-    if(p.ts !== 'leder'){ if(Math.hypot(p.x - mx, p.y - my) < 0.1) p.ts = 'leder'; else { const t = tillgang(s, bfs(Math.floor(p.x), Math.floor(p.y))); const v = t.length ? vag(p.x, p.y, t[0][0], t[0][1]) : null; p.vag = (v || []).concat([{ x: mx, y: my }]); p.ts = 'gar'; p.nasta = 'leder'; } }
-    p.dir = 0; return;
-  }
-  if(p.roll === 'stad'){
-    if(p.ts === 'moppa'){ p.t -= dt; if(p.t <= 0){ const i = S.pol.findIndex(q => q === p.mal); if(i >= 0){ S.pol.splice(i, 1); ljud('stad'); } p.mal = null; p.ts = 'fri'; } return; }
-    const tagna = R.pers.filter(x => x !== p && x.mal).map(x => x.mal);
-    const pol = S.pol.find(q => !tagna.includes(q));
-    if(pol){ const v = vag(p.x, p.y, pol.x, pol.y); if(v){ p.mal = pol; p.vag = v; p.ts = 'gar'; p.nasta = 'moppa'; return; } }
-    vandra(p, dt); return;
-  }
-  if(p.roll === 'pt'){
-    if(p.ts === 'coach'){ p.t -= dt; if(p.elev && p.elev.ts === 'tranar') p.elev.ptBonus = true; if(p.t <= 0 || !p.elev || p.elev.ts !== 'tranar'){ p.elev = null; p.ts = 'fri'; p.t = 1.5; } return; }
-    p.t -= dt; if(p.t > 0) return;
-    const tagna = R.pers.filter(x => x !== p && x.elev).map(x => x.elev);
-    const kand = R.folk.filter(f => f.ts === 'tranar' && !tagna.includes(f) && !SAKER[f.sak.id].larare);
-    if(kand.length){ const f = kand[Math.floor(Math.random() * kand.length)];
-      const nx = Math.floor(f.x) + (f.x % 1 > 0.5 ? 1 : -1), ny = Math.floor(f.y);
-      const D = bfs(Math.floor(p.x), Math.floor(p.y));
-      const cand = [[nx, ny], [Math.floor(f.x), Math.floor(f.y) + 1], [Math.floor(f.x) - 1, ny], [Math.floor(f.x) + 1, ny]].find(([x, y]) => D.has(x + ',' + y));
-      if(cand){ const v = vag(p.x, p.y, cand[0], cand[1]); if(v){ p.elev = f; p.vag = v; p.ts = 'gar'; p.nasta = 'coach'; popText(f.x, f.y - 1.8, L(['One more!', 'En till!']), '#ffb890'); return; } } }
-    vandra(p, dt); return;
-  }
-}
-function vandra(p, dt){
-  p.t -= dt; if(p.t > 0) return;
-  p.t = 3 + Math.random() * 4;
-  const D = bfs(Math.floor(p.x), Math.floor(p.y)), alla = [...D.keys()];
-  if(!alla.length) return;
-  const [x, y] = alla[Math.floor(Math.random() * alla.length)].split(',').map(Number);
-  const v = vag(p.x, p.y, x, y); if(v){ p.vag = v; p.ts = 'gar'; p.nasta = 'fri'; }
-}
-
-// ---------- mål, nivå och dagens saker ----------
-function malKlart(m){
-  switch(m.typ){
-    case 'laga': return S.saker.some(s => s.id === m.id && !s.trasig);
-    case 'in': return S.inTotal >= m.n;
-    case 'har': return antal(m.id) >= m.n;
-    case 'anst': return (S.personal[m.id] || 0) + (m.id === 'pt' ? S.gratisPT || 0 : 0) >= m.n;
-    case 'lokal': return S.lokal >= m.n;
-    case 'uppg': return S.saker.some(s => s.n >= m.n);
-    case 'starka': return S.medl.filter(x => steg(x) >= m.s).length >= m.n;
-    case 'betyg': return R.betyg >= m.n - 0.05;
-    case 'tjana': return S.tjanat >= m.n;
-  }
-  return false;
-}
-function malFramsteg(m){
-  switch(m.typ){
-    case 'in': return [Math.min(S.inTotal, m.n), m.n];
-    case 'har': return [Math.min(antal(m.id), m.n), m.n];
-    case 'anst': return [Math.min(S.personal[m.id] || 0, m.n), m.n];
-    case 'starka': return [Math.min(S.medl.filter(x => steg(x) >= m.s).length, m.n), m.n];
-    case 'betyg': return [Math.min(R.betyg, m.n), m.n];
-    case 'tjana': return [Math.min(S.tjanat, m.n), m.n];
-    case 'lokal': return [Math.min(S.lokal, m.n), m.n];
-  }
-  return [malKlart(m) ? 1 : 0, 1];
-}
-const malNamn = (m) => L(m.namn, m.arg ? fmt(m.arg) : '');
-function kollaMal(){
-  if(R.modal || !S.guide.klar) return;
-  const m = malNr(S.mal);
-  if(!malKlart(m)) return;
-  const fore = niva();
-  S.mal++;
-  ge(m.mynt || 0, m.dia || 0);
-  const ny = niva() > fore;
-  const upp = ny ? Object.keys(SAKER).filter(k => SAKER[k].niva === niva()).concat(Object.keys(PERSONAL).filter(k => PERSONAL[k].niva === niva())) : [];
-  if(ny) for(const k of upp) S.nyttMarke[k] = 1;
-  oppna('belon', { titel: ny ? L(['Level {0}!', 'Nivå {0}!'], niva()) : L(['Goal reached!', 'Målet klart!']), text: malNamn(m), mynt: m.mynt, dia: m.dia, upp, ny });
-  ljud('fanfar'); R.fyrverk.push({ t: 0 });
-  if(S.mal === 1) PL.h('forsta_vinst');
-  if(ny){ PL.h('niva', { plats: 'n' + niva() }); gladtOgonblick('niva'); }
-  spara();
-}
-function gladtOgonblick(varfor){ PL.gladtOgonblick(varfor, S.speldagar); }
-function nyDag(){
-  const d = idag();
-  if(S.sistDag !== d){ S.speldagar++; S.sistDag = d; }
-  if(S.dag.senast === d) return;
-  const igar = idag(Date.now() - 864e5);
-  S.dag.svit = S.dag.senast === igar ? S.dag.svit + 1 : 1;
-  S.dag.senast = d; S.dag.tagen = false;
-  // dagens utmaning: en typ som finns i gymmet
-  const typer = Object.keys(utbud());
-  const typ = typer.length ? typer[Math.floor(Math.random() * typer.length)] : 'in';
-  S.utm = { dag: d, typ, n: typ === 'in' ? 15 + niva() * 4 : 8 + niva() * 3, har: 0, klar: false, tagen: false };
-}
-
-// ---------- köp i appen ----------
-PL.kopKopplingar({
-  ge: (k) => { const p = PL.PRODUKTER[k];
-    if(p.dia) S.dia += p.dia;
-    if(k === 'startpaket'){ ge(5000, 50); S.gratisStaty = (S.gratisStaty || 0) + 1; S.kop.startpaket = 1; }
-    if(k === 'guldkort') S.kop.guldkort = 1;
-    if(k === 'vip'){ S.kop.vip = 1; S.kop.guldkort = 1; ge(0, 500); S.gratisStaty = (S.gratisStaty || 0) + 2; S.gratisPT = 1; personalPa(); }
-    spara(); return true; },
-  harTx: (id) => S.tx.includes(id), sparaTx: (id) => { S.tx.push(id); if(S.tx.length > 200) S.tx.shift(); spara(); },
-  agt: (k) => !!S.kop[k],
-});
-async function kopa(k, plats){
+// ---------- köpen, statistiken och notiserna ----------
+const hStat = (n, f) => PL.h(n, f);
+PL.kopKopplingar({ ge: (k) => VA.geKop(k), harTx: (id) => S().tx.includes(id), sparaTx: (id) => { S().tx.push(id); if(S().tx.length > 200) S().tx.shift(); VA.spara(); }, agt: (k) => VA.kopt(k) || !!S().kop[k] });
+function gladtOgonblick(varfor){ if(X.modal || X.ko.length || !S().guide.klar) return; PL.gladtOgonblick(varfor, S().speldagar); }
+A.kop = async (k, plats) => {
   const r = await PL.kop(k, plats);
-  if(r === 'ok'){ ljud('kop'); oppna('belon', { titel: L(['Thank you!', 'Tack!']), text: L(PL.PRODUKTER[k].namn), ik: PL.PRODUKTER[k].ikon, dia: PL.PRODUKTER[k].dia, mynt: k === 'startpaket' ? 5000 : 0 }); R.fyrverk.push({ t: 0 }); }
-  else if(r === 'web') toast(L(['Purchases work in the app from the App Store.', 'Köp fungerar i appen från App Store.']));
-  else if(r === 'vantar') toast(L(['The purchase is waiting for approval.', 'Köpet väntar på godkännande.']));
-  else if(r === 'fel') toast(L(['The purchase did not go through.', 'Köpet gick inte igenom.']));
-  else if(r === 'agt') toast(L(['You already own it.', 'Du äger det redan.']));
+  if(r === 'ok'){ ljud('kop'); konfetti(V.W / 2, V.H * 0.4, 40); VA.layout(); A.oppna('tack', { k }); }
+  else if(r === 'web') A.toast(L(['Purchases work in the app from the App Store.', 'Köp fungerar i appen från App Store.']));
+  else if(r === 'vantar') A.toast(L(['The purchase is waiting for approval.', 'Köpet väntar på godkännande.']));
+  else if(r === 'fel') A.toast(L(['The purchase did not go through.', 'Köpet gick inte igenom.']));
+  else if(r === 'agt') A.toast(L(['You already own it.', 'Du äger det redan.']));
+  return r;
+};
+A.aterstall = async () => { const n = await PL.aterstall(); A.toast(n === 'web' ? L(['Purchases work in the app from the App Store.', 'Köp fungerar i appen från App Store.']) : n === 'fel' ? L(['Could not reach the App Store.', 'Kunde inte nå App Store.']) : n > 0 ? L(['Your purchases are back.', 'Dina köp är tillbaka.']) : L(['Nothing to restore.', 'Inget att återställa.'])); VA.layout(); };
+
+// ---------- rutorna: en kö för allt som öppnas av sig själv ----------
+A.oppna = (typ, data = {}) => { if(!RUTOR[typ]) return; X.modal = { typ, a: 0, ut: 0, scroll: 0, ...data }; X.scrollRuta = null; ljud('klick');
+  if(typ === 'butik'){ try { window.stats8?.butik?.(data.fran || 'flik'); } catch { /* ok */ } } RUTOR[typ].oppnad?.(X.modal); };
+A.stang = () => { const m = X.modal; if(m && !m.ut){ m.ut = 0.001; } };
+A.ko = (typ, data = {}) => { if(!X.ko.some(k => k.typ === typ && typ !== 'affisch')) X.ko.push({ typ, data }); };
+A.toast = (s) => { X.toast = { s, t: 2.6 }; };
+A.spara = () => VA.spara();
+A.ljud = ljud;
+A.hStat = hStat;
+
+// ---------- effekter: det som flyger, dammar och firar ----------
+const malPos = { mynt: () => [78, V.ST + 31], bilj: () => [208, V.ST + 31], stj: () => [V.W - 40, V.ST + 82] };
+// n mynt/stjärnor/biljetter flyger i en båge från (x, y) på skärmen till sin räknare
+function flyg(typ, x, y, n, antal = 1){
+  if(X.snabb || X.flyg.length > 46) return;
+  antal = Math.max(1, Math.min(antal, 10)); const per = n / antal;
+  for(let i = 0; i < antal; i++) X.flyg.push({ typ, x, y, x0: x + (Math.random() - 0.5) * 30, y0: y + (Math.random() - 0.5) * 20, t: -i * 0.06, dur: 0.55 + Math.random() * 0.2, n: per, bx: (Math.random() - 0.5) * 120 });
 }
-const startpaketAktivt = () => !S.kop.startpaket && S.startpaket.visad && Date.now() - S.startpaket.visad < 72 * 3600e3;
+A.flyg = flyg;
+const vantar = (typ) => { let s = 0; for(const f of X.flyg) if(f.typ === typ) s += f.n; return s; };
+function konfetti(x, y, n = 60){ if(X.snabb) return; for(let i = 0; i < n; i++){ const a = Math.random() * Math.PI * 2, v = 80 + Math.random() * 260; X.konf.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 180, t: 0, liv: 1.2 + Math.random() * 0.8, c: [C.guld, C.guldL, C.rod, C.petrolL, C.vit, '#f49aa0'][i % 6], s: 4 + (i % 2) * 2 }); } }
+A.konfetti = konfetti;
+const fx = (o) => { if(!X.snabb && X.fx.length < 60) X.fx.push({ t: 0, ...o }); };
+let sistMyntLjud = 0;
+UT.ljud = (n) => { if(!X.snabb) ljud(n); };
+UT.mynt = (wx, wy, n, tyst) => { if(X.snabb) return; const x = sx(wx), y = sy(wy); if(y < hudH() - 20 || y > V.H - barH()){ return; } fx({ typ: 'tal', wx, wy, s: '+' + fmt(n), c: C.guldL }); flyg('mynt', x, y, n, 1); if(!tyst && X.t - sistMyntLjud > 0.12){ sistMyntLjud = X.t; ljud('kassa'); } };
+UT.stj = (wx, wy, n) => { if(X.snabb) return; const y = Math.max(hudH() + 30, Math.min(V.H - barH() - 30, sy(wy))); fx({ typ: 'tal', wx, wy: (y + X.cam.y) / TS, s: '+' + fmt(n), c: C.guldL, stor: 1, stj: 1 }); flyg('stj', sx(wx), y, n, Math.min(10, Math.max(3, n))); };
+UT.prat = (gast, tecken) => { if(!X.snabb && X.prat.length < 10) X.prat.push({ g: gast, tecken, t: 1.3 }); };
+UT.damm = (wx, wy, n = 5) => { for(let i = 0; i < n; i++) fx({ typ: 'damm', wx: wx + (Math.random() - 0.5) * (n > 6 ? 8 : 1.6), wy: wy + (Math.random() - 0.5) * (n > 6 ? 4 : 0.8), t: -Math.random() * 0.3 }); UT.ljud('bygg'); };
+UT.glimt = (i) => { const rum = VA.salRum(i); for(let n = 0; n < 8; n++) fx({ typ: 'glimt', wx: 2 + Math.random() * 6, wy: rum.y0 + 1 + Math.random() * 4, t: -Math.random() * 0.4 }); };
+UT.salt = (q, manuell) => { q.skak = 0.18; if(manuell) UT.ljud('biljett'); };
+UT.filmstart = () => { UT.ljud('gong'); setTimeout(() => UT.ljud('projektor'), 700); };
+UT.filmslut = (i, n, full) => { if(n >= 6) UT.ljud('jubel'); };
+UT.full = (i) => { if(S().fullSal === 1) hStat('full_salong'); if(S().guide.klar) gladtOgonblick('fullt'); };
+UT.affisch = (film) => { S().nytt.film = 1; A.ko('affisch', { film: film.id }); };
+UT.guldduk = (genre) => { A.ko('guldduk', { genre }); };
+UT.niva = (n) => { hStat('niva', { plats: 'n' + (n + 1) }); S().nytt.bygg = 1; X.fira = { t: 0, niva: n }; if(!X.snabb){ ljud('fanfar'); konfetti(V.W / 2, V.H * 0.35, 90); } VA.spara(); };
 
 // ---------- kameran ----------
-const VW = LOT_C * TS, VH = LOT_R * TS;
-function klampKamera(){
-  const top = -(ST + 92), bot = VH - H + (SB + 76);
-  R.cam.x = Math.max(Math.min(0, (VW - W) / 2), Math.min(Math.max(0, VW - W), R.cam.x));
-  R.cam.y = Math.max(top, Math.min(bot, R.cam.y));
-  R.cam.x = Math.round(R.cam.x / 2) * 2; R.cam.y = Math.round(R.cam.y / 2) * 2;
+function visaRum(rum, direkt){ const mal = klampKam(rum ? (rum.y0 - 2) * TS - hudH() - 8 : camMax()); if(direkt) X.cam.y = mal; else X.cam.mal = mal; }
+A.visaRum = visaRum;
+A.visaLobby = () => { X.cam.mal = klampKam(camMax() - 60); };
+// avtäckningen när något nytt har byggts: kameran åker dit, dammet lägger sig och sedan kommer jublet
+A.avtack = (rum) => { A.stang(); visaRum(rum); setTimeout(() => { ljud('fanfar'); konfetti(V.W / 2, hudH() + 140, 50); }, 700); };
+
+// ---------- ställa ut saker i lobbyn ----------
+A.placera = (id, u = 0) => { const s = u && S().saker.find(a => a.u === u), p = s ? [s.x, s.y] : VA.forstaPlats(id) || [4, 2]; A.stang(); X.place = { id, u, x: p[0], y: p[1] }; A.visaLobby(); };
+function placeraKlart(){
+  const p = X.place; if(!p) return;
+  if(p.u){ if(VA.flyttaSak(p.u, p.x, p.y)){ X.place = null; VA.spara(); } else nejSkak(); return; }
+  const r = VA.stallSak(p.id, p.x, p.y);
+  if(r.ok){ X.place = null; hStat('byggt', { plats: p.id }); VA.spara(); if(D.SAKER[p.id].typ === 'dekor' && !S().erbj.roda && !X.forstaPass && !VA.kopt('rodamattan')){ S().erbj.roda = Date.now(); A.ko('erbj', { k: 'rodamattan' }); } }
+  else if(r.saknas){ X.place = null; A.saknas(r, 'sak'); } else nejSkak();
 }
-function centrera(){ R.cam.x = (IX + IC() / 2) * TS - W / 2; R.cam.y = (IY - 1 + IR() / 2) * TS - (H - ST - SB) / 2 - ST + 20; klampKamera(); }
-const sx = (x) => Math.round(x * TS - R.cam.x), sy = (y) => Math.round(y * TS - R.cam.y);
+function nejSkak(){ X.skak = 0.3; ljud('oj'); }
+A.nejSkak = nejSkak;
+// «pengarna räcker inte»: säger vad som fattas, ungefär hur långt det är dit och vägarna framåt
+A.saknas = (r, plats) => { hStat('pengar_racker_inte', { plats }); ljud('oj'); A.oppna('saknas', { saknas: r.saknas, plats }); };
+
+// ---------- guiden: spelaren gör sakerna själv ----------
+const trasig = () => S().saker.find(s => s.trasig);
+const GUIDE = [
+  { mal: () => 'kassa-1', text: () => L(['The audience is queueing! Tap the box office to sell tickets.', 'Publiken köar! Tryck på biljettkassan och sälj biljetter.']) + ' ' + Math.min(3, S().guide.salda) + '/3', klar: () => S().guide.salda >= 3 },
+  { mal: () => trasig() ? 'sak-' + trasig().u : null, text: () => L(['The popcorn machine is broken. Tap it to fix it – it is on the house.', 'Popcornmaskinen är trasig. Tryck på den så lagar vi den – jag bjuder.']), klar: () => !trasig() },
+  { mal: () => 'flik-bygg', text: () => L(['Twelve creaky seats are not enough. Tap Build.', 'Tolv knarrande stolar räcker inte. Tryck på Bygg.']), klar: () => X.modal?.typ === 'bygg' },
+  { mal: () => 'kop-rad-0', text: () => L(['Buy one more row of seats. Here are the coins for it.', 'Köp en stolsrad till. Här får du mynten till den.']), klar: () => S().sal[0].rader >= 3, in: () => { const p = D.radPris(0, S().sal[0].rader); if(S().mynt < p){ const n = p - S().mynt; S().mynt += n; flyg('mynt', V.W / 2, V.H / 2, n, 6); } } },
+  { mal: () => sittande0() ? 'duk-0' : null, fri: () => !sittande0(), text: () => sittande0() ? L(['The guests are seated. Tap the screen to start the film!', 'Publiken har satt sig. Tryck på duken och starta filmen!']) : L(['The guests are finding their seats. Sell more tickets meanwhile.', 'Publiken letar upp sina platser. Sälj fler biljetter så länge.']), klar: () => R.sal[0].lage === 'film' || S().visningar > 0, in: () => visaRum(VA.salRum(0)) },
+  { mal: () => R.sal[0].lage !== 'film' && S().sal[0].dricks ? 'sal-0' : null, fri: () => !(R.sal[0].lage !== 'film' && S().sal[0].dricks), text: () => R.sal[0].lage === 'film' ? L(['The film is rolling! Keep selling tickets for the next showing.', 'Filmen rullar! Sälj fler biljetter till nästa visning.']) : L(['The film is over. Tap the screen room to tidy up and collect the tips.', 'Filmen är slut. Tryck på salongen, städa och hämta dricksen.']), klar: () => S().visningar > 0 && !S().sal[0].dricks && !S().sal[0].smuts },
+];
+const sittande0 = () => R.sal[0].plats.some(r => r.some(a => a && a.lage === 'sitter'));
+const guideAktiv = () => !S().guide.klar;
+function guideSteg(){
+  const gd = S().guide; if(gd.klar) return;
+  while(gd.steg < GUIDE.length && GUIDE[gd.steg].klar()){ hStat('guide_steg_' + gd.steg); gd.steg++; ljud('pling'); if(gd.steg < GUIDE.length) GUIDE[gd.steg].in?.(); VA.spara(); }
+  if(gd.steg >= GUIDE.length) guideKlar(true);
+}
+function guideKlar(belona){
+  const gd = S().guide; if(gd.klar) return; gd.klar = true; gd.steg = GUIDE.length; hStat('intro_klar');
+  for(const s of S().saker) if(s.trasig) VA.laga(s.u);
+  if(belona){ hStat('forsta_vinst'); S().mynt += 100; S().bilj += 5; flyg('mynt', V.W / 2, V.H / 2, 100, 8); flyg('bilj', V.W / 2, V.H / 2, 5, 3); ljud('fanfar'); konfetti(V.W / 2, V.H * 0.4, 70);
+    A.ko('belon', { rubrik: L(['Well done!', 'Bra jobbat!']), text: L(['Your cinema is up and running. Here are 100 coins and 5 golden tickets to start with.', 'Biografen är igång. Här är 100 mynt och 5 guldbiljetter att börja med.']), ik: 'premiar', knapp: L(['Continue', 'Fortsätt']) }); }
+  if(PL.kanFraga() && !S().notisFragad){ S().notisFragad = true; A.ko('notis'); }
+  VA.spara();
+}
+A.guideHoppa = () => { if(X.modal) X.modal = null; guideKlar(false); };
+A.guideIgen = () => { const s = S(); s.guide = { steg: 2, klar: false, salda: 3 }; if(s.sal[0].rader >= D.MAXRADER) s.guide.steg = 4; X.modal = null; A.visaLobby(); GUIDE[s.guide.steg].in?.(); };
 
 // ---------- ritning: världen ----------
-function ritNed(c, x, y, sk = 2){ g.save(); g.translate(Math.round(x), Math.round(y) + c.height * sk); g.scale(1, -1); g.drawImage(c, 0, 0, c.width * sk, c.height * sk); g.restore(); }   // pilen pekar nedåt
-function rit(c, x, y, sk = 2){ g.drawImage(c, Math.round(x), Math.round(y), c.width * sk, c.height * sk); }
+function ritaFigur(l, wx, wy, dir, gt, gar, o = {}){
+  const f = gar ? Math.floor(gt) % 4 : 0, c = G.figur(l, dir === 3 ? 2 : dir, f, o), x = sx(wx) - 16, y = sy(wy) - 44 - (o.lyft || 0);
+  if(!o.utanSkugga) rit(G.skugga(), sx(wx) - 14, sy(wy) - 8);
+  rit(c, x, y, dir === 3);
+}
+const tidText = (s) => { s = Math.max(0, Math.ceil(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
 function ritaVarld(){
-  const L0 = lok();
-  // marken
-  const x0 = Math.max(0, Math.floor(R.cam.x / TS)), x1 = Math.min(LOT_C - 1, Math.ceil((R.cam.x + W) / TS));
-  const y0 = Math.max(0, Math.floor(R.cam.y / TS)), y1 = Math.min(LOT_R - 1, Math.ceil((R.cam.y + H) / TS));
-  g.fillStyle = '#5c9a48'; g.fillRect(0, 0, W, H);
-  for(let ty = y0; ty <= y1; ty++) for(let tx = x0; tx <= x1; tx++){
-    let typ = 'gras';
-    if(ty === TROTT) typ = 'sten'; else if(ty === TROTT + 1) typ = 'kant'; else if(ty === TROTT + 2) typ = tx % 3 === 1 ? 'linje' : 'gata'; else if(ty > TROTT + 2) typ = 'gata';
-    else if(tx === DX() && ty > IY + IR() && ty < TROTT) typ = 'sten';
-    rit(G.utRuta(typ, tx, ty), tx * TS - R.cam.x, ty * TS - R.cam.y);
+  const s = S(), LR = VA.lobbyRader(), lista = [], topY = hudH() - 80, botY = V.H - barH() + 80;
+  const syns = (y0, y1) => sy(y1) > topY && sy(y0) < botY;
+  rekt(0, 0, V.W, V.H, '#241a22');
+  // rummen
+  for(const rum of R.rum){ if(!syns(rum.y0 - 2, rum.y0 + rum.rader)) continue;
+    const o = rum.typ === 'sal' ? { duk: s.sal[rum.i].duk, guld: R.sal[rum.i].film && s.guldduk[R.sal[rum.i].film.genre] } : { rader: rum.rader };
+    rit(G.rumBild(rum.typ, o), V.OX, sy(rum.y0 - 2)); }
+  // gatan
+  const guldmatta = s.niva >= 9 || VA.kopt('rodamattan');
+  if(syns(LR, LR + 5)) rit(G.gata(DORR, guldmatta), V.OX, sy(LR));
+  // affischerna på lobbyns vägg: de fyra senaste i samlingen
+  const aff = Object.keys(s.affischer).slice(-4);
+  [20, 46, 108, 134].forEach((px, i) => { const f = aff[i] && D.filmMed(aff[i]); rit(f ? G.affisch(f) : G.affischTom(), V.OX + px * 2, sy(-2) + 2); });
+  // lobbyn: mattor först, sedan sakerna i djupordning
+  for(const sak of s.saker){ const d = D.SAKER[sak.id]; if(X.place && X.place.u === sak.u) continue;
+    let v = 0; if(sak.id === 'kassa') v = VA.pers('kassa') ? 1 : 0; else if(sak.id === 'popcorn' || sak.id === 'guldpop') v = sak.trasig ? 2 : (R.disk.get(sak.u)?.pop > 0 ? (Math.floor(X.t * 10) & 1) : 0);
+    const b = G.sak(sak.id, d.w, d.h, sak.n, v), q = R.koer.get(sak.u), dx = q && q.skak > 0 ? (Math.floor(X.t * 40) & 1 ? 2 : -2) : (X.skak > 0 && X.skakMal === 'sak-' + sak.u ? (Math.floor(X.t * 40) & 1 ? 4 : -4) : 0);
+    const rita = () => rit(b.c, sx(sak.x) - b.ox * 2 + dx, sy(sak.y) - b.oy * 2);
+    if(G.PLATT[sak.id]) rita(); else lista.push([sak.y + d.h - 0.05, rita]);
+    if(sak.trasig) lista.push([sak.y + d.h, () => rit(G.pratbubbla('ut'), sx(sak.x) + 4, sy(sak.y) - 62 - Math.abs(Math.sin(X.t * 4)) * 6)]);
   }
-  // byggnaden: bakvägg, golv, sidoväggar
-  const bx = IX * TS - R.cam.x, by = IY * TS - R.cam.y, bw = IC() * TS, bh = IR() * TS;
-  for(let i = 0; i < IC(); i++) rit(G.vaggRuta(L0.vagg, i), bx + i * TS, by - 64);
-  for(let j = 0; j < IR(); j++) for(let i = 0; i < IC(); i++) rit(G.golvRuta(L0.golv, IX + i, IY + j), bx + i * TS, by + j * TS);
-  // vägghörnens ovansida
-  const vt = G.vaggTopp(L0.vagg);
-  for(let j = -2; j < IR() + 1; j++){ for(let k = 0; k < 2; k++){ rit(vt, bx - 16, by + j * TS + k * 16); rit(vt, bx + bw, by + j * TS + k * 16); } }
-  for(let i = 0; i < IC(); i++){ if(IX + i === DX()) continue; rit(vt, bx + i * TS, by + bh); rit(vt, bx + i * TS + 16, by + bh); }
-  for(let i = -1; i <= IC(); i++){ rit(vt, bx + i * TS, by - 64 - 16 + 0); rit(vt, bx + i * TS + 16, by - 64 - 16); }
-  rit(G.dorr(R.folk.some(f => Math.abs(f.x - (DX() + 0.5)) < 0.6 && Math.abs(f.y - (IY + IR() + 0.2)) < 0.9)), sx(DX()), by + bh);
-  // skylt över dörren / på väggen
-  skylt(bx + bw / 2, by - 72, S.gymNamn);
-  // träd och cykelställ ute
-  for(const [tx, ty, v] of [[1, 3, 0], [2, 9, 1], [0, 15, 2], [22, 4, 1], [21, 11, 0], [22, 18, 3], [1, 20, 1], [10, 0, 2], [16, 1, 0]]){ const t = G.trad(v); if(tx >= IX - 1 && tx < IX + IC() + 1 && ty >= IY - 3 && ty <= IY + IR() + 1) continue; rit(t, tx * TS - R.cam.x - 8, ty * TS - R.cam.y - 30); }
-  rit(G.cykelstall(), (DX() + 1.2) * TS - R.cam.x, (TROTT - 1) * TS - R.cam.y + 4);
-  // nästa gym: streckad markering på gräset och en skylt, så att spelaren ser vart gymmet växer
-  const nx = LOKALER[S.lokal + 1]; let skyltNasta = null;   // skylten ritas sist, ovanpå folket
-  if(nx){ const ex = (IX + nx.c) * TS - R.cam.x, ey = (IY + nx.r) * TS - R.cam.y, streck = (x0_, y0_, x1_, y1_) => { const n = Math.max(1, Math.round(Math.hypot(x1_ - x0_, y1_ - y0_) / 12));
-      for(let i = 0; i < n; i += 2){ const a0 = i / n, a1 = Math.min(1, (i + 1) / n); g.fillRect(r2(x0_ + (x1_ - x0_) * a0) - 1, r2(y0_ + (y1_ - y0_) * a0) - 1, Math.max(2, r2((x1_ - x0_) * (a1 - a0))) , Math.max(2, r2((y1_ - y0_) * (a1 - a0)))); } };
-    g.fillStyle = 'rgba(255,248,236,.75)';
-    if(nx.c > IC()){ streck(bx + bw + 16, by - 64, ex + 16, by - 64); streck(ex + 16, by - 64, ex + 16, ey); }
-    if(nx.r > IR()){ streck(bx - 16, ey + 16, ex + 16, ey + 16); }
-    const kx = Math.min(ex, bx + bw + 16 + (ex - bx - bw) / 2), ky = nx.r > IR() ? ey - 4 : by + bh / 2;
-    if(nx.c > IC() || nx.r > IR()){ const t = L(['Gym {0}: {1}', 'Gym {0}: {1}'], S.lokal + 2, L(nx.namn)), tw = textBredd(t, 12, true) + 16, sx_ = r2(Math.min(W - tw - 6, Math.max(6, nx.r > IR() ? ex + 16 - tw : kx - tw / 2))), sy_ = r2(nx.r > IR() ? ey + 24 : by + bh / 2);   // under golvet, höger, så den inte täcker maskinerna
-      skyltNasta = () => { lapp(sx_, sy_, tw, 26, { nal: '#e8643c' }); txt(t, sx_ + tw / 2, sy_ + 13, { size: 12, bold: 1, align: 'center' });
-        yta('nastaGym', sx_, sy_, tw, 26, () => oppna('gymstege')); }; }
+  // salongerna
+  for(const rum of R.rum){ if(!syns(rum.y0 - 2, rum.y0 + rum.rader)) continue;
+    if(rum.typ === 'sal'){ const i = rum.i, ss = s.sal[i], r = R.sal[i], d = G.dukMatt(ss.duk);
+      if(r.lage === 'film'){ const fas = r.t < 3 ? -(3 - Math.floor(r.t)) : (Math.floor(r.t * 3) & 1); rit(G.filmruta(r.film, ss.duk, fas), V.OX + d.x * 2, sy(rum.y0 - 2) + d.y * 2); if((Math.floor(X.t * 12) % 9) === 0) rekt(V.OX + d.x * 2, sy(rum.y0 - 2) + d.y * 2, d.w * 2, d.h * 2, 'rgba(255,248,236,.14)'); }
+      if(ss.rader < D.MAXRADER) rit(G.radTom(), sx(2), sy(rum.y0 + 1 + ss.rader));
+      for(let n = 0; n < ss.smuts * 4; n++){ const hx = Math.abs(Math.sin(i * 7 + n * 13.7)) * 7.4 + 1, hy = Math.abs(Math.cos(i * 3 + n * 9.1)) * 4.6 + 0.2; rit(G.skrap(n), sx(hx), sy(rum.y0 + hy) + 6); }
+      for(let a = 0; a < ss.rader; a++) lista.push([rum.y0 + 1 + a + 0.95, () => rit(G.stolsrad(false), sx(2) - 2, sy(rum.y0 + 1 + a))]);
+      if(VA.pers('maskin') && i === 0) lista.push([rum.y0 + 0.7, () => ritaFigur(PERS[2], 9.5, rum.y0 + 0.7, 0, 0, false, { pers: 1 })]);
+    } else if(D.RUMFOLK[rum.typ]){ D.RUMFOLK[rum.typ].forEach(([x, y, dir], n) => lista.push([rum.y0 + y, () => ritaFigur(RUMLOOK[(n * 3 + rum.rader) % RUMLOOK.length], x + 0.5, rum.y0 + y, dir, 0, false, { jubel: rum.typ !== 'vip' && Math.floor(X.t * 1.5 + n * 0.7) % 5 === 0 })])); }
   }
-  // pölar
-  for(const p of S.pol) rit(G.pol(), sx(p.x) + 0, sy(p.y) + 12);
-  // allt som står på golvet + människor, sorterat på djup
-  const lista = [];
-  for(const s of S.saker){ const d = SAKER[s.id]; const yta = YTOR.includes(s.id);
-    lista.push({ k: yta ? s.y + 0.2 : s.y + d.h - 0.05, f: () => ritaSak(s) }); }
-  for(const f of R.folk){ if(f.dold || f.ts === 'borta') continue; lista.push({ k: f.sak && (f.ts === 'tranar' || f.ts === 'service') ? (YTOR.includes(f.sak.id) ? f.y : f.sak.y + SAKER[f.sak.id].h) + 0.01 : f.y, f: () => ritaFolk(f) }); }
-  for(const p of R.pers) lista.push({ k: p.ts === 'disk' ? p.y - 0.3 : p.y, f: () => ritaPers(p) });
-  if(R.place) lista.push({ k: 999, f: ritaSpoke });
-  lista.sort((a, b) => a.k - b.k).forEach(o => o.f());
-  if(skyltNasta && S.guide.klar) skyltNasta();
-  // bastuånga
-  for(const s of S.saker) if(s.id === 'bastu' && R.folk.some(f => f.sak === s && f.dold)){ g.fillStyle = 'rgba(255,248,236,.7)'; const t = (R.t * 0.8) % 1; for(let i = 0; i < 3; i++){ const yy = sy(s.y) - 60 - ((t + i / 3) % 1) * 22; g.fillRect(sx(s.x) + 14 + i * 12, Math.round(yy / 2) * 2, 4, 4); } }
+  // publiken
+  for(const a of R.folk){ if(sy(a.y) < topY || sy(a.y) > botY + 40) continue;
+    if(a.lage === 'sitter') lista.push([a.y, () => ritaFigur(a.look, a.x, a.y, 1, 0, false, { utanSkugga: 1, jubel: a.jubel > 0, lyft: a.hopp > 0 ? Math.round(Math.sin(a.hopp * Math.PI) * 4) * 2 : 0 })]);
+    else lista.push([a.y, () => ritaFigur(a.look, a.x, a.y, a.dir, a.gt, a.gar, { bar: a.bar })]); }
+  // personalen
+  const st = R.stadare; if(st && VA.pers('stad')) lista.push([st.y, () => { ritaFigur(PERS[0], st.x, st.y, st.lage === 'stadar' ? (Math.floor(st.gt / 3) & 1 ? 2 : 3) : st.dir, st.gt, st.gar || st.lage === 'stadar', { pers: 1 }); rit(G.ikon('kvast'), sx(st.x) + 2, sy(st.y) - 34); }]);
+  if(VA.pers('vakt')) lista.push([0.8, () => ritaFigur(PERS[1], 9.5, 0.8, 0, 0, false, { pers: 1 })]);
+  lista.sort((a, b) => a[0] - b[0]); for(const [, f] of lista) f();
+  // entrétaket över dörren
+  if(syns(LR, LR + 2)) rit(G.entretak(Math.floor(X.t * 2)), V.OX + (DORR * 16 - 24) * 2, sy(LR) + 14);
+  // mörkret i salongen medan filmen går, och skyltarna
+  for(const rum of R.rum){ if(!syns(rum.y0 - 2, rum.y0 + rum.rader)) continue;
+    const yv = sy(rum.y0 - 2);
+    if(rum.typ === 'sal'){ const i = rum.i, ss = s.sal[i], r = R.sal[i], n = r.plats.reduce((a, rad) => a + rad.filter(q => q && q.lage === 'sitter').length, 0), cap = VA.platser(i);
+      if(r.lage === 'film'){ rekt(sx(1), sy(rum.y0), 9 * TS, 6 * TS, 'rgba(24,12,34,.42)'); rekt(sx(1), sy(rum.y0), 9 * TS, 10, 'rgba(255,241,214,.10)'); }
+      const namn = L(['Screen {0}', 'Salong {0}'], i + 1) + ' · ' + L(r.film.namn);
+      text(namn, sx(1) + 6, sy(rum.y0) + 14, { size: 12, bold: true, farg: C.gradde, kant: C.mork, max: 8.6 * TS - 70 });
+      text(r.lage === 'film' ? tidText(VA.filmTid(i) - r.t) : n + '/' + cap, sx(10) - 6, sy(rum.y0) + 14, { size: 12, bold: true, farg: r.lage === 'film' ? C.guldL : C.gradde, kant: C.mork, align: 'right' });
+      // tryckytor: hela salongen (ruta eller städa) och duken (starta filmen)
+      yta('sal-' + i, sx(1), yv + 64, 9 * TS, 6 * TS, () => { if(ss.dricks || ss.smuts){ VA.stada(i); VA.spara(); } else if(!guideAktiv()) A.oppna('salong', { i }); }, { lager: 0 });
+      if(ss.dricks > 0 && r.lage !== 'film'){ const by = sy(rum.y0 + 3) - 20 - Math.abs(Math.sin(X.t * 3.2)) * 8; skylt(sx(5.5) - 44, by, 88, 34, { fyll: C.sammet }); ik('kvast', sx(5.5) - 40, by + 3); ik('mynt', sx(5.5) - 12, by + 3); text(fmt(ss.dricks), sx(5.5) + 16, by + 17, { size: 12, bold: true, farg: C.gradde, max: 26 }); }
+      if(r.lage === 'in' && n > 0){ const bw = 108, bx = sx(5.5) - bw / 2, by = yv + 14; knapp('duk-' + i, bx, by, bw, 36, L(['Start film', 'Starta filmen']), () => { VA.startaFilm(i, true); }, { farg: 'guld', size: 13, lager: 0 }); }
+    } else if(rum.typ !== 'lobby'){ const d = D.RUM[rum.typ]; text(L(d.namn), sx(1) + 6, sy(rum.y0) + 14, { size: 12, bold: true, farg: C.gradde, kant: C.mork });
+      const per = d.ink * D.NIVAMULT[s.niva]; text('+' + fmt(per * 60) + ' / min', sx(10) - 6, sy(rum.y0) + 14, { size: 12, bold: true, farg: C.guldL, kant: C.mork, align: 'right' }); }
+  }
+  // tryckytor i lobbyn: sakerna
+  if(!X.place) for(const sak of s.saker){ const d = D.SAKER[sak.id], b = G.sak(sak.id, d.w, d.h, sak.n, 0), w = Math.max(44, d.w * TS), h = Math.max(44, b.c.height * 2);
+    if(sak.id === 'kassa'){ const q = R.koer.get(sak.u); yta('kassa-' + sak.u, sx(sak.x) - 6, sy(sak.y) - b.oy * 2 - 4, d.w * TS + 12, h + 24, () => tryckKassa(q, sak), { lager: 0 });
+      if(q && q.folk.length && !VA.pers('kassa') && !q.folk[0].vag.length && !guideAktiv()){ const by = sy(sak.y) - b.oy * 2 - 30 - Math.abs(Math.sin(X.t * 4)) * 6; rit(G.ikon('biljett'), sx(sak.x + 1) - 14, by); } }
+    else yta('sak-' + sak.u, sx(sak.x + d.w / 2) - w / 2, sy(sak.y + d.h) - h, w, h, () => { if(sak.trasig){ VA.laga(sak.u); VA.spara(); } else A.oppna('sak', { u: sak.u }); }, { lager: 0 }); }
+  // effekter i världen
+  for(const e of X.fx){ if(e.t < 0) continue; const x = sx(e.wx), y = sy(e.wy);
+    if(e.typ === 'damm'){ const f = Math.min(3, Math.floor(e.t * 7)); g.globalAlpha = Math.max(0, 1 - e.t / 0.6); rit(G.damm(f), x - 20, y - 16); g.globalAlpha = 1; }
+    else if(e.typ === 'glimt'){ if(Math.floor(e.t * 10) % 2 === 0) rit(G.glimt(), x - 7, y - 7); }
+    else if(e.typ === 'tal'){ g.globalAlpha = Math.max(0, Math.min(1, 2 - e.t * 2.2)); text(e.s, x, y - e.t * 40, { size: e.stor ? 16 : 13, bold: true, farg: e.c, kant: C.mork, align: 'center' }); if(e.stj) ikL('stjarna', x + textBredd(e.s, 16, true) / 2 + 2, y - e.t * 40 - 10); g.globalAlpha = 1; } }
+  for(const p of X.prat){ const a = p.g; rit(G.pratbubbla(p.tecken), sx(a.x) - 4, sy(a.y) - 62 - (1.3 - p.t) * 10); }
 }
-function skylt(cx, y, text){
-  g.font = `700 13px ${FONT}`; const w = Math.round((g.measureText(text).width + 20) / 2) * 2, x = Math.round((cx - w / 2) / 2) * 2;
-  g.fillStyle = '#56321e'; g.fillRect(x - 2, y - 2, w + 4, 22); g.fillStyle = '#2a1c1e'; g.fillRect(x, y, w, 18);
-  g.fillStyle = '#3fa7a0'; g.fillRect(x, y, w, 2); g.fillStyle = '#e8643c'; g.fillRect(x, y + 16, w, 2);
-  txt(text, x + w / 2, y + 10, { size: 13, bold: 1, farg: '#fff0a0', align: 'center' });
-}
-function ritaSak(s){
-  const d = SAKER[s.id], sp = G.sak(s.id, d.w, d.h, s.n || 1, s.trasig ? 1 : 0);
-  const x = sx(s.x) - sp.ox * 2, y = sy(s.y) - sp.oy * 2;
-  if(R.place && R.place.flytt === s) g.globalAlpha = 0.35;
-  rit(sp.c, x, y);
-  g.globalAlpha = 1;
-  if(s.trasig){ const b = Math.sin(R.t * 4) > 0 ? 2 : 0; rit(G.bubbla('kryss'), sx(s.x) + 2, sy(s.y) - 56 - b); }
-  if(s.id === 'reception' && !S.personal.rec && R.folk.some(f => f.ts === 'ko')){ const b = Math.sin(R.t * 5) > 0 ? 2 : 0; ritNed(G.ikon('pil'), sx(s.x + 1.5) - 16, sy(s.y) - 40 - b); }
-}
-function lookFor(f){ return f.m.l; }
-function ritaFolk(f){
-  const st = steg(f.m);
-  let pose = 'sta', sp = false;
-  if(f.jubel > 0) pose = 'jubel';
-  else if(f.ledsenT > 0) pose = 'ledsen';
-  else if(f.ts === 'tranar'){ const pl = platser(f.sak)[f.plats]; pose = pl[2]; sp = pose === 'rodd' || pose === 'cykel' || pose === 'boxa' || pose === 'hyrox' ? false : false; }
-  else if(f.vag.length){ pose = f.dir === 1 ? 'gaUpp' : f.dir >= 2 ? 'gaSida' : 'ga'; sp = f.dir === 2; }
-  else if(f.ts === 'ko' || f.ts === 'blipp' || f.ts === 'service') { pose = 'sta'; }
-  if(pose === 'dold') return;
-  const c = G.figur(lookFor(f), st, pose, Math.floor(f.fi), sp, 0, f.m.g);
-  const x = sx(f.x) - G.FAX * 2, y = sy(f.y) - G.FAY * 2 + 4;
-  rit(c, x, y);
-  // bubbla med önskan / kö
-  if(f.ts === 'vantar' && f.onskan) rit(G.bubbla(TYPIKON[f.onskan] || 'stjarna'), sx(f.x) - 14, y - 32);
-  if(f.ts === 'ko' && !S.personal.rec && R.folk.filter(x => x.ts === 'ko')[0] === f){ const b = Math.sin(R.t * 6) > 0 ? 2 : 0; rit(G.bubbla('kassa'), sx(f.x) - 14, y - 34 - b); }
-  if(f.ts === 'tranar' && f.ptBonus){ rit(G.ikon('hjarta'), sx(f.x) + 8, y + 2); }
-}
-function ritaPers(p){
-  let pose = 'sta', sp = false;
-  if(p.vag.length){ pose = p.dir === 1 ? 'gaUpp' : p.dir >= 2 ? 'gaSida' : 'ga'; sp = p.dir === 2; }
-  else if(p.ts === 'moppa') pose = 'moppa';
-  else if(p.ts === 'disk') pose = 'disk';
-  else if(p.ts === 'coach') pose = 'coach';
-  else if(p.ts === 'leder'){ const aktiv = R.folk.some(f => f.sak === p.omrade && f.ts === 'tranar'); pose = p.roll === 'yoga' ? 'yoga' : !aktiv ? 'sta' : p.roll === 'pump' ? 'pump' : p.roll === 'spin' ? 'cykel' : 'coach'; }
-  const c = G.figur(p.look, 1, pose, Math.floor(p.fi), sp, p.roll === 'pt' ? 'pt' : p.roll);
-  rit(c, sx(p.x) - G.FAX * 2, sy(p.y) - G.FAY * 2 + 4);
-}
-function ritaSpoke(){
-  const P = R.place, d = SAKER[P.id];
-  const ok = kanStalla(P.id, P.x, P.y, P.flytt);
-  g.fillStyle = ok ? 'rgba(134,192,74,.45)' : 'rgba(232,96,76,.5)';
-  g.fillRect(sx(P.x), sy(P.y), d.w * TS, d.h * TS);
-  g.strokeStyle = ok ? '#4c8a36' : '#c23e3a'; g.lineWidth = 2; g.strokeRect(sx(P.x) + 1, sy(P.y) + 1, d.w * TS - 2, d.h * TS - 2);
-  const sp = G.sak(P.id, d.w, d.h, P.flytt ? P.flytt.n : 1, 0);
-  g.globalAlpha = 0.85; rit(sp.c, sx(P.x) - sp.ox * 2, sy(P.y) - sp.oy * 2); g.globalAlpha = 1;
+const PERS = [{ hud: 1, har: 3, fris: 1, troja: 0, byxa: 0 }, { hud: 3, har: 1, fris: 0, troja: 0, byxa: 0 }, { hud: 0, har: 4, fris: 0, troja: 0, byxa: 0 }];
+const RUMLOOK = [{ hud: 0, har: 2, fris: 1, troja: 4, byxa: 0 }, { hud: 2, har: 1, fris: 2, troja: 1, byxa: 3 }, { hud: 4, har: 1, fris: 0, troja: 6, byxa: 1 }, { hud: 1, har: 3, fris: 3, troja: 3, byxa: 2 }, { hud: 3, har: 0, fris: 1, troja: 2, byxa: 0 }];
+function tryckKassa(q, sak){
+  if(!q) return;
+  const r = VA.saljBiljett(q, true);
+  if(r === 'ok'){ try { navigator.vibrate?.(8); } catch { /* ok */ } }
+  else if(r === 'fullt'){ A.toast(L(['Sold out! Wait for the next showing.', 'Slutsålt! Vänta på nästa visning.'])); q.skak = 0.2; ljud('oj'); }
+  else if(r === 'tom' && !guideAktiv()){ if(S().niva >= 0 && VA.pers('kassa') === 0 && S().tips.ko !== 1 && S().salda > 12){ S().tips.ko = 1; } A.oppna('sak', { u: sak.u }); }
 }
 
-// ---------- ritning: gränssnittet ----------
-function txt(s, x, y, o = {}){
-  const size = o.size || 14; g.font = `${o.bold ? 700 : 400} ${size}px ${FONT}`; g.textAlign = o.align || 'left'; g.textBaseline = 'middle';
-  s = String(s);
-  if(o.max && g.measureText(s).width > o.max){ while(s.length > 1 && g.measureText(s + '…').width > o.max) s = s.slice(0, -1); s += '…'; }
-  if(o.kant){ g.fillStyle = o.kant; for(const [dx, dy] of [[-2, 0], [2, 0], [0, -2], [0, 2]]) g.fillText(s, Math.round(x + dx), Math.round(y + dy)); }
-  g.fillStyle = o.farg || '#52301e'; g.fillText(s, Math.round(x), Math.round(y));
-}
-function rader(s, max, size, bold){ g.font = `${bold ? 700 : 400} ${size}px ${FONT}`; const ut = []; let r = ''; for(const w of String(s).split(' ')){ const t = r ? r + ' ' + w : w; if(g.measureText(t).width > max && r){ ut.push(r); r = w; } else r = t; } if(r) ut.push(r); return ut; }
-function stycke(s, x, y, max, o = {}){ const size = o.size || 13, lh = o.lh || size + 5; const rr = rader(s, max, size, o.bold); rr.forEach((r, i) => txt(r, x, y + i * lh, { ...o, size })); return rr.length * lh; }
-const textBredd = (s, size = 14, bold) => { g.font = `${bold ? 700 : 400} ${size}px ${FONT}`; return g.measureText(String(s)).width; };
-const r2 = (v) => Math.round(v / 2) * 2;
-// korkpanel med träram (menyernas anslagstavla)
-function kork(x, y, w, h){
-  x = r2(x); y = r2(y); w = r2(w); h = r2(h);
-  const p = (c, X, Y, B, H) => { g.fillStyle = c; g.fillRect(x + X, y + Y, B, H); };
-  p('rgba(42,28,30,.3)', 4, h, w - 8, 4);                                             // skugga under tavlan
-  p('#3e2418', 2, 0, w - 4, h); p('#3e2418', 0, 2, w, h - 4);                         // kontur, rundat hörn
-  p('#a46a3a', 2, 2, w - 4, h - 4);                                                   // träramen
-  p('#e0aa6c', 4, 2, w - 8, 2); p('#c98e52', 2, 4, 2, h - 8);
-  p('#7c4a2a', 4, h - 4, w - 8, 2); p('#7c4a2a', w - 4, 4, 2, h - 8);
-  for(let i = 20; i < w - 36; i += 26){ const k = A.hash(i, w, 9), l = 8 + r2(k * 8); p('#8f5a32', i + r2(k * 6), 6, l, 2); p('#8f5a32', i + r2((1 - k) * 6), h - 8, l, 2); }   // ådring
-  for(let i = 24; i < h - 36; i += 30){ const k = A.hash(i, h, 7), l = 8 + r2(k * 8); p('#8f5a32', 6, i + r2(k * 6), 2, l); p('#8f5a32', w - 8, i + r2((1 - k) * 6), 2, l); }
-  for(const [L, T] of [[1, 1], [0, 1], [1, 0], [0, 0]]){                              // hörnbeslag i mässing
-    const bx = L ? 2 : w - 16, by = T ? 2 : h - 16, ix = L ? 2 : w - 8, iy = T ? 2 : h - 8;
-    p('#e8b030', bx, iy, 14, 6); p('#e8b030', ix, by, 6, 14);
-    if(T) p('#fff0a0', bx, 2, 14, 2); else p('#8a5a14', bx, h - 4, 14, 2);
-    if(L) p('#fff0a0', 2, by, 2, 14); else p('#8a5a14', w - 4, by, 2, 14);
-    p('#8a5a14', ix + 2, iy + 2, 2, 2); }
-  p('#3e2418', 0, 0, 2, 2); p('#3e2418', w - 2, 0, 2, 2); p('#3e2418', 0, h - 2, 2, 2); p('#3e2418', w - 2, h - 2, 2, 2);
-  p('#56321e', 8, 8, w - 16, h - 16);
-  p('#d4a06a', 10, 10, w - 20, h - 20);
-  p('#b8804e', 10, 10, w - 20, 2); p('#b8804e', 10, 10, 2, h - 20);                   // ramens skugga på korken
-  p('#e4b884', 10, h - 12, w - 20, 2);
-  for(let yy = y + 14; yy < y + h - 14; yy += 6) for(let xx = x + 14 + ((yy / 6) % 2) * 3; xx < x + w - 14; xx += 8){ const hsh = A.hash(xx, yy, 5); if(hsh < 0.45){ g.fillStyle = hsh < 0.2 ? '#b8804e' : '#e4b884'; g.fillRect(r2(xx), r2(yy), 2, 2); } }
-}
-const A = window.ARK;
-// papperslapp med nål
-function lapp(x, y, w, h, o = {}){
-  x = r2(x); y = r2(y); w = r2(w); h = r2(h);
-  const f = o.farg || ['#fff4dc', '#f2e0b8', '#c8a468'];
-  const p = (c, X, Y, B, H) => { g.fillStyle = c; g.fillRect(x + X, y + Y, B, H); };
-  p('rgba(42,28,30,.28)', 2, 4, w, h);
-  p('#9c7a48', 0, 0, w, h);
-  p(f[1], 2, 2, w - 4, h - 4);
-  p(f[0], 2, 2, w - 4, 2); p(f[0], 2, 2, 2, h - 6);
-  p(f[2], 2, h - 4, w - 4, 2);
-  if(w >= 60 && h >= 44){ p(f[2], w - 10, h - 10, 8, 8); p(f[0], w - 10, h - 10, 6, 6); p('#9c7a48', w - 4, h - 4, 4, 4); p('#9c7a48', w - 12, h - 2, 8, 2); p('#9c7a48', w - 2, h - 12, 2, 8); }   // vikt hörn
-  if(o.nal !== false){ const nc = o.nal || '#e8604c', m = r2(w / 2);
-    p('rgba(42,28,30,.3)', m - 2, 4, 6, 2);
-    p('#2a1c1e', m - 2, -6, 4, 10); p('#2a1c1e', m - 4, -4, 8, 6);
-    p(nc, m - 2, -4, 4, 6); p('#fff8ec', m - 2, -4, 2, 2); p('rgba(42,28,30,.35)', m, 0, 2, 2); }
-}
-const FARG = { gron: ['#a8d65a', '#67a63e', '#386c2e'], orange: ['#ffb890', '#e8643c', '#8a3420'], turk: ['#a8ece0', '#3fa7a0', '#1e5a58'], gul: ['#fff0a0', '#e8b030', '#8a5a14'], rod: ['#ff9a84', '#c23e3a', '#6e1c26'], gra: ['#d8c8ac', '#a89a88', '#6e6458'], tra: ['#e8b878', '#a46a3a', '#56321e'], lila: ['#e0b8f0', '#7a4ca8', '#3a2058'] };
-// knapp som en viktskiva: rundad platta med läpp; registreras som tryckyta
-function knapp(id, x, y, w, h, text, fn, o = {}){
-  x = r2(x); y = r2(y); w = r2(w); h = r2(h);
-  const f = FARG[o.farg || 'gron'], tryckt = R.trycker === id, lyft = tryckt ? 2 : 0;
-  const fh = h - 8 - lyft + (tryckt ? 4 : 0);                                         // skivans ovansida; resten är läppen
-  if(!tryckt){ g.fillStyle = 'rgba(42,28,30,.25)'; g.fillRect(x + 4, y + h, w - 8, 2); }
-  g.fillStyle = '#2a1c1e'; g.fillRect(x + 4, y, w - 8, h); g.fillRect(x + 2, y + 2, w - 4, h - 4); g.fillRect(x, y + 4, w, h - 8);
-  g.fillStyle = f[2]; g.fillRect(x + 4, y + 2 + lyft, w - 8, h - 4 - lyft); g.fillRect(x + 2, y + 4 + lyft, w - 4, h - 8 - lyft);
-  g.fillStyle = f[1]; g.fillRect(x + 4, y + 2 + lyft, w - 8, fh); g.fillRect(x + 2, y + 4 + lyft, w - 4, Math.max(0, fh - 4));
-  g.fillStyle = f[0]; g.fillRect(x + 6, y + 2 + lyft, w - 12, 2); g.fillRect(x + 4, y + 4 + lyft, 2, 2); g.fillRect(x + 2, y + 6 + lyft, 2, Math.max(0, fh - 10));
-  // bultar som på en viktskiva
-  if(!o.platt && h >= 40){ for(const bx of [x + 8, x + w - 12]){ g.fillStyle = f[2]; g.fillRect(bx, y + 8 + lyft, 4, 4); g.fillStyle = f[0]; g.fillRect(bx, y + 8 + lyft, 2, 2); } }
-  const cy = y + (h - 4) / 2 + lyft;
-  let tx = x + w / 2;
-  if(o.ik){ const ik = G.ikon(o.ik); const iw = text ? 32 + 6 + textBredd(text, o.size || 15, true) : 32; const ix = r2(x + (w - iw) / 2); rit(ik, ix, r2(cy - 16)); tx = ix + 38 + textBredd(text, o.size || 15, true) / 2; }
-  if(text) txt(text, tx, cy, { size: o.size || 15, bold: 1, farg: '#fff8ec', kant: f[2], align: 'center', max: w - (o.ik ? 50 : 10) });
-  if(o.prick){ g.fillStyle = '#2a1c1e'; g.fillRect(x + w - 12, y - 4, 14, 14); g.fillStyle = '#e8604c'; g.fillRect(x + w - 10, y - 2, 10, 10); g.fillStyle = '#ff9a84'; g.fillRect(x + w - 10, y - 2, 4, 2); }
-  if(o.av){ g.fillStyle = 'rgba(110,100,88,.55)'; g.fillRect(x + 4, y, w - 8, 2); g.fillRect(x + 2, y + 2, w - 4, 2); g.fillRect(x, y + 4, w, h - 8); g.fillRect(x + 2, y + h - 4, w - 4, 2); g.fillRect(x + 4, y + h - 2, w - 8, 2); }
-  if(fn) R.kn.push({ id, x, y, w, h, f: o.av ? (o.avFn || null) : fn });
-}
-function yta(id, x, y, w, h, fn){ R.kn.push({ id, x, y, w, h, f: fn }); }
-function stapel(x, y, w, h, andel, farg = '#86c04a'){
-  x = r2(x); y = r2(y); w = r2(w);
-  const fw = r2((w - 4) * Math.max(0, Math.min(1, andel)));
-  g.fillStyle = '#2a1c1e'; g.fillRect(x + 2, y, w - 4, h); g.fillRect(x, y + 2, w, h - 4);
-  g.fillStyle = '#56321e'; g.fillRect(x + 2, y + 2, w - 4, h - 4); g.fillStyle = '#7c4a2a'; g.fillRect(x + 2, y + 4, w - 4, h - 6);
-  g.fillStyle = farg; g.fillRect(x + 2, y + 2, fw, h - 4);
-  g.fillStyle = 'rgba(255,248,236,.4)'; g.fillRect(x + 2, y + 2, fw, 2);
-  if(h >= 10){ g.fillStyle = 'rgba(42,28,30,.22)'; g.fillRect(x + 2, y + h - 4, fw, 2); }
-  if(w >= 80){ g.fillStyle = 'rgba(42,28,30,.28)'; for(let i = 1; i < 4; i++) g.fillRect(x + r2(w * i / 4), y + 2, 2, h - 4); }
-}
-function tralapp(x, y, w, h){        // HUD-plattorna: trä
-  x = r2(x); y = r2(y); w = r2(w); h = r2(h);
-  g.fillStyle = 'rgba(42,28,30,.25)'; g.fillRect(x + 2, y + h, w - 4, 2);
-  g.fillStyle = '#2a1c1e'; g.fillRect(x + 2, y, w - 4, h); g.fillRect(x, y + 2, w, h - 4);
-  g.fillStyle = '#7c4a2a'; g.fillRect(x + 2, y + 2, w - 4, h - 4);
-  g.fillStyle = '#a46a3a'; g.fillRect(x + 2, y + 2, w - 4, h - 8);
-  g.fillStyle = '#c98e52'; g.fillRect(x + 4, y + 2, w - 8, 2); g.fillRect(x + 2, y + 4, 2, h - 12);
-  g.fillStyle = '#8f5a32'; for(let i = 0; i * 34 + 30 < w; i++){ const k = A.hash(i, w, h); g.fillRect(x + 10 + i * 34 + r2(k * 10), y + (k < 0.5 ? 8 : h - 12), 10 + r2(k * 6), 2); }   // ådring
-}
+// ---------- ritning: räknarna, målet och flikarna ----------
 function ritaHud(){
-  const y = ST + 6, h = 38;
-  // betyg, mynt, diamanter, gåva, meny
-  const bw = W - 16 - 2 * (h + 6);
-  const w1 = r2(bw * 0.26), w2 = r2(bw * 0.42), w3 = bw - w1 - w2 - 12;
-  let x = 8;
-  tralapp(x, y, w1, h); rit(G.ikon('stjarna'), x + 4, y + 3); txt(R.betyg.toFixed(1), x + 40, y + h / 2 - 1, { size: 15, bold: 1, farg: '#fff8ec', kant: '#56321e' });
-  yta('betyg', x, y, w1, h, () => oppna('mal'));
-  x += w1 + 6; tralapp(x, y, w2, h); rit(G.ikon('mynt'), x + 4, y + 3); txt(fmt(S.mynt), x + 40, y + h / 2 - 1, { size: 15, bold: 1, farg: '#fff0a0', kant: '#56321e' });
-  if(S.turbo > Date.now()){ rit(G.ikon('blixt'), x + w2 - 32, y + 3); }
-  yta('myntHud', x, y, w2, h, () => oppna('butik'));
-  x += w2 + 6; tralapp(x, y, w3, h); rit(G.ikon('diamant'), x + 4, y + 3); txt(fmt(S.dia), x + 38, y + h / 2 - 1, { size: 15, bold: 1, farg: '#b8ecff', kant: '#56321e' });
-  yta('diaHud', x, y, w3, h, () => oppna('butik'));
-  x += w3 + 6;
-  knapp('gava', x, y, h, h, '', () => oppna('gava'), { farg: 'gul', ik: 'gava', prick: !S.dag.tagen || (S.utm && S.utm.klar && !S.utm.tagen), platt: 1 });
-  knapp('meny', x + h + 6, y, h, h, '', () => oppna('meny'), { farg: 'tra', ik: 'meny', platt: 1 });
-  // målet
-  const my = y + h + 10, mh = 44, m = malNr(S.mal), [a, b] = malFramsteg(m);
-  lapp(10, my, W - 20, mh, { nal: '#3fa7a0' });
-  g.fillStyle = '#3fa7a0'; g.fillRect(r2(18), r2(my + 8), 30, 28); g.fillStyle = '#2a7a78'; g.fillRect(18, r2(my + 32), 30, 4);
-  txt(niva(), 33, my + 21, { size: 16, bold: 1, farg: '#fff8ec', align: 'center' });
-  txt(L(['GOAL', 'MÅL']) + ': ' + malNamn(m), 56, my + 15, { size: 13, bold: 1, max: W - 150 });
-  stapel(56, my + 26, W - 160, 10, a / b, '#3fa7a0');
-  const bel = m.dia ? '+' + m.dia : '+' + fmt(m.mynt);
-  rit(G.ikon(m.dia ? 'diamant' : 'mynt'), W - 98, my + 6); txt(bel, W - 62, my + 22, { size: 13, bold: 1 });
-  yta('mal', 10, my, W - 20, mh, () => oppna('mal'));
-  // gymstegen: vilket av de tio gymmen spelaren är i
-  { const gy = my + mh + 6, gw = 186, gh = 30;
-    tralapp(10, gy, gw, gh);
-    txt(L(['Gym {0}/{1}', 'Gym {0}/{1}'], S.lokal + 1, LOKALER.length), 20, gy + gh / 2 - 1, { size: 13, bold: 1, farg: '#fff8ec', kant: '#56321e' });
-    for(let i = 0; i < LOKALER.length; i++){ const px = 96 + i * 9, py = gy + 11;
-      g.fillStyle = '#2a1c1e'; g.fillRect(px - 1, py - 1, 8, 10);
-      g.fillStyle = i < S.lokal ? '#86c04a' : i === S.lokal ? '#f6d050' : '#7a4e3a'; g.fillRect(px, py, 6, 8);
-      if(i === S.lokal + 1 && LOKALER[i].niva <= niva() && S.mynt >= LOKALER[i].pris && Math.sin(R.t * 6) > 0){ g.fillStyle = '#fff8ec'; g.fillRect(px, py, 6, 2); } }
-    yta('gymstege', 10, gy, gw, gh, () => oppna('gymstege')); }
-  // dagens utmaning som en liten lapp (om den finns)
-  // nedre knappraden
-  const ky = H - SB - 66, kh = 56, kw = r2((W - 16 - 16) / 3);
-  knapp('bygg', 8, ky, kw, kh, L(['Build', 'Bygg']), () => oppna('bygg'), { farg: 'gron', ik: 'bygg', prick: Object.keys(S.nyttMarke).some(k => SAKER[k]) });
-  knapp('personal', 16 + kw, ky, kw, kh, L(['Staff', 'Personal']), () => oppna('personal'), { farg: 'turk', ik: 'personal', prick: Object.keys(S.nyttMarke).some(k => PERSONAL[k]) });
-  knapp('butik', 24 + kw * 2, ky, kw, kh, L(['Shop', 'Butik']), () => { PL.h && window.stats8?.butik?.('start'); oppna('butik'); }, { farg: 'orange', ik: 'butik', prick: startpaketAktivt() });
-  // små knappar till vänster ovanför
-  knapp('kompisar', 8, ky - 50, 42, 42, '', () => oppna('kompisar'), { farg: 'lila', ik: 'kompis', platt: 1 });
-  knapp('album', 56, ky - 50, 42, 42, '', () => oppna('album'), { farg: 'tra', ik: 'album', platt: 1 });
-  if(S.turbo > Date.now()){ const k = Math.ceil((S.turbo - Date.now()) / 60e3); lapp(W - 112, ky - 46, 104, 34, { nal: '#f6d050' }); rit(G.ikon('blixt'), W - 108, ky - 45); txt(L(['x2 · {0} min', 'x2 · {0} min'], k), W - 72, ky - 29, { size: 13, bold: 1 }); }
-  else if(startpaketAktivt()){ knapp('startpaketHud', W - 120, ky - 50, 112, 42, L(['Offer', 'Erbjudande']), () => oppna('butik'), { farg: 'gul', size: 13, ik: 'startpaket', platt: 1 }); }
-}
-// golvet ovanpå: tryckytor för medlemmar i kö, pölar och saker
-function varldsYtor(){
-  if(R.modal) return;
-  if(R.place) return;
-  // sakerna först, så att medlemmar och pölar ovanpå tar emot trycket
-  for(const s of S.saker){ const d = SAKER[s.id]; yta('sak-' + s.id + (s.trasig ? '-trasig' : ''), sx(s.x), sy(s.y) - (s.trasig ? 24 : 0), d.w * TS, d.h * TS + (s.trasig ? 24 : 0), () => oppna('sak', { s })); }
-  for(const p of S.pol) yta('pol', sx(p.x), sy(p.y), TS, TS, () => { const i = S.pol.indexOf(p); if(i >= 0){ S.pol.splice(i, 1); ge(3); popText(p.x + 0.5, p.y, '+3'); ljud('stad'); } });
-  const ko = R.folk.filter(f => f.ts === 'ko');
-  if(ko[0]) yta('medlem-in', sx(ko[0].x) - 22, sy(ko[0].y) - 66, 44, 70, () => blippaIn(ko[0]));
-}
+  const s = S(), y0 = V.ST + 4; UI.lager = 1;
+  // skyltband överst med lampor
+  rekt(0, 0, V.W, hudH() - 2, C.mork); rekt(0, hudH() - 4, V.W, 2, C.guldD); rekt(0, hudH() - 2, V.W, 2, C.mork);
+  for(let x = 6; x < V.W; x += 14) rekt(x, hudH() - 10, 4, 4, ((x / 14 | 0) + Math.floor(X.t * 2)) & 1 ? C.guldL : C.guldDD);
+  yta('hud-bg', 0, 0, V.W, hudH(), null);
+  // meny (paus) uppe till vänster
+  biljett(6, y0, 50, 52, 'mork', { ner: nedtryckt('meny') }); ik('meny', 17, y0 + 4); text(L(['Menu', 'Meny']), 31, y0 + 40, { size: 11, bold: true, farg: C.gradde, align: 'center', max: 44 });
+  yta('meny', 4, y0, 54, 54, () => A.oppna('meny'));
+  // mynt och guldbiljetter (ett tryck öppnar butiken)
+  const stud = (k) => X.studs[k] > 0 ? -Math.round(Math.sin(X.studs[k] / 0.25 * Math.PI) * 3) * 2 : 0;
+  const visM = Math.max(0, s.mynt - vantar('mynt')), visB = Math.max(0, s.bilj - vantar('bilj'));
+  skylt(62, y0 + 8, 124, 38); ik('mynt', 66, y0 + 13 + stud('mynt')); text(fmt(visM), 98, y0 + 27, { size: 16, bold: true, farg: C.guldL, max: 82 });
+  yta('mynt', 60, y0, 128, 54, () => A.oppna('butik', { fran: 'mynt' }));
+  skylt(192, y0 + 8, 84, 38); ik('biljett', 196, y0 + 13 + stud('bilj')); text(fmt(visB), 228, y0 + 27, { size: 16, bold: true, farg: C.guldL, max: 42 });
+  yta('bilj', 190, y0, 88, 54, () => A.oppna('butik', { fran: 'biljetter' }));
+  // dagens gåva
+  const gx = V.W - 56; biljett(gx, y0, 50, 52, VA.gavaKlar() ? 'rod' : 'mork', { ner: nedtryckt('gava') }); ik('gava', gx + 11, y0 + 4 + (VA.gavaKlar() ? -Math.abs(Math.round(Math.sin(X.t * 4) * 2)) * 2 : 0)); text(L(['Gift', 'Gåva']), gx + 25, y0 + 40, { size: 11, bold: true, farg: C.gradde, align: 'center', max: 44 });
+  if(VA.gavaKlar()) prick(gx + 40, y0 - 2);
+  yta('gava', gx - 2, y0, 54, 54, () => A.oppna('gava'));
+  // sviten
+  if(s.dag.svit > 1){ ik('eld', gx - 58, y0 + 12); text(String(s.dag.svit), gx - 28, y0 + 27, { size: 14, bold: true, farg: C.guldL }); }
+  // målet: nivån av tio och stapeln mot nästa
+  const my = y0 + 58, n = s.niva, nasta = D.NIVAER[n + 1];
+  skylt(6, my, V.W - 12, 44, { fyll: C.mork2 });
+  text(L(['Level {0}/10', 'Nivå {0}/10'], n + 1) + ' · ' + L(D.NIVAER[n].namn), 16, my + 14, { size: 13, bold: true, farg: C.gradde, max: V.W * 0.46 });
+  const visS = Math.max(0, s.stj - vantar('stj'));
+  if(nasta){ textIk([fmt(visS) + '/' + fmt(nasta.stj), { ik: 'stjarna' }, L(['to {0}', 'till {0}'], L(nasta.oppnar))], V.W - 16, my + 14, { size: 12, bold: true, farg: C.guldL, align: 'right' });
+    stapel(14, my + 26, V.W - 28, 12, (visS - D.NIVAER[n].stj) / (nasta.stj - D.NIVAER[n].stj)); }
+  else { textIk([fmt(visS), { ik: 'stjarna' }], V.W - 16, my + 14, { size: 12, bold: true, farg: C.guldL, align: 'right' }); text(L(['The Premiere Palace is yours! Collect every poster.', 'Premiärpalatset är ditt! Samla alla affischer.']), 16, my + 32, { size: 11, farg: C.guld, max: V.W - 32 }); }
+  yta('mal', 6, my, V.W - 12, 46, () => A.oppna('mal'));
+  // kvällens premiär
+  const py = my + 48, prem = D.kvallensPremiar(), tim = new Date().getHours();
+  const ptxt = R.premiar ? L(['PREMIERE NOW: {0} · double stars until 21', 'PREMIÄR NU: {0} · dubbla stjärnor till kl. 21'], L(prem.namn)) : tim < D.PREMIAR_FRAN ? L(['Tonight\'s premiere at 18: {0}', 'Kvällens premiär kl. 18: {0}'], L(prem.namn)) : L(['Next premiere tomorrow at 18', 'Nästa premiär i morgon kl. 18']);
+  if(R.premiar) rekt(6, py - 2, V.W - 12, 16, C.sammet); ik('premiar', 8, py - 8); text(ptxt, 40, py + 6, { size: 11, bold: R.premiar, farg: R.premiar ? C.guldL : C.papper3, max: V.W - 52 });
 
-// ---------- modalerna ----------
-function oppna(typ, data = {}){
-  R.modal = { typ, ...data }; R.scroll = 0; ljud('klick');
-  if(typ === 'bygg'){ if(!S.guide.klar && S.guide.steg === 0) { R.flik = 'service'; guideNasta(); } }
-  if(typ === 'butik'){ PL.h('butik_oppnad'); }
-  if(typ === 'mal' && !S.guide.klar && S.guide.steg === 5) guideKlar(true);
+  // flikarna nertill: fyra biljetter
+  const by = V.H - barH(); rekt(0, by, V.W, barH(), C.mork); rekt(0, by, V.W, 2, C.guld); rekt(0, by + 2, V.W, 2, C.guldDD);
+  yta('bar-bg', 0, by, V.W, barH(), null);
+  const fl = [['bygg', 'bygg', L(['Build', 'Bygg']), 'guld', s.nytt.bygg], ['film', 'film', L(['Films', 'Film']), 'petrol', s.nytt.film], ['folk', 'folk', L(['Staff', 'Folk']), 'gradde', 0], ['butik', 'butik', L(['Shop', 'Butik']), 'rod', erbjAktivt()]];
+  const bw = r2((V.W - 12 - 18) / 4);
+  fl.forEach(([id, ikon, namn, farg, pr], i) => { const x = 6 + i * (bw + 6), ner = nedtryckt('flik-' + id);
+    biljett(x, by + 8, bw, 54, farg, { ner, perf: 10 }); ik(ikon, x + bw / 2 - 14, by + 11 + (ner ? 2 : 0)); text(namn, x + bw / 2, by + 49 + (ner ? 2 : 0), { size: 12, bold: true, farg: farg === 'guld' || farg === 'gradde' ? C.text : C.vit, align: 'center', max: bw - 12 });
+    if(pr) prick(x + bw - 14, by + 4);
+    yta('flik-' + id, x, by + 6, bw, 58, () => { if(id === 'bygg') s.nytt.bygg = 0; if(id === 'film') s.nytt.film = 0; A.oppna(id, id === 'butik' ? { fran: 'flik' } : {}); }); });
+  if(X.toast){ const w = Math.min(V.W - 24, textBredd(X.toast.s, 13, true) + 28), ty = by - 46; g.globalAlpha = Math.min(1, X.toast.t * 3); skylt((V.W - w) / 2, ty, w, 34, { fyll: C.sammet }); text(X.toast.s, V.W / 2, ty + 17, { size: 13, bold: true, farg: C.gradde, align: 'center', max: w - 16 }); g.globalAlpha = 1; }
 }
-function stang(){ R.modal = null; ljud('klick'); }
-function modalRam(titel, o = {}){
-  const x = 8, y = ST + 54, w = W - 16, h = H - y - SB - 10;
-  g.fillStyle = 'rgba(42,28,30,.55)'; g.fillRect(0, 0, W, H);
-  yta('modal-bakom', 0, 0, W, H, () => {});
-  kork(x, y, w, h);
-  // titelskylt i trä
-  const tw = Math.min(w - 100, textBredd(titel, 17, true) + 40);
-  tralapp(x + w / 2 - tw / 2, y - 14, tw, 36);
-  txt(titel, x + w / 2, y + 3, { size: 17, bold: 1, farg: '#fff8ec', kant: '#56321e', align: 'center', max: tw - 16 });
-  if(o.stang !== false) knapp('stang', x + w - 46, y - 10, 40, 40, '', stang, { farg: 'rod', ik: 'kryss', platt: 1 });
-  return { x: x + 14, y: y + 30, w: w - 28, h: h - 44 };
-}
-function klippStart(r){ g.save(); g.beginPath(); g.rect(r.x - 4, r.y, r.w + 8, r.h); g.clip(); }
-function klippSlut(r, innehall){ g.restore(); R.scrollMax = Math.max(0, innehall - r.h); R.scrollRuta = r; if(R.scrollMax > 0){ const andel = r.h / innehall, sh = Math.max(30, r.h * andel), syy = r.y + (r.h - sh) * (R.scroll / R.scrollMax); g.fillStyle = 'rgba(86,50,30,.6)'; g.fillRect(r.x + r.w + 2, r2(syy), 4, r2(sh)); } }
-function synligKnapp(r, y, h){ return y + h > r.y && y < r.y + r.h; }
-function ritaModal(){
-  const M = R.modal; if(!M) return;
-  const F = MODAL[M.typ]; if(F) F(M);
-}
-const MODAL = {
-  gymstege(M){
-    const r = modalRam(L(['10 gyms to conquer', '10 gym att erövra']));
-    klippStart(r);
-    let y = r.y + 4 - R.scroll; const h = 104;
-    stycke(L(['Start in a tiny basement and work your way up to the City Arena.', 'Börja i en liten källare och arbeta dig upp till stadsarenan.']), r.x + 4, y + 12, r.w - 8, { size: 13, lh: 16, farg: '#3e2418' });
-    y += 44;
-    LOKALER.forEach((l, i) => {
-      if(synligKnapp(r, y, h)){
-        const nu = i === S.lokal, klar = i < S.lokal, nasta = i === S.lokal + 1, las = l.niva > niva();
-        lapp(r.x + 2, y, r.w - 4, h - 8, { nal: nu ? '#f6d050' : klar ? '#86c04a' : '#a89a88', farg: nu ? ['#fff0a0', '#f6d050', '#c8962c'] : undefined });
-        // planritning i skala: rutorna som gymmet har
-        const sk = 3, pw = l.c * sk, ph = l.r * sk, px = r.x + 14 + (52 - pw) / 2, py = y + 12 + (48 - ph) / 2;
-        g.fillStyle = '#56321e'; g.fillRect(r2(px) - 2, r2(py) - 2, pw + 4, ph + 4);
-        g.fillStyle = klar || nu ? ['#a89a88', '#c8945c', '#e0b880', '#f0e6dc'][l.golv] : '#7a6a60'; g.fillRect(r2(px), r2(py), pw, ph);
-        g.fillStyle = '#e8643c'; g.fillRect(r2(px + 3), r2(py + ph - 2), 4, 2);
-        txt(L(['Gym {0}', 'Gym {0}'], i + 1), r.x + 40, y + 76, { size: 12, bold: 1, align: 'center' });
-        txt(L(l.namn), r.x + 82, y + 20, { size: 15, bold: 1, max: r.w - 200 });
-        stycke(L(l.text), r.x + 82, y + 38, r.w - 196, { size: 12, lh: 15 });
-        txt(L(['{0}×{1} squares', '{0}×{1} rutor'], l.c, l.r), r.x + 82, y + 82, { size: 12, farg: '#6e6458' });
-        const kx = r.x + r.w - 104, ky = y + 30;
-        if(nu) txt(L(['You are here', 'Du är här']), kx + 47, ky + 18, { size: 13, bold: 1, align: 'center', farg: '#a87020' });
-        else if(klar) rit(G.ikon('bock'), kx + 31, ky + 2);
-        else if(las || !nasta){ rit(G.ikon('las'), kx + 4, ky); txt(L(['Level {0}', 'Nivå {0}'], l.niva), kx + 40, ky + 16, { size: 13, bold: 1 }); }
-        else knapp('byggut', kx, ky, 94, 40, fmt(l.pris), byggUt, { farg: 'orange', ik: 'mynt', size: 14, av: S.mynt < l.pris, avFn: () => toast(L(['Not enough coins yet.', 'Inte tillräckligt med mynt än.'])) });
-      }
-      y += h;
-    });
-    klippSlut(r, y + R.scroll - r.y);
-  },
-  bygg(M){
-    const r = modalRam(L(['Build', 'Bygg']));
-    // flikar
-    const fw = r2(r.w / KATEGORIER.length);
-    KATEGORIER.forEach(([k, namn, ik], i) => { const ny = Object.keys(S.nyttMarke).some(id => SAKER[id] && SAKER[id].kat === k);
-      knapp('flik-' + k, r.x + i * fw, r.y, fw - 4, 40, '', () => { R.flik = k; R.scroll = 0; }, { farg: R.flik === k ? 'orange' : 'tra', ik, platt: 1, prick: ny }); });
-    txt(L(KATEGORIER.find(k => k[0] === R.flik)[1]), r.x + 2, r.y + 54, { size: 14, bold: 1, farg: '#fff8ec', kant: '#56321e' });
-    const lr = { x: r.x, y: r.y + 66, w: r.w, h: r.h - 66 };
-    klippStart(lr);
-    let y = lr.y + 6 - R.scroll;
-    const ids = Object.keys(SAKER).filter(k => SAKER[k].kat === R.flik && k !== 'reception' || (R.flik === 'service' && k === 'reception' && !antal('reception')));
-    for(const id of ids){
-      const d = SAKER[id], las = d.niva > niva(), n = antal(id), max = d.max && n >= d.max;
-      const gratisStaty = id === 'staty' && S.gratisStaty > 0;
-      const pris = id === 'reception' ? 0 : d.dia ? d.dia : prisFor(id, n);
-      const h = 96;
-      if(synligKnapp(lr, y, h)){
-        lapp(lr.x + 2, y, lr.w - 4, h - 8, { nal: las ? '#a89a88' : '#3fa7a0' });
-        // förhandsbild ×2 i en ruta
-        const sp = G.sak(id, d.w, d.h, 1, 0), bx = lr.x + 10, by = y + 8, bwid = 72, bh = 72;
-        g.save(); g.beginPath(); g.rect(bx, by, bwid, bh); g.clip(); g.fillStyle = '#e8d4b4'; g.fillRect(bx, by, bwid, bh);
-        rit(sp.c, r2(bx + bwid / 2 - sp.c.width), r2(by + bh - sp.c.height * 2 + Math.max(0, (d.h - 2)) * 16)); g.restore();
-        txt(L(d.namn), bx + bwid + 10, y + 20, { size: 15, bold: 1, max: lr.w - bwid - 130 });
-        stycke(L(d.text), bx + bwid + 10, y + 40, lr.w - bwid - 130, { size: 12, lh: 15 });
-        if(S.nyttMarke[id]){ g.fillStyle = '#e8604c'; g.fillRect(lr.x + lr.w - 56, y + 4, 44, 16); txt(L(['NEW', 'NY']), lr.x + lr.w - 34, y + 12, { size: 11, bold: 1, farg: '#fff8ec', align: 'center' }); }
-        const kx = lr.x + lr.w - 104, ky = y + 34;
-        if(las){ rit(G.ikon('las'), kx + 4, ky); txt(L(['Level {0}', 'Nivå {0}'], d.niva), kx + 40, ky + 16, { size: 13, bold: 1 }); }
-        else if(max){ txt(L(['Max {0}', 'Högst {0}'], d.max), kx + 48, ky + 16, { size: 13, bold: 1, align: 'center' }); }
-        else knapp('kort-' + id, kx, ky, 94, 40, gratisStaty ? L(['Free', 'Gratis']) : fmt(pris), () => valjBygg(id), { farg: d.dia ? 'turk' : 'gron', ik: gratisStaty ? null : d.dia ? 'diamant' : 'mynt', size: 14, av: !gratisStaty && (d.dia ? S.dia < pris : S.mynt < pris) && id !== 'reception', avFn: () => { toast(L(['Not enough yet – keep training!', 'Inte tillräckligt än – fortsätt träna!'])); if(d.dia) oppna('butik'); } });
-      }
-      y += h;
-    }
-    // lokalen
-    const nx = LOKALER[S.lokal + 1];
-    if(R.flik === 'service' && nx){ const h = 96, las = nx.niva > niva();
-      if(synligKnapp(lr, y, h)){ lapp(lr.x + 2, y, lr.w - 4, h - 8, { nal: '#e8643c', farg: ['#fff0a0', '#f6d050', '#c8962c'] });
-        txt(L(['Gym {0} of {1}: {2}', 'Gym {0} av {1}: {2}'], S.lokal + 2, LOKALER.length, L(nx.namn)), lr.x + 14, y + 20, { size: 15, bold: 1, max: lr.w - 140 });
-        yta('visaStegen', lr.x + 2, y, lr.w - 120, h - 8, () => oppna('gymstege'));
-        stycke(L(['{0}×{1} squares instead of {2}×{3}. Room for more machines and members.', '{0}×{1} rutor i stället för {2}×{3}. Plats för fler maskiner och medlemmar.'], nx.c, nx.r, IC(), IR()), lr.x + 14, y + 40, lr.w - 140, { size: 12, lh: 15 });
-        const kx = lr.x + lr.w - 104, ky = y + 34;
-        if(las){ rit(G.ikon('las'), kx + 4, ky); txt(L(['Level {0}', 'Nivå {0}'], nx.niva), kx + 40, ky + 16, { size: 13, bold: 1 }); }
-        else knapp('byggut', kx, ky, 94, 40, fmt(nx.pris), byggUt, { farg: 'orange', ik: 'mynt', size: 14, av: S.mynt < nx.pris, avFn: () => toast(L(['Not enough coins yet.', 'Inte tillräckligt med mynt än.'])) }); }
-      y += h; }
-    klippSlut(lr, y + R.scroll - lr.y);
-    for(const id of ids) if(SAKER[id].kat === R.flik) delete S.nyttMarke[id];
-  },
-  personal(M){
-    const r = modalRam(L(['Staff', 'Personal']));
-    klippStart(r);
-    let y = r.y + 6 - R.scroll;
-    for(const id of Object.keys(PERSONAL)){
-      const d = PERSONAL[id], n = S.personal[id] || 0, las = d.niva > niva(), h = 110, pris = personalPris(id, n);
-      if(synligKnapp(r, y, h)){
-        lapp(r.x + 2, y, r.w - 4, h - 8, { nal: las ? '#a89a88' : '#e8604c' });
-        g.fillStyle = '#e8d4b4'; g.fillRect(r.x + 10, y + 8, 64, 84);
-        rit(G.figur(G.slumpLook(() => 0.37), 1, id === 'stad' ? 'moppa' : id === 'pt' ? 'coach' : id === 'yoga' ? 'yoga' : id === 'pump' ? 'pump' : id === 'spin' ? 'cykel' : id === 'hyrox' ? 'coach' : 'disk', Math.floor(R.t * 5), false, id), r.x + 12, y + 12);
-        txt(L(d.namn), r.x + 84, y + 20, { size: 15, bold: 1, max: r.w - 200 });
-        stycke(L(d.text), r.x + 84, y + 40, r.w - 200, { size: 12, lh: 15 });
-        txt(`${n + (id === 'pt' ? S.gratisPT || 0 : 0)}/${d.max}`, r.x + 84, y + 86, { size: 13, bold: 1, farg: '#3d6cb8' });
-        const kx = r.x + r.w - 108, ky = y + 36;
-        if(las){ rit(G.ikon('las'), kx + 4, ky); txt(L(['Level {0}', 'Nivå {0}'], d.niva), kx + 40, ky + 16, { size: 13, bold: 1 }); }
-        else if(n >= d.max) txt(L(['Full team', 'Fullt lag']), kx + 50, ky + 16, { size: 13, bold: 1, align: 'center' });
-        else knapp('anst-' + id, kx, ky, 98, 40, fmt(pris), () => anstall(id), { farg: 'turk', ik: 'mynt', size: 14, av: S.mynt < pris, avFn: () => toast(L(['Not enough coins yet.', 'Inte tillräckligt med mynt än.'])) });
-      }
-      y += h; delete S.nyttMarke[id];
-    }
-    // kassaskåpet
-    const h = 100, nk = KASSA[S.kassa + 1];
-    if(synligKnapp(r, y, h)){
-      lapp(r.x + 2, y, r.w - 4, h - 8, { nal: '#f6d050', farg: ['#fff0a0', '#f6d050', '#c8962c'] });
-      rit(G.ikon('kassa'), r.x + 12, y + 14, 2);
-      txt(L(['Safe: {0} h', 'Kassaskåp: {0} tim'], kassaTim()), r.x + 84, y + 20, { size: 15, bold: 1 });
-      stycke(L(['The gym earns money while you are away, up to this limit.', 'Gymmet tjänar pengar medan du är borta, upp till det här taket.']), r.x + 84, y + 40, r.w - 200, { size: 12, lh: 15 });
-      if(nk) knapp('kassa', r.x + r.w - 108, y + 34, 98, 40, fmt(nk.pris), () => { if(S.mynt < nk.pris) return; S.mynt -= nk.pris; S.kassa++; ljud('kop'); spara(); }, { farg: 'gul', ik: 'mynt', size: 14, av: S.mynt < nk.pris });
-      else txt(L(['Max', 'Max']), r.x + r.w - 58, y + 54, { size: 14, bold: 1, align: 'center' });
-    }
-    y += h;
-    klippSlut(r, y + R.scroll - r.y);
-  },
-  butik(M){
-    const r = modalRam(L(['Shop', 'Butik']));
-    klippStart(r);
-    let y = r.y + 6 - R.scroll;
-    const rad = (id, h, titel, text, ik, knappText, fn, o = {}) => {
-      h = Math.max(h, 54 + rader(text, r.w - 196, 12).length * 15);   // kortet växer med texten (långa språk)
-      if(synligKnapp(r, y, h)){
-        lapp(r.x + 2, y, r.w - 4, h - 8, { nal: o.nal || '#e8643c', farg: o.farg });
-        g.fillStyle = 'rgba(232,212,180,.8)'; g.fillRect(r.x + 10, y + 10, 52, 52); rit(G.ikon(ik), r.x + 20, y + 20);
-        txt(titel, r.x + 72, y + 20, { size: 15, bold: 1, max: r.w - 200 });
-        stycke(text, r.x + 72, y + 40, r.w - 196, { size: 12, lh: 15 });
-        if(o.marke){ const mw = textBredd(o.marke, 11, true) + 12; g.fillStyle = '#c23e3a'; g.fillRect(r2(r.x + r.w - mw - 12), y + 4, r2(mw), 16); txt(o.marke, r.x + r.w - 12 - mw / 2, y + 12, { size: 11, bold: 1, farg: '#fff8ec', align: 'center' }); }
-        if(knappText) knapp(id, r.x + r.w - 116, y + h / 2 - 22, 106, 40, knappText, fn, { farg: o.kfarg || 'orange', size: 14, av: o.av, avFn: o.avFn, ik: o.kik });
-      }
-      y += h;
-    };
-    if(startpaketAktivt()){ const kvar = 72 * 3600e3 - (Date.now() - S.startpaket.visad), tim = Math.floor(kvar / 3600e3), min = Math.floor(kvar / 60e3) % 60;
-      const p = PL.PRODUKTER.startpaket; rad('kop-startpaket', 104, L(p.namn) + ' · ' + `${tim}:${String(min).padStart(2, '0')}`, L(p.text), 'startpaket', PL.prisText('startpaket'), () => kopa('startpaket', 'erbjudande'), { farg: ['#fff0a0', '#f6d050', '#c8962c'], nal: '#c23e3a', marke: L(['Only now', 'Bara nu']), kfarg: 'rod' }); }
-    for(const k of ['vip', 'guldkort', 'shake', 'burkS', 'burkM', 'burkL']){
-      const p = PL.PRODUKTER[k], agt = p.once && S.kop[k];
-      rad('kop-' + k, k === 'vip' ? 114 : 96, L(p.namn), L(p.text), p.ikon, agt ? '✓' : PL.prisText(k), () => { if(!agt) kopa(k, 'butik'); }, { marke: p.marke ? L(p.marke) : '', kfarg: agt ? 'gra' : k === 'vip' ? 'gul' : 'orange', farg: k === 'vip' ? ['#fff0a0', '#f6d050', '#c8962c'] : undefined });
-    }
-    txt(L(['Use diamonds', 'Använd diamanter']), r.x + 4, y + 14, { size: 15, bold: 1, farg: '#fff8ec', kant: '#56321e' }); y += 30;
-    const turboPa = S.turbo > Date.now();
-    rad('turbo', 96, L(['Turbo x2', 'Turbo x2']), L(['Double income and more members for 15 minutes.', 'Dubbla intäkter och fler medlemmar i 15 minuter.']), 'blixt', '20', () => { if(S.dia < 20) return oppnaDiaBrist(); S.dia -= 20; S.turbo = Math.max(Date.now(), S.turbo) + 15 * 60e3; ljud('kop'); spara(); toast(L(['Turbo on!', 'Turbon är på!'])); }, { kfarg: 'turk', kik: 'diamant', nal: '#3fa7a0' });
-    const paket = Math.max(500, Math.round(Math.max(S.ips, 1) * 20 * 60 * inkMult()));
-    rad('myntpaket', 96, L(['Coin bag', 'Myntpåse']), L(['{0} coins right now (20 minutes of income).', '{0} mynt direkt (20 minuters intäkter).'], fmt(paket)), 'mynt', '25', () => { if(S.dia < 25) return oppnaDiaBrist(); S.dia -= 25; ge(paket); ljud('kassa'); spara(); }, { kfarg: 'turk', kik: 'diamant', nal: '#3fa7a0' });
-    y += 6;
-    knapp('aterstall', r.x + 2, y, r.w - 4, 40, L(['Restore purchases', 'Återställ köp']), async () => { const n = await PL.aterstall(); toast(n === 'web' ? L(['Restore works in the app.', 'Återställning fungerar i appen.']) : n === 'fel' ? L(['Could not reach the App Store.', 'Kunde inte nå App Store.']) : L(['Purchases restored: {0}', 'Återställda köp: {0}'], n)); }, { farg: 'tra', size: 14 });
-    y += 50;
-    stycke(L(['One-time purchases – no subscriptions. Purchases follow your Apple account.', 'Engångsköp – inga prenumerationer. Köpen följer ditt Apple-konto.']), r.x + 4, y + 8, r.w - 8, { size: 12, farg: '#3e2418' });
-    y += 40;
-    klippSlut(r, y + R.scroll - r.y);
-  },
-  sak(M){
-    const s = M.s, d = SAKER[s.id];
-    const r = modalRam(L(d.namn));
-    const bw = r.w, bx = r.x;
-    g.fillStyle = '#e8d4b4'; g.fillRect(r2(bx + bw / 2 - 90), r.y + 4, 180, 150);
-    const sp = G.sak(s.id, d.w, d.h, s.n || 1, s.trasig ? 1 : 0);
-    g.save(); g.beginPath(); g.rect(r2(bx + bw / 2 - 90), r.y + 4, 180, 150); g.clip(); rit(sp.c, r2(bx + bw / 2 - sp.c.width), r2(r.y + 150 - sp.c.height * 2)); g.restore();
-    let y = r.y + 168;
-    if(s.trasig){
-      stycke(L(['The old treadmill is broken. Fix it so members can run on it.', 'Det gamla löpbandet är trasigt. Laga det så att medlemmarna kan springa på det.']), bx + 4, y, bw - 8, { size: 14, farg: '#3e2418' });
-      knapp('laga', bx + bw / 2 - 90, y + 50, 180, 52, L(['Fix · {0}', 'Laga · {0}'], 40), () => { if(S.mynt < 40) S.mynt = 40; S.mynt -= 40; s.trasig = 0; ljud('bygg'); popText(s.x + 0.5, s.y, L(['Fixed!', 'Lagat!']), '#a8ece0'); stang(); if(!S.guide.klar && S.guide.steg === 4) guideNasta(); spara(); }, { farg: 'gron', ik: 'bygg' });
-      return;
-    }
-    if(d.ink){
-      const ink = Math.round(d.ink * NIVA_INK[s.n] * inkMult());
-      txt(L(['Pays {0} per session', 'Betalar {0} per pass'], fmt(ink)), bx + 4, y, { size: 15, bold: 1, farg: '#fff8ec', kant: '#56321e' });
-      txt(L(['Level: {0}', 'Nivå: {0}'], L(NIVANAMN[s.n])), bx + 4, y + 24, { size: 14, farg: '#fff8ec', kant: '#56321e' });
-      for(let i = 1; i <= 3; i++) rit(G.ikon(i <= s.n ? 'stjarna' : 'stjarnaGra'), bx + bw - 120 + i * 34, y - 6);
-      if(d.larare && !R.pers.some(p => p.roll === d.larare)) stycke(L(['Needs: {0}. Hire in Staff.', 'Kräver: {0}. Anställ under Personal.'], L(PERSONAL[d.larare].namn)), bx + 4, y + 48, bw - 8, { size: 13, farg: '#3e2418' });
-      y += 76;
-      if(s.n < 3){ const p = uppPris(s.id, s.n);
-        knapp('uppg', bx, y, bw, 50, L(['Upgrade to {0} · {1}', 'Uppgradera till {0} · {1}'], L(NIVANAMN[s.n + 1]), fmt(p)), () => { if(S.mynt < p) return; S.mynt -= p; s.n++; ljud('bygg'); R.fyrverk.push({ t: 0, x: s.x, y: s.y }); popText(s.x + 0.5, s.y, L(['Upgraded!', 'Uppgraderad!']), '#a8ece0'); spara(); }, { farg: 'gron', ik: 'upp', size: 14, av: S.mynt < p, avFn: () => toast(L(['Not enough coins yet.', 'Inte tillräckligt med mynt än.'])) });
-        y += 60; }
-    } else {
-      stycke(L(d.text), bx + 4, y, bw - 8, { size: 14, farg: '#3e2418' }); y += 56;
-    }
-    knapp('flytta', bx, y, r2(bw / 2 - 4), 48, L(['Move', 'Flytta']), () => { R.place = { id: s.id, x: s.x, y: s.y, flytt: s }; R.modal = null; }, { farg: 'turk', ik: 'flytta', size: 14 });
-    if(s.id !== 'reception') knapp('salj', bx + r2(bw / 2 + 4), y, r2(bw / 2 - 4), 48, L(['Sell +{0}', 'Sälj +{0}'], fmt(saljPris(s))), () => { saljSak(s); stang(); }, { farg: 'rod', ik: 'salj', size: 14 });
-  },
-  mal(M){
-    const r = modalRam(L(['Goals', 'Mål']));
-    let y = r.y + 4;
-    const m = malNr(S.mal), [a, b] = malFramsteg(m);
-    lapp(r.x, y, r.w, 104, { nal: '#3fa7a0' });
-    txt(malNamn(m), r.x + 14, y + 24, { size: 16, bold: 1, max: r.w - 28 });
-    stapel(r.x + 14, y + 44, r.w - 28, 14, a / b, '#3fa7a0');
-    txt(m.typ === 'betyg' ? `${a.toFixed(1)} / ${b}` : `${fmt(a)} / ${fmt(b)}`, r.x + 14, y + 74, { size: 13 });
-    txt(L(['Reward', 'Belöning']) + ':', r.x + r.w - 150, y + 74, { size: 13 });
-    rit(G.ikon('mynt'), r.x + r.w - 82, y + 60); txt(fmt(m.mynt), r.x + r.w - 46, y + 74, { size: 13, bold: 1 });
-    if(m.dia){ rit(G.ikon('diamant'), r.x + r.w - 150, y + 82); txt('+' + m.dia, r.x + r.w - 116, y + 96, { size: 13, bold: 1 }); }
-    y += 118;
-    // tips för mål som inte går att köpa sig till direkt
-    const tips = m.typ === 'betyg' ? ['Plants, water coolers, mirrors, speakers, a locker room, a cleaner and a dry floor raise the rating.', 'Växter, vattenautomater, speglar, högtalare, omklädningsrum, en städare och torrt golv höjer betyget.']
-      : m.typ === 'starka' ? ['Members get stronger with every session. A personal trainer doubles the progress.', 'Medlemmarna blir starkare för varje pass. En personlig tränare dubblar framstegen.']
-      : m.typ === 'tjana' ? ['Upgrade machines and build more stations to earn faster.', 'Uppgradera maskiner och bygg fler stationer för att tjäna snabbare.'] : null;
-    if(tips){ lapp(r.x, y, r.w, 62, { nal: '#a874d0' }); stycke(L(tips), r.x + 14, y + 20, r.w - 28, { size: 12, lh: 15 }); y += 74; }
-    // nivån
-    const kvar = 3 - (S.mal % 3);
-    lapp(r.x, y, r.w, 74, { nal: '#e8643c', farg: ['#fff0a0', '#f6d050', '#c8962c'] });
-    txt(L(['Gym level {0}', 'Gymnivå {0}'], niva()), r.x + 14, y + 20, { size: 15, bold: 1 });
-    stapel(r.x + 14, y + 34, r.w - 28, 12, (S.mal % 3) / 3, '#e8643c');
-    const nasta = Object.keys(SAKER).filter(k => SAKER[k].niva === niva() + 1).map(k => L(SAKER[k].namn)).concat(Object.keys(PERSONAL).filter(k => PERSONAL[k].niva === niva() + 1).map(k => L(PERSONAL[k].namn)));
-    txt(L(['{0} more goals to level {1}', '{0} mål till nivå {1}'], kvar, niva() + 1) + (nasta.length ? ': ' + nasta.join(', ') : ''), r.x + 14, y + 60, { size: 12, max: r.w - 28 });
-    y += 88;
-    // dagens utmaning
-    if(S.utm){ const u = S.utm, klar = u.har >= u.n;
-      if(klar && !u.klar){ u.klar = true; }
-      lapp(r.x, y, r.w, 96, { nal: '#7a4ca8' });
-      txt(L(["Today's challenge", 'Dagens utmaning']), r.x + 14, y + 18, { size: 14, bold: 1, farg: '#7a4ca8' });
-      txt(u.typ === 'in' ? L(['Check in {0} members', 'Blippa in {0} medlemmar'], u.n) : L(['Let {0} members {1}', 'Låt {0} medlemmar {1}'], u.n, L(TYPNAMN[u.typ])), r.x + 14, y + 40, { size: 14, max: r.w - 28 });
-      stapel(r.x + 14, y + 56, r.w - 150, 12, Math.min(1, u.har / u.n), '#a874d0');
-      txt(`${Math.min(u.har, u.n)}/${u.n}`, r.x + r.w - 128, y + 62, { size: 13, bold: 1 });
-      if(u.klar && !u.tagen) knapp('utm', r.x + r.w - 100, y + 44, 90, 40, '+15', () => { u.tagen = true; ge(dagMynt(niva()), 15); S.utmKlara++; ljud('gava'); R.fyrverk.push({ t: 0 }); spara(); gladtOgonblick('utmaning'); }, { farg: 'lila', ik: 'diamant', size: 14 });
-      else if(u.tagen) rit(G.ikon('bock'), r.x + r.w - 46, y + 46);
-      y += 110; }
-    knapp('oppnaAlbum', r.x, y, r.w, 48, L(['Member album', 'Medlemsalbumet']), () => oppna('album'), { farg: 'tra', ik: 'album', size: 15 });
-    y += 58;
-    txt(L(['Members: {0} · checked in: {1}', 'Medlemmar: {0} · inblippade: {1}'], S.medl.length, fmt(S.inTotal)), r.x + 4, y + 10, { size: 13, farg: '#fff8ec', kant: '#56321e' });
-  },
-  album(M){
-    const r = modalRam(L(['Member album', 'Medlemsalbumet']));
-    klippStart(r);
-    const kol = 3, cw = r2(r.w / kol), ch = 132;
-    const lista = [...S.medl].sort((a, b) => b.xp - a.xp);
-    let y = r.y + 4 - R.scroll;
-    if(!lista.length) txt(L(['No members yet.', 'Inga medlemmar än.']), r.x + 8, y + 20, { size: 14, farg: '#fff8ec', kant: '#56321e' });
-    lista.forEach((m, i) => { const x = r.x + (i % kol) * cw, yy = y + Math.floor(i / kol) * ch;
-      if(!synligKnapp(r, yy, ch)) return;
-      lapp(x + 3, yy + 6, cw - 6, ch - 12, { nal: ['#a89a88', '#3fa7a0', '#f6d050'][steg(m)] });
-      rit(G.figur(m.l, steg(m), steg(m) === 2 ? 'jubel' : 'sta', Math.floor(R.t * 3), false, 0, m.g), x + cw / 2 - G.FAX * 2, yy + 8);
-      txt(m.n, x + cw / 2, yy + 84, { size: 13, bold: 1, align: 'center', max: cw - 12 });
-      txt(L(STEGNAMN[steg(m)]), x + cw / 2, yy + 100, { size: 11, align: 'center', farg: ['#6e6458', '#2a7a78', '#a87020'][steg(m)] });
-      const nx = STEG_XP[steg(m) + 1]; stapel(x + 12, yy + 108, cw - 24, 8, nx ? (m.xp - STEG_XP[steg(m)]) / (nx - STEG_XP[steg(m)]) : 1, '#f6d050'); });
-    klippSlut(r, Math.ceil(lista.length / kol) * ch + 10);
-  },
-  gava(M){
-    const r = modalRam(L(['Daily gift', 'Dagens gåva']));
-    let y = r.y + 4;
-    txt(L(['Streak: {0} days in a row', 'Svit: {0} dagar i rad'], S.dag.svit), r.x + 4, y + 10, { size: 15, bold: 1, farg: '#fff8ec', kant: '#56321e' });
-    txt(L(['+{0}% coins', '+{0} % mynt'], Math.min(100, (S.dag.svit - 1) * 10)), r.x + r.w - 4, y + 10, { size: 13, farg: '#fff0a0', kant: '#56321e', align: 'right' });
-    y += 28;
-    const kw = r2((r.w - 18) / 4), kh = 104, idx = S.dag.kort % 7;
-    DAGKORT.forEach((k, i) => { const x = r.x + (i % 4) * (kw + 6), yy = y + Math.floor(i / 4) * (kh + 10), w = i === 6 ? kw * 2 + 6 : kw;
-      const tagen = i < idx || (i === idx && S.dag.tagen), nu = i === idx && !S.dag.tagen;
-      lapp(x, yy + 6, w, kh - 6, { nal: nu ? '#e8604c' : '#a89a88', farg: nu ? ['#fff0a0', '#f6d050', '#c8962c'] : tagen ? ['#e0d4bc', '#c8bca4', '#a89a88'] : undefined });
-      txt(L(['Day {0}', 'Dag {0}'], i + 1), x + w / 2, yy + 24, { size: 12, bold: 1, align: 'center' });
-      rit(G.ikon(k.dia && !k.mynt ? 'diamant' : k.stor ? 'gava' : 'mynt'), x + w / 2 - 16, yy + 36);
-      txt(k.mynt ? fmt(dagMynt(niva()) * k.mynt) : '+' + k.dia, x + w / 2, yy + 84, { size: 13, bold: 1, align: 'center' });
-      if(tagen) rit(G.ikon('bock'), x + w - 34, yy + 10); });
-    y += 2 * (kh + 10) + 6;
-    if(!S.dag.tagen) knapp('hamtaGava', r.x + r.w / 2 - 100, y, 200, 54, L(['Collect', 'Hämta']), hamtaGava, { farg: 'gron', ik: 'gava' });
-    else txt(L(['Come back tomorrow for the next gift!', 'Kom tillbaka i morgon för nästa gåva!']), r.x + r.w / 2, y + 20, { size: 14, align: 'center', farg: '#fff8ec', kant: '#56321e' });
-    y += 70;
-    if(S.utm){ knapp('tillUtm', r.x, y, r.w, 46, L(["Today's challenge", 'Dagens utmaning']) + ` ${Math.min(S.utm.har, S.utm.n)}/${S.utm.n}`, () => oppna('mal'), { farg: 'lila', ik: 'stjarna', size: 14, prick: S.utm.klar && !S.utm.tagen }); }
-  },
-  meny(M){
-    const r = modalRam(L(['Menu', 'Meny']));
-    let y = r.y + 4; const bw = r2(r.w / 2 - 4), bh = 48;
-    const rad = (a, b) => { if(a) knapp(a[0], r.x, y, bw, bh, a[1], a[2], { farg: a[3] || 'tra', ik: a[4], size: 14 }); if(b) knapp(b[0], r.x + bw + 8, y, bw, bh, b[1], b[2], { farg: b[3] || 'tra', ik: b[4], size: 14 }); y += bh + 8; };
-    const I = installning();
-    rad(['musik', L(['Music: {0}', 'Musik: {0}'], I.musik ? L(['On', 'På']) : L(['Off', 'Av'])), () => { sattLjud('musik', !I.musik); if(I.musik) musik('gym'); }, I.musik ? 'gron' : 'gra', 'musik'],
-        ['ljudknapp', L(['Sound: {0}', 'Ljud: {0}'], I.effekter ? L(['On', 'På']) : L(['Off', 'Av'])), () => sattLjud('effekter', !I.effekter), I.effekter ? 'gron' : 'gra', 'ljud']);
-    rad(['notiser', L(['Notifications: {0}', 'Notiser: {0}'], PL.notisPa() ? L(['On', 'På']) : L(['Off', 'Av'])), () => PL.satNotis(!PL.notisPa()), PL.notisPa() ? 'gron' : 'gra', 'notis'],
-        ['sprak', langName(), () => oppna('sprak'), 'turk', 'sprak']);
-    rad(['guidenIgen', L(['Guide', 'Guiden']), () => { S.guide = { steg: 0, klar: false }; R.modal = null; guideHoppaOgiltiga(); }, 'tra', 'guide'], ['kompisMeny', L(['Friends', 'Kompisar']), () => oppna('kompisar'), 'lila', 'kompis']);
-    rad(['fler', L(['More games', 'Fler spel']), () => oppna('fler'), 'orange', 'fler'], ['betygsatt', L(['Rate', 'Betygsätt']), () => PL.betygKnapp(), 'gul', 'stjarna']);
-    rad(['albumMeny', L(['Members', 'Medlemmar']), () => oppna('album'), 'tra', 'album'], ['integritet', L(['Privacy', 'Integritet']), () => PL.oppna(PL.integritetUrl()), 'tra', 'info']);
-    y += 6;
-    txt(`Fitness Tycoon: Idle Gym ${VERSION}`, r.x + r.w / 2, y + 8, { size: 12, align: 'center', farg: '#fff8ec', kant: '#56321e' });
-    txt('8bitcat', r.x + r.w / 2, y + 26, { size: 12, align: 'center', farg: '#fff8ec', kant: '#56321e' });
-  },
-  sprak(M){
-    const r = modalRam(L(['Language', 'Språk']));
-    klippStart(r);
-    let y = r.y + 4 - R.scroll;
-    for(const [id, namn] of LANGS){ if(synligKnapp(r, y, 46)) knapp('sprak-' + id, r.x, y, r.w, 40, namn, () => setLang(id), { farg: id === LANG ? 'orange' : 'tra', size: 15 }); y += 46; }
-    klippSlut(r, y + R.scroll - r.y);
-  },
-  fler(M){
-    const r = modalRam(L(['More games from 8bitcat', 'Fler spel från 8bitcat']));
-    klippStart(r);
-    let y = r.y + 4 - R.scroll;
-    for(const a of PL.flerSpel()){ if(synligKnapp(r, y, 64)){ lapp(r.x, y + 4, r.w, 54, { nal: false });
-        const ik = PL.flerIkon(a, 44); if(ik) g.drawImage(ik, r.x + 8, y + 9, 44, 44); else { g.fillStyle = '#c8a468'; g.fillRect(r.x + 8, y + 9, 44, 44); }
-        txt(a.namn, r.x + 62, y + 31, { size: 14, bold: 1, max: r.w - 70 });
-        yta('spel-' + a.id, r.x, y + 4, r.w, 54, () => PL.oppnaSpel(a)); }
-      y += 64; }
-    klippSlut(r, y + R.scroll - r.y);
-  },
-  kompisar(M){
-    const r = modalRam(L(['Friends', 'Kompisar']));
-    let y = r.y + 4;
-    const kod = PL.vanner.kod();
-    lapp(r.x, y, r.w, 70, { nal: '#7a4ca8' });
-    txt(L(['My code', 'Min kod']), r.x + 14, y + 20, { size: 13 });
-    txt(kod ? kod.replace(/(\d{3})(\d{3})/, '$1 $2') : '…', r.x + 14, y + 46, { size: 22, bold: 1, farg: '#52307c' });
-    knapp('bjudIn', r.x + r.w - 128, y + 14, 118, 42, L(['Invite', 'Bjud in']), () => PL.dela(), { farg: 'lila', size: 14 });
-    y += 84;
-    knapp('laggTill', r.x, y, r.w, 44, L(["Add a friend's code", 'Lägg till en kompis kod']), async () => {
-      const k = window.prompt(L(["Enter your friend's six-digit code", 'Skriv kompisens sexsiffriga kod']) || '');
-      const kk = PL.vanner.kodUrLank(k || ''); if(!kk) return;
-      const res = await PL.vanner.laggTill(kk); toast(res?.ok ? L(['Friend added!', 'Kompisen är tillagd!']) : L(['Could not add the code.', 'Koden gick inte att lägga till.'])); R.vlista = null; hamtaVanner(); }, { farg: 'gron', size: 14 });
-    y += 56;
-    txt(L(["City's strongest – today", 'Stadens starkaste – i dag']), r.x + 4, y + 8, { size: 15, bold: 1, farg: '#fff8ec', kant: '#56321e' });
-    y += 22;
-    const lista = [{ namn: L(['You', 'Du']) + ' (' + S.smek + ')', idag: S.idagDag === idag() ? S.idagIn : 0, inne: true, jag: 1 }].concat((R.vlista?.vanner || PL.vanner.cachad()?.vanner || []).map(v => ({ namn: v.namn, idag: v.idag?.stjarnor || 0, inne: v.inne })));
-    lista.sort((a, b) => b.idag - a.idag);
-    lista.slice(0, 8).forEach((v, i) => { lapp(r.x, y + 4, r.w, 40, { nal: false, farg: v.jag ? ['#fff0a0', '#f6d050', '#c8962c'] : undefined });
-      txt(`${i + 1}. ${v.namn}`, r.x + 12, y + 24, { size: 14, bold: v.jag ? 1 : 0, max: r.w - 120 });
-      if(v.inne && !v.jag){ g.fillStyle = '#67a63e'; g.fillRect(r.x + r.w - 104, y + 20, 8, 8); }
-      txt(L(['{0} in', '{0} in'], v.idag), r.x + r.w - 12, y + 24, { size: 14, bold: 1, align: 'right' }); y += 44; });
-    if(lista.length === 1) stycke(L(['Invite friends and compare how many members you check in each day.', 'Bjud in kompisar och jämför hur många medlemmar ni blippar in varje dag.']), r.x + 4, y + 14, r.w - 8, { size: 13, farg: '#3e2418' });
-  },
-  belon(M){
-    const x = 24, w = W - 48, h = 300 + (M.upp && M.upp.length ? 70 : 0), y = r2((H - h) / 2);
-    g.fillStyle = 'rgba(42,28,30,.6)'; g.fillRect(0, 0, W, H); yta('modal-bakom', 0, 0, W, H, () => {});
-    kork(x, y, w, h);
-    lapp(x + 20, y + 22, w - 40, h - 44, { nal: '#e8604c', farg: ['#fff0a0', '#f6d050', '#c8962c'] });
-    txt(M.titel, x + w / 2, y + 52, { size: 22, bold: 1, align: 'center', max: w - 60 });
-    const ik = G.ikon(M.ik || (M.ny ? 'stjarna' : 'gava')), b = Math.sin(R.t * 4) > 0 ? 2 : 0;
-    g.drawImage(ik, r2(x + w / 2 - 32), y + 70 - b, 64, 64);
-    stycke(M.text || '', x + 44, y + 154, w - 88, { size: 14, align: 'left' });
-    let yy = y + 196;
-    if(M.mynt){ rit(G.ikon('mynt'), x + w / 2 - 70, yy - 16); txt('+' + fmt(M.mynt), x + w / 2 - 34, yy, { size: 16, bold: 1 }); }
-    if(M.dia){ rit(G.ikon('diamant'), x + w / 2 + 20, yy - 16); txt('+' + M.dia, x + w / 2 + 56, yy, { size: 16, bold: 1 }); }
-    if(M.upp && M.upp.length){ yy += 26; txt(L(['Unlocked:', 'Upplåst:']), x + 44, yy, { size: 13, bold: 1 }); stycke(M.upp.map(k => L((SAKER[k] || PERSONAL[k]).namn)).join(', '), x + 44, yy + 18, w - 88, { size: 13 }); }
-    knapp('belonOk', x + w / 2 - 90, y + h - 80, 180, 50, L(['Great!', 'Härligt!']), () => { R.modal = null; ljud('gava'); efterBelon(M); }, { farg: 'gron' });
-  },
-  offline(M){
-    const x = 24, w = W - 48, h = 330, y = r2((H - h) / 2);
-    g.fillStyle = 'rgba(42,28,30,.6)'; g.fillRect(0, 0, W, H); yta('modal-bakom', 0, 0, W, H, () => {});
-    kork(x, y, w, h); lapp(x + 20, y + 22, w - 40, h - 44, { nal: '#3fa7a0' });
-    txt(L(['While you were away', 'Medan du var borta']), x + w / 2, y + 52, { size: 18, bold: 1, align: 'center', max: w - 60 });
-    rit(G.ikon('kassa'), x + w / 2 - 16, y + 70);
-    txt('+' + fmt(M.mynt), x + w / 2, y + 128, { size: 24, bold: 1, align: 'center' });
-    stycke(M.tak ? L(['The till was full! It holds {0} hours.', 'Kassan blev full! Den rymmer {0} timmar.'], kassaTim()) : L(['Your members kept training.', 'Medlemmarna fortsatte träna.']), x + 44, y + 160, w - 88, { size: 13 });
-    knapp('offHamta', x + 36, y + h - 84, r2(w / 2 - 44), 50, L(['Collect', 'Hämta']), () => { ge(M.mynt); R.modal = null; ljud('kassa'); }, { farg: 'gron', size: 15 });
-    knapp('offDubbel', x + r2(w / 2) + 8, y + h - 84, r2(w / 2 - 44), 50, 'x2 · 10', () => { if(S.dia < 10) return oppnaDiaBrist(); S.dia -= 10; ge(M.mynt * 2); R.modal = null; ljud('kassa'); R.fyrverk.push({ t: 0 }); }, { farg: 'turk', size: 15, ik: 'diamant' });
-    if(M.tak && !kopt('guldkort')) knapp('offGuld', x + 36, y + h - 130, w - 72, 38, L(['Gold Card: twice as big till', 'Guldkortet: dubbelt så stor kassa']), () => { ge(M.mynt); oppna('butik'); }, { farg: 'gul', size: 13, platt: 1 });
-  },
-  notisfraga(M){
-    const x = 24, w = W - 48, h = 300, y = r2((H - h) / 2);
-    g.fillStyle = 'rgba(42,28,30,.6)'; g.fillRect(0, 0, W, H); yta('modal-bakom', 0, 0, W, H, () => {});
-    kork(x, y, w, h); lapp(x + 20, y + 22, w - 40, h - 44, { nal: '#f6d050' });
-    rit(G.ikon('notis'), x + w / 2 - 16, y + 40);
-    txt(L(['Want a nudge?', 'Vill du ha en påminnelse?']), x + w / 2, y + 96, { size: 17, bold: 1, align: 'center', max: w - 60 });
-    stycke(L(['I can tell you when the till is full, when your daily gift is waiting and when a friend is training.', 'Jag kan säga till när kassan är full, när dagens gåva väntar och när en kompis tränar.']), x + 44, y + 124, w - 88, { size: 13 });
-    knapp('notisJa', x + 36, y + h - 84, r2(w / 2 - 44), 50, L(['Yes', 'Ja']), () => { R.modal = null; PL.fragaNotis(); }, { farg: 'gron' });
-    knapp('notisNej', x + r2(w / 2) + 8, y + h - 84, r2(w / 2 - 44), 50, L(['Not now', 'Inte nu']), () => { R.modal = null; PL.nejNotis(); }, { farg: 'tra', size: 14 });
-  },
-};
-function oppnaDiaBrist(){ toast(L(['Not enough diamonds.', 'Inte tillräckligt med diamanter.'])); oppna('butik'); }
-function efterBelon(M){
-  // notisfrågan efter första framgången (aldrig vid start)
-  if(!S.notisFragad && S.guide.klar && PL.kanFraga()){ S.notisFragad = true; setTimeout(() => { if(!R.modal) oppna('notisfraga'); }, 600); }
-  // nybörjarpaketet: en gång, från session 3, efter att lokalen byggts ut första gången
-  if(!S.startpaket.visad && !S.kop.startpaket && S.sessioner >= 3 && S.lokal >= 1){ S.startpaket.visad = Date.now(); PL.h('erbjudande_visat', { plats: 'startpaket' }); setTimeout(() => { if(!R.modal) oppna('butik'); }, 900); }
-}
-function hamtaGava(){
-  const k = DAGKORT[S.dag.kort % 7], bonus = 1 + Math.min(1, (S.dag.svit - 1) * 0.1);
-  const m = k.mynt ? Math.round(dagMynt(niva()) * k.mynt * bonus) : 0;
-  ge(m, k.dia || 0); S.dag.tagen = true; S.dag.kort++;
-  ljud('gava'); R.fyrverk.push({ t: 0 }); spara();
-  R.modal = null; oppna('belon', { titel: L(['Daily gift', 'Dagens gåva']), text: L(['Streak: {0} days in a row', 'Svit: {0} dagar i rad'], S.dag.svit), mynt: m, dia: k.dia, ik: 'gava' });
-}
-function valjBygg(id){
-  const d = SAKER[id];
-  const pris = id === 'reception' ? 0 : d.dia ? d.dia : prisFor(id, antal(id));
-  if(id === 'staty' && S.gratisStaty > 0){ /* gratis */ }
-  else if(d.dia ? S.dia < pris : S.mynt < pris){ return; }
-  const p = forstaPlats(id);
-  if(!p){ toast(L(['No room. Expand the gym or move things.', 'Ingen plats. Bygg ut gymmet eller flytta saker.'])); return; }
-  R.place = { id, x: p.x, y: p.y };
-  R.modal = null;
-  if(!S.guide.klar && S.guide.steg === 1) guideNasta();
-  // kameran till platsen
-  R.cam.x = (p.x + d.w / 2) * TS - W / 2; R.cam.y = (p.y + d.h / 2) * TS - H / 2; klampKamera();
-}
-function placera(){
-  const P = R.place; if(!P) return;
-  if(!kanStalla(P.id, P.x, P.y, P.flytt)){ toast(L(['It does not fit there – it would block the way.', 'Den får inte plats där – den skulle stänga vägen.'])); ljud('oj'); return; }
-  if(P.flytt){ P.flytt.x = P.x; P.flytt.y = P.y; }
-  else {
-    const d = SAKER[P.id];
-    if(P.id === 'staty' && S.gratisStaty > 0) S.gratisStaty--;
-    else if(d.dia){ if(S.dia < d.dia) return; S.dia -= d.dia; }
-    else { const pris = P.id === 'reception' ? 0 : prisFor(P.id, antal(P.id)); if(S.mynt < pris) return; S.mynt -= pris; }
-    S.saker.push({ u: S.nid++, id: P.id, x: P.x, y: P.y, n: 1 });
-    PL.h('byggt', { plats: P.id });
-  }
-  ljud('bygg'); R.fyrverk.push({ t: 0, x: P.x, y: P.y, liten: 1 });
-  R.place = null; OCC = occ();
-  if(!S.guide.klar && S.guide.steg === 2) guideNasta();
-  spara();
-}
-const saljPris = (s) => Math.round((SAKER[s.id].pris || 0) * 0.5 * (s.n || 1));
-function saljSak(s){
-  for(const f of R.folk) if(f.sak === s){ f.sak = null; f.plats = -1; f.dold = false; lamna(f, true); }
-  S.saker.splice(S.saker.indexOf(s), 1); OCC = occ(); ge(saljPris(s)); ljud('kassa'); spara();
-}
-function anstall(id){
-  const n = S.personal[id] || 0, pris = personalPris(id, n);
-  if(S.mynt < pris || n >= PERSONAL[id].max) return;
-  S.mynt -= pris; S.personal[id] = n + 1; personalPa(); ljud('kop'); PL.h('anstallt', { plats: id });
-  popText(dorrIn().x + 0.5, dorrIn().y, L(['Welcome!', 'Välkommen!']), '#a8ece0'); spara();
-}
-function byggUt(){
-  const nx = LOKALER[S.lokal + 1]; if(!nx || S.mynt < nx.pris || nx.niva > niva()) return;
-  S.mynt -= nx.pris; S.lokal++; OCC = occ(); R.modal = null;
-  for(const f of R.folk) if(f.ts === 'ut' || f.ts === 'in') f.vag = f.vag.filter(p => p.y < IY + IR() - 1 || p.y > IY + IR() + 0.6);
-  ljud('fanfar'); R.fyrverk.push({ t: 0 }); centrera(); PL.h('byggt_ut', { plats: 'l' + S.lokal });
-  oppna('belon', { titel: L(nx.namn), text: L(['The gym is bigger now. More room for machines and members!', 'Gymmet är större nu. Mer plats för maskiner och medlemmar!']), ik: 'bygg' });
-  gladtOgonblick('lokal'); spara();
-}
+const erbjAktivt = () => { const e = S().erbj.start; return !!e && !S().kop.startpaket && !VA.kopt('premiar') && Date.now() - e < 72 * 3600e3; };
+A.erbjAktivt = erbjAktivt;
 
-// ---------- guiden ----------
-// Spelaren gör för att komma framåt: varje steg som pekar på en knapp går vidare först när knappen trycks.
-const GUIDE = [   // sex steg (regel 1c: 3–6 steg, spelaren gör något i varje), texterna finns på alla språk
-  { mal: 'bygg', text: [['You have taken over Pump Club, a tiny basement gym. There are 10 gyms to work your way up through – all the way to the City Arena!', 'Du har tagit över Pump Club, ett litet källargym. Det finns 10 gym att arbeta dig upp genom – ända till stadsarenan!'], ['Members need somewhere to check in. Tap Build.', 'Medlemmarna behöver någonstans att blippa in. Tryck på Bygg.']], galler: () => !antal('reception') },
-  { mal: 'kort-reception', text: ['Choose the reception. The first one is free.', 'Välj receptionen. Den första är gratis.'], galler: () => !antal('reception') },
-  { mal: 'placera-ok', text: ['Tap the floor to move it. Then tap Place here.', 'Tryck på golvet för att flytta den. Tryck sedan på Ställ här.'], galler: () => !antal('reception') },
-  { mal: 'medlem-in', text: ['A member is at the desk! Tap them to check them in.', 'En medlem står vid disken! Tryck på hen för att blippa in.'], galler: () => !S.personal.rec },
-  { mal: () => R.modal && R.modal.typ === 'sak' ? 'laga' : 'sak-lopband-trasig', text: () => R.modal && R.modal.typ === 'sak' ? ['Tap Fix.', 'Tryck på Laga.'] : ['The old treadmill is broken. Tap it.', 'Det gamla löpbandet är trasigt. Tryck på det.'], galler: () => S.saker.some(s => s.trasig) },
-  { mal: 'mal', text: ['Your goal is always pinned at the top. Tap it.', 'Ditt mål sitter alltid uppnålat överst. Tryck på det.'] },
-];
-const malId = (st) => typeof st.mal === 'function' ? st.mal() : st.mal;
-const guideText = (st) => { const t = typeof st.text === 'function' ? st.text() : st.text; return Array.isArray(t[0]) ? t.map(x => L(x)).join(' ') : L(t); };
-// hoppa över steg som inte går att göra (guiden startad igen från menyn i ett gym som kommit en bit)
-function guideHoppaOgiltiga(){ while(S.guide.steg < GUIDE.length && GUIDE[S.guide.steg].galler && !GUIDE[S.guide.steg].galler()) S.guide.steg++; if(S.guide.steg >= GUIDE.length) guideKlar(); }
-function guideNasta(){
-  if(S.guide.klar) return;
-  S.guide.steg++; ljud('pling');
-  PL.h('guide_steg', { plats: 's' + S.guide.steg });
-  guideHoppaOgiltiga();
-  if(S.guide.steg >= GUIDE.length) guideKlar();
-  spara();
-}
-function guideKlar(behall){ if(S.guide.klar) return; S.guide.klar = true; S.guide.steg = GUIDE.length; PL.h('intro_klar'); if(!behall) R.modal = null; spara(); }
-function guideHoppa(){
-  // det guiden skulle ha gett: receptionen på plats och det trasiga löpbandet kvar som första mål
-  if(!antal('reception')){ const p = forstaPlats('reception'); if(p){ S.saker.push({ u: S.nid++, id: 'reception', x: p.x, y: p.y, n: 1 }); OCC = occ(); } }
-  R.place = null; guideKlar();
-}
-function guideAktiv(){ return !S.guide.klar && S.guide.steg < GUIDE.length; }
-function ritaGuide(){
-  if(!guideAktiv()) return;
-  const st = GUIDE[S.guide.steg];
-  const mal = R.kn.find(k => k.id === malId(st)) || null;
-  // nedtonat runt målet
-  g.fillStyle = 'rgba(42,28,30,.5)';
-  if(mal){ g.fillRect(0, 0, W, mal.y - 4); g.fillRect(0, mal.y + mal.h + 4, W, H); g.fillRect(0, mal.y - 4, mal.x - 4, mal.h + 8); g.fillRect(mal.x + mal.w + 4, mal.y - 4, W, mal.h + 8);
-    const p = Math.sin(R.t * 6) > 0 ? 2 : 0; g.strokeStyle = '#f6d050'; g.lineWidth = 4; g.strokeRect(mal.x - 4 - p, mal.y - 4 - p, mal.w + 8 + p * 2, mal.h + 8 + p * 2);
-    const ovan = mal.y > H / 2; (ovan ? ritNed : rit)(G.ikon('pil'), r2(mal.x + mal.w / 2 - 16), ovan ? mal.y - 40 - p * 2 : mal.y + mal.h + 6 + p * 2); }
-  // pratlapp med tränaren
-  const bh = Math.max(128, 84 + rader(guideText(st), W - 120, 14).length * 18), by = mal && mal.y < H * 0.55 ? H - SB - 132 - bh : ST + 110;   // rutan växer med texten
-  lapp(12, by, W - 24, bh, { nal: '#e8604c' });
-  rit(G.figur({ hud: 2, har: 2, frisyr: 4, troja: 4, byxa: 0, linne: 0, flicka: 1, sko: 1 }, 1, 'coach', Math.floor(R.t * 5), false, 'pt'), 18, by + 30);
-  stycke(guideText(st), 86, by + 26, W - 120, { size: 14, lh: 18 });
-  knapp('guideHoppa', 22, by + bh - 48, Math.max(96, textBredd(L(['Skip', 'Hoppa över']), 12, true) + 28), 36, L(['Skip', 'Hoppa över']), guideHoppa, { farg: 'gra', size: 12, platt: 1 });
-}
-
-// ---------- placeringsläget ----------
+// ---------- ritning: ställa ut ----------
 function ritaPlacering(){
-  if(!R.place) return;
-  const P = R.place, d = SAKER[P.id], y = H - SB - 118;
-  lapp(10, y, W - 20, 108, { nal: '#3fa7a0' });
-  txt(L(d.namn), 24, y + 22, { size: 15, bold: 1 });
-  txt(L(['Tap the floor to move it.', 'Tryck på golvet för att flytta.']), 24, y + 44, { size: 13 });
-  const ok = kanStalla(P.id, P.x, P.y, P.flytt);
-  knapp('placera-ok', W - 170, y + 56, 150, 44, L(['Place here', 'Ställ här']), placera, { farg: ok ? 'gron' : 'gra', ik: 'bock', size: 14 });
-  if(S.guide.klar || S.guide.steg !== 2) knapp('placera-avbryt', 22, y + 56, 120, 44, L(['Cancel', 'Avbryt']), () => { R.place = null; }, { farg: 'rod', size: 14 });
+  const p = X.place; if(!p) return; const d = D.SAKER[p.id], ok = VA.kanStalla(p.id, p.x, p.y, p.u), LR = VA.lobbyRader();
+  for(let y = 0; y < LR; y++) for(let x = 1; x <= 9; x++) rekt(sx(x) + 14, sy(y) + 14, 4, 4, 'rgba(42,28,30,.35)');
+  for(let j = 0; j < d.h; j++) for(let i = 0; i < d.w; i++){ rekt(sx(p.x + i) + 2, sy(p.y + j) + 2, TS - 4, TS - 4, ok ? 'rgba(120,180,70,.55)' : 'rgba(232,96,76,.6)'); }
+  if(d.typ === 'disk') for(let i = 0; i < d.w; i++) rekt(sx(p.x + i) + 8, sy(p.y + d.h) + 8, TS - 16, TS - 16, 'rgba(255,240,160,.5)');
+  const b = G.sak(p.id, d.w, d.h, 1, 0), dx = X.skak > 0 ? (Math.floor(X.t * 40) & 1 ? 4 : -4) : 0; g.globalAlpha = 0.85; rit(b.c, sx(p.x) - b.ox * 2 + dx, sy(p.y) - b.oy * 2); g.globalAlpha = 1;
+  // rutan med knapparna, ovanför flikarna
+  UI.lager = 2; const by = V.H - barH() - 112, w = V.W - 16;
+  skylt(8, by, w, 106, { fyll: C.sammet }); yta('place-bg', 8, by, w, 106, null);
+  text(ok ? L(['Drag to choose a spot for: {0}', 'Dra och välj plats för: {0}'], L(d.namn)) : L(['It does not fit there. Leave room in front of counters.', 'Där får den inte plats. Lämna fritt framför diskarna.']), V.W / 2, by + 22, { size: 13, bold: true, farg: C.gradde, align: 'center', max: w - 24 });
+  knapp('place-nej', 18, by + 44, r2(w / 2 - 20), 48, L(['Cancel', 'Avbryt']), () => { X.place = null; }, { farg: 'gradde' });
+  knapp('place-ok', 8 + w / 2 + 4, by + 44, r2(w / 2 - 14), 48, L(['Place here', 'Ställ här']), placeraKlart, { farg: ok ? 'gron' : 'gra', ik: 'bock' });
 }
 
-// ---------- effekter ----------
-function ritaPop(dt){
-  for(const p of R.pop){ p.t += dt; const y = sy(p.y) - p.t * 30, a = Math.max(0, 1 - p.t / 1.4); g.globalAlpha = a;
-    if(p.ik) rit(G.ikon(p.ik), sx(p.x) - 16 - (p.text ? textBredd(p.text, 14, true) / 2 + 2 : 0), y - 16);
-    if(p.text) txt(p.text, sx(p.x) + (p.ik ? 18 : 0), y, { size: 14, bold: 1, farg: p.farg, kant: '#2a1c1e', align: 'center' }); g.globalAlpha = 1; }
-  R.pop = R.pop.filter(p => p.t < 1.4);
-  for(const f of R.fyrverk){ f.t += dt; const n = f.liten ? 10 : 26;
-    for(let i = 0; i < n; i++){ const a = i / n * Math.PI * 2 + i, v = (f.liten ? 40 : 120) * f.t, cx = f.x != null ? sx(f.x + 1) : W / 2, cy = f.x != null ? sy(f.y) : H / 2.4;
-      g.fillStyle = ['#f6d050', '#e8643c', '#3fa7a0', '#a874d0', '#86c04a'][i % 5]; g.globalAlpha = Math.max(0, 1 - f.t); g.fillRect(r2(cx + Math.cos(a) * v), r2(cy + Math.sin(a) * v + f.t * f.t * 80), 4, 4); }
-    g.globalAlpha = 1; }
-  R.fyrverk = R.fyrverk.filter(f => f.t < 1);
-  if(R.toast){ R.toast.t += dt; const a = Math.min(1, (2.6 - R.toast.t) * 3); if(a > 0){ g.globalAlpha = a; const w = Math.min(W - 40, textBredd(R.toast.text, 14, true) + 40); lapp(W / 2 - w / 2, H * 0.62, w, 44, { nal: '#e8643c' }); txt(R.toast.text, W / 2, H * 0.62 + 22, { size: 14, bold: 1, align: 'center', max: w - 20 }); g.globalAlpha = 1; } else R.toast = null; }
+// ---------- ritning: rutan ----------
+function ritaRuta(dt){
+  const m = X.modal; if(!m) return; const def = RUTOR[m.typ];
+  if(m.ut){ m.ut += dt; if(m.ut >= 0.15){ X.modal = null; X.scrollRuta = null; m.efter?.(); return; } } else m.a = Math.min(1, m.a + dt / 0.2);
+  const a = m.ut ? 1 - m.ut / 0.15 : m.a, e = 1 - Math.pow(1 - a, 3);
+  const w = Math.min(V.W - 12, 420), fritt = V.H - V.ST - V.SB - 20, h = r2(Math.min(def.h(m, w - 28), fritt)), x = r2((V.W - w) / 2), y = r2(V.ST + 10 + (fritt - h) / 2);
+  g.globalAlpha = a; rekt(0, 0, V.W, V.H, 'rgba(24,14,18,.62)');
+  g.save(); const sk = m.ut ? 1 : 0.9 + 0.1 * e; g.translate(V.W / 2, y + h / 2); g.scale(sk, sk); g.translate(-V.W / 2, -(y + h / 2) + (m.ut ? 0 : (1 - e) * 24));
+  UI.lager = 2; m.rekt = { x, y, w, h };
+  ui_sammet(x, y, w, h, def.titel(m)); yta('ruta-bg', x, y, w, h, null);
+  X.scrollRuta = null; def.rita(m, x + 14, y + 58, w - 28, h - 72);
+  if(def.kryss !== false) ui_kryss(x + w - 52, y + 6);
+  g.restore(); g.globalAlpha = 1;
 }
-function toast(text){ R.toast = { text, t: 0 }; }
+import { sammet as ui_sammet, kryss as kryssKnapp } from './ui.js';
+const ui_kryss = (x, y) => kryssKnapp('stang', x, y, () => A.stang());
 
-// ---------- huvudslingan ----------
-let senast = performance.now();
-function slinga(nu){
-  const dt = Math.min(0.1, (nu - senast) / 1000); senast = nu;
-  uppdatera(dt * (R.fart || 1));
-  rita(dt);
-  requestAnimationFrame(slinga);
+// ---------- ritning: guiden ----------
+function ritaGuide(){
+  const gd = S().guide; if(gd.klar || X.place) return; const st = GUIDE[gd.steg]; if(!st) return;
+  const mid = st.mal(), k = mid && [...KN].reverse().find(a => a.id === mid);
+  X.guideMal = mid; X.guideFri = !!(st.fri && st.fri()) || !mid;
+  UI.lager = 3; const sl = 'rgba(24,14,18,.6)';
+  let bubY;
+  if(k && !X.guideFri){ const p = 6, x = Math.max(0, r2(k.x - p)), y = Math.max(0, r2(k.y - p)), w = r2(k.w + p * 2), h = r2(k.h + p * 2), dx = X.skak > 0 ? (Math.floor(X.t * 40) & 1 ? 4 : -4) : 0;
+    rekt(0, 0, V.W, y, sl); rekt(0, y + h, V.W, V.H - y - h, sl); rekt(0, y, x, h, sl); rekt(x + w, y, V.W - x - w, h, sl);
+    const pu = Math.floor(X.t * 3) & 1 ? 2 : 0, kc = X.skak > 0 ? C.rod : C.guldL;
+    rekt(x - pu + dx, y - pu, w + pu * 2, 4, kc); rekt(x - pu + dx, y + h - 4 + pu, w + pu * 2, 4, kc); rekt(x - pu + dx, y - pu, 4, h + pu * 2, kc); rekt(x + w - 4 + pu + dx, y - pu, 4, h + pu * 2, kc);
+    const upp = k.y + k.h / 2 > V.H / 2, hy = upp ? y - 34 - Math.abs(Math.sin(X.t * 5)) * 10 : y + h + 6 + Math.abs(Math.sin(X.t * 5)) * 10;
+    g.save(); if(!upp){ g.translate(0, hy * 2 + 28); g.scale(1, -1); } rit(G.ikon('pil'), x + w / 2 - 14 + dx, hy); g.restore(); if(upp){ g.save(); g.translate(x + w / 2 + dx, hy + 14); g.scale(1, -1); g.translate(-(x + w / 2 + dx), -(hy + 14)); rit(G.ikon('pil'), x + w / 2 - 14 + dx, hy); g.restore(); }
+    bubY = upp ? Math.max(hudH() + 6, y - 190) : Math.min(V.H - barH() - 136, y + h + 60);
+    if(upp && bubY + 130 > y - 40) bubY = Math.max(V.ST + 6, y - 180);
+  } else bubY = V.H - barH() - 140;
+  // bubblan: biografägaren berättar, med «Hoppa över» som riktig knapp i hörnet
+  const bx = 8, bw = V.W - 16, bh = 128;
+  ui_papperBubbla(bx, bubY, bw, bh); yta('guide-bg', bx, bubY, bw, bh, null, { lager: 3 });
+  rit(G.figur(PERS[1], 0, 0, { pers: 1 }), bx + 10, bubY + 14); text(L(['Step {0} of {1}', 'Steg {0} av {1}'], gd.steg + 1, GUIDE.length), bx + 52, bubY + 20, { size: 11, bold: true, farg: C.text2 });
+  stycke(st.text(), bx + 52, bubY + 40, bw - 66, { size: 14, bold: true, maxRader: 3, lh: 17 });
+  knapp('guideHoppa', bx + bw - 124, bubY + bh - 50, 114, 40, L(['Skip', 'Hoppa över']), () => A.guideHoppa(), { farg: 'gradde', size: 12, lager: 3 });
 }
-function uppdatera(dt){
-  R.t += dt;
-  // folk kommer in
-  const recFinns = antal('reception') > 0;
-  const stationer = S.saker.filter(s => SAKER[s.id].typ && !s.trasig).reduce((a, s) => a + platser(s).length, 0);
-  const inneNu = R.folk.filter(f => f.ts !== 'ut' && f.ts !== 'borta').length;
-  const tak = 1 + Math.ceil(stationer * 1.2);
-  if(recFinns && S.guide.steg >= 3){
-    R.spawn -= dt;
-    const guideVantar = !S.guide.klar && S.guide.steg <= 3;
-    if(R.spawn <= 0 && inneNu < tak && !(guideVantar && R.folk.length >= 1)){
-      const f = spawna(); if(S.guide.steg === 3 && !R.guideMedlem) R.guideMedlem = f;
-      const bas = Math.max(1.1, 8.5 / (1 + stationer * 0.4));
-      R.spawn = bas / (0.6 + R.betyg * 0.2) / (S.turbo > Date.now() ? 1.6 : 1) * (0.7 + Math.random() * 0.6);
-    }
-  }
-  for(const f of R.folk) folkTick(f, dt);
-  R.folk = R.folk.filter(f => f.ts !== 'borta');
-  for(const p of R.pers) persTick(p, dt);
-  R.ledsen = Math.max(0, R.ledsen - dt * 0.03);
-  R.tick += dt;
-  if(R.tick > 1){ R.tick = 0; rakna_betyg(); kollaMal(); nyDagKoll(); if(S.utm && !S.utm.klar && S.utm.har >= S.utm.n) S.utm.klar = true; }
-  R.ipsT += dt;
-  if(R.ipsT >= 10){ const ips = R.ipsAcc / R.ipsT; S.ips = S.ips ? S.ips * 0.7 + ips * 0.3 : ips; R.ipsAcc = 0; R.ipsT = 0; spara(); if(R.serverPing){ R.serverPing = false; PL.tillServern(); } }
-  if(R.guideOmstart){ R.guideOmstart = false; }
-}
-function nyDagKoll(){ if(S.dag.senast !== idag()) nyDag(); }
-function rita(dt){
-  g.setTransform(DPR, 0, 0, DPR, 0, 0); g.imageSmoothingEnabled = false;
-  R.kn = [];
-  ritaVarld();
-  varldsYtor();
-  ritaPop(dt);
-  if(!R.place) ritaHud(); else ritaPlacering();
-  ritaModal();
-  ritaGuide();
+import { papper as ui_papper } from './ui.js';
+const ui_papperBubbla = (x, y, w, h) => { rekt(x, y + 4, w, h, 'rgba(30,26,20,.35)'); ui_papper(x, y, w, h); rekt(x + 4, y + 4, w - 8, 2, C.guld); };
+
+// ---------- ritning: det som ligger överst ----------
+function ritaOverst(dt){
+  for(const k of X.konf){ rekt(k.x, k.y, k.s, k.s, k.c); }
+  for(const f of X.flyg){ if(f.t < 0) continue; const [tx, ty] = malPos[f.typ](), u = Math.min(1, f.t / f.dur), e = u * u * (3 - 2 * u), x = f.x0 + (tx - f.x0) * e + f.bx * Math.sin(u * Math.PI) * 0.5, y = f.y0 + (ty - f.y0) * e - Math.sin(u * Math.PI) * 70; rit(G.ikon(f.typ === 'stj' ? 'stjarna' : f.typ === 'bilj' ? 'biljett' : 'mynt'), x - 14, y - 14); }
+  // firandet av en ny nivå: en kort paus med banderoll innan rutan kommer
+  if(X.fira){ const f = X.fira, a = Math.min(1, f.t * 5) * Math.min(1, (1.6 - f.t) * 4); if(a > 0){ g.globalAlpha = a; const w = V.W - 40, y = V.H * 0.36; skylt(20, y, w, 76, { fyll: C.sammet, kant: C.guld, kantL: C.guldL }); text(L(['Level {0}!', 'Nivå {0}!'], f.niva + 1), V.W / 2, y + 26, { size: 22, bold: true, farg: C.guldL, align: 'center' }); text(L(D.NIVAER[f.niva].namn), V.W / 2, y + 54, { size: 16, bold: true, farg: C.gradde, align: 'center', max: w - 20 }); g.globalAlpha = 1; } }
 }
 
-// ---------- tryck och dra ----------
+// ---------- tryck ----------
 let ned = null;
-cv.addEventListener('pointerdown', (e) => {
-  ljudStart(); musik('gym');
-  ned = { x: e.clientX, y: e.clientY, cx: R.cam.x, cy: R.cam.y, sc: R.scroll, drar: false, t: performance.now() };
-  const k = traff(e.clientX, e.clientY); R.trycker = k ? k.id : null;
-});
-cv.addEventListener('pointermove', (e) => {
-  if(!ned) return;
-  const dx = e.clientX - ned.x, dy = e.clientY - ned.y;
-  if(!ned.drar && Math.hypot(dx, dy) > 8){ ned.drar = true; R.trycker = null; }
-  if(ned.drar){
-    if(R.modal){ R.scroll = Math.max(0, Math.min(R.scrollMax, ned.sc - dy)); }
-    else { R.cam.x = ned.cx - dx; R.cam.y = ned.cy - dy; klampKamera(); }
-  }
-});
-cv.addEventListener('pointerup', (e) => {
-  if(!ned) return; const var_ = ned; ned = null; R.trycker = null;
-  if(var_.drar) return;
-  tryck(e.clientX, e.clientY);
-});
-cv.addEventListener('pointercancel', () => { ned = null; R.trycker = null; });
+const punkt = (e) => ({ x: e.clientX, y: e.clientY });
 function traff(x, y){
-  const lista = R.kn;
-  for(let i = lista.length - 1; i >= 0; i--){ const k = lista[i]; if(x >= k.x && y >= k.y && x < k.x + k.w && y < k.y + k.h) return k; }
-  return null;
-}
-function tryck(x, y){
-  // i guiden: bara målet, «Nästa» och «Hoppa över» tar emot tryck
-  if(guideAktiv()){
-    const st = GUIDE[S.guide.steg], id = malId(st);
-    const malK = R.kn.find(k => k.id === id && x >= k.x && y >= k.y && x < k.x + k.w && y < k.y + k.h);
-    if(malK){ if(malK.f) malK.f(); return; }
-    const k = traff(x, y);
-    if(k && k.id === 'guideHoppa'){ if(k.f) k.f(); return; }
-    if(id === 'placera-ok' && R.place && y < H - SB - 130){ flyttaSpoke(x, y); return; }
-    if(R.kn.some(k => k.id === id)) return;   // målet syns: bara det tar emot tryck. Syns det inte (en ruta är i vägen) går trycket fram, så att ingen fastnar.
+  const gd = guideAktiv() && !X.place, i = (k) => x >= k.x && y >= k.y && x < k.x + k.w && y < k.y + k.h;
+  if(gd){
+    for(let n = KN.length - 1; n >= 0; n--){ const k = KN[n]; if(i(k) && k.lager === 3) return k; }
+    for(let n = KN.length - 1; n >= 0; n--){ const k = KN[n]; if(i(k) && k.id === X.guideMal) return k; }
+    if(X.guideFri){ for(let n = KN.length - 1; n >= 0; n--){ const k = KN[n]; if(!i(k)) continue; if(k.lager === 0 && /^(kassa|sal|duk)-/.test(k.id)) return k; if(k.lager > 0) return null; } return null; }
+    X.skak = 0.3; ljud('oj'); return null;
   }
-  const k = traff(x, y);
-  if(R.place && (!k || k.id === 'modal-bakom' || k.id.startsWith('sak-') || k.id === 'pol' || k.id === 'medlem-in')){ if(y < H - SB - 130) flyttaSpoke(x, y); return; }
-  if(k && k.f){ k.f(); return; }
+  for(let n = KN.length - 1; n >= 0; n--){ const k = KN[n]; if(!i(k)) continue;
+    if(X.modal && k.lager < 2) return { utanfor: true };
+    if(X.place && k.lager < 2) return null;
+    return k; }
+  return X.modal ? { utanfor: true } : null;
 }
-function flyttaSpoke(x, y){
-  const P = R.place, d = SAKER[P.id];
-  const tx = Math.floor((x + R.cam.x) / TS - d.w / 2 + 0.5), ty = Math.floor((y + R.cam.y) / TS - d.h / 2 + 0.5);
-  P.x = Math.max(IX, Math.min(IX + IC() - d.w, tx)); P.y = Math.max(IY, Math.min(IY + IR() - d.h, ty)); ljud('klick');
+cv.addEventListener('pointerdown', (e) => {
+  ljudStart(); musik('lobby'); const p = punkt(e); const k = traff(p.x, p.y);
+  ned = { ...p, k, cam: X.cam.y, drag: false, scroll: X.modal ? X.modal.scroll : 0, iScroll: X.scrollRuta && p.x >= X.scrollRuta.x && p.x < X.scrollRuta.x + X.scrollRuta.w && p.y >= X.scrollRuta.y && p.y < X.scrollRuta.y + X.scrollRuta.h, place: X.place && !(k && k.fn) };
+  UI.ned = k && k.fn ? k.id : null; X.cam.mal = null;
+  if(ned.place) flyttaGhost(p);
+  try { cv.setPointerCapture(e.pointerId); } catch { /* ok */ }
+});
+function flyttaGhost(p){ const pl = X.place, d = D.SAKER[pl.id]; pl.x = Math.max(1, Math.min(10 - d.w, Math.floor((p.x - V.OX) / TS - d.w / 2 + 0.5))); pl.y = Math.max(0, Math.min(VA.lobbyRader() - d.h, Math.floor((p.y + X.cam.y) / TS - d.h - 0.4))); }
+cv.addEventListener('pointermove', (e) => {
+  if(!ned) return; const p = punkt(e), dy = p.y - ned.y, dx = p.x - ned.x;
+  if(ned.place){ flyttaGhost(p); return; }
+  if(!ned.drag && Math.hypot(dx, dy) > 9){ ned.drag = true; UI.ned = null; }
+  if(!ned.drag) return;
+  if(X.modal){ if(ned.iScroll && X.modal.scrollMax > 0) X.modal.scroll = Math.max(0, Math.min(X.modal.scrollMax, ned.scroll - dy)); }
+  else if(!guideAktiv() || X.guideFri) X.cam.y = klampKam(ned.cam - dy);
+});
+function slapp(e){
+  if(!ned) return; const n = ned; ned = null; UI.ned = null; if(n.drag || n.place) return;
+  const k = n.k; if(!k) return;
+  if(k.utanfor){ const def = X.modal && RUTOR[X.modal.typ]; if(def && def.kryss !== false && X.modal.a >= 1) A.stang(); return; }
+  if(k.fn && !(X.modal && X.modal.ut)){ if(k.lager >= 1 && !k.tyst) ljud('klick'); k.fn(); }
 }
+cv.addEventListener('pointerup', slapp); cv.addEventListener('pointercancel', () => { ned = null; UI.ned = null; });
+cv.addEventListener('wheel', (e) => { if(X.modal){ if(X.modal.scrollMax > 0) X.modal.scroll = Math.max(0, Math.min(X.modal.scrollMax, X.modal.scroll + e.deltaY)); } else X.cam.y = klampKam(X.cam.y + e.deltaY); }, { passive: true });
+
+// ---------- huvudloopen ----------
+let sist = performance.now(), sparT = 0; X.t = 0;
+function uppdatera(dt){
+  X.t += dt;
+  const pausad = X.modal && RUTOR[X.modal.typ].paus;
+  if(!pausad){ let kvar = dt; while(kvar > 0){ const d = Math.min(0.05, kvar); VA.steg(d); kvar -= d; } }
+  guideSteg();
+  // effekterna
+  for(let i = X.flyg.length - 1; i >= 0; i--){ const f = X.flyg[i]; f.t += dt; if(f.t >= f.dur){ X.flyg.splice(i, 1); X.studs[f.typ] = 0.25; if(f.typ === 'mynt' && X.t - sistMyntLjud > 0.09){ sistMyntLjud = X.t; ljud('mynt'); } else if(f.typ === 'stj') ljud('pling'); } }
+  for(const k of ['mynt', 'stj', 'bilj']) if(X.studs[k] > 0) X.studs[k] -= dt;
+  for(let i = X.fx.length - 1; i >= 0; i--){ const e = X.fx[i]; e.t += dt; if(e.t > (e.typ === 'tal' ? 0.9 : 0.6)) X.fx.splice(i, 1); }
+  for(let i = X.konf.length - 1; i >= 0; i--){ const k = X.konf[i]; k.t += dt; k.vy += 520 * dt; k.x += k.vx * dt; k.y += k.vy * dt; k.vx *= 0.985; if(k.t > k.liv) X.konf.splice(i, 1); }
+  for(let i = X.prat.length - 1; i >= 0; i--){ X.prat[i].t -= dt; if(X.prat[i].t <= 0 || X.prat[i].g.lage !== 'sitter') X.prat.splice(i, 1); }
+  if(X.skak > 0) X.skak -= dt; if(X.toast){ X.toast.t -= dt; if(X.toast.t <= 0) X.toast = null; }
+  if(X.cam.mal != null){ const d = X.cam.mal - X.cam.y; if(Math.abs(d) < 1){ X.cam.y = X.cam.mal; X.cam.mal = null; } else X.cam.y += d * Math.min(1, dt * 5); }
+  if(X.fira){ X.fira.t += dt; if(X.fira.t > 1.6){ const n = X.fira.niva; X.fira = null; A.ko('niva', { niva: n }); } }
+  // kön av rutor: en i taget, aldrig under guiden, firandet eller medan något ställs ut
+  if(!X.modal && X.ko.length && !guideAktiv() && !X.place && !X.fira){ X.koT += dt; if(X.koT > 0.35){ X.koT = 0; const k = X.ko.shift(); A.oppna(k.typ, k.data); } } else X.koT = 0;
+  // startpaketet: en gång, efter den första fulla salongen, tidigast i pass 3 (aldrig i guiden)
+  const s = S(); if(!s.erbj.start && s.fullSal > 0 && s.sessioner >= 3 && !s.kop.startpaket && !VA.kopt('premiar') && !guideAktiv() && X.fullNu){ s.erbj.start = Date.now(); hStat('erbjudande_visat', { plats: 'startpaket' }); A.ko('erbj', { k: 'startpaket' }); }
+  X.fullNu = false;
+  sparT += dt; if(sparT > 5){ sparT = 0; VA.spara(); }
+}
+const fullForr = UT.full; UT.full = (i) => { fullForr(i); X.fullNu = true; };
+function rita(dt){
+  g.setTransform(V.DPR, 0, 0, V.DPR, 0, 0); g.imageSmoothingEnabled = false; KN.length = 0; UI.lager = 0; UI.klipp = null;
+  X.cam.y = klampKam(X.cam.y);
+  ritaVarld(); UI.lager = 1; ritaHud(); ritaPlacering();
+  ritaRuta(dt); ritaGuide(); ritaOverst(dt);
+}
+function bild(nu){ const dt = Math.min(0.1, (nu - sist) / 1000); sist = nu; uppdatera(dt); rita(dt); requestAnimationFrame(bild); }
 
 // ---------- start ----------
-async function start(){
-  storlek();
-  try { await Promise.race([document.fonts.load('16px "Pix"'), new Promise(r => setTimeout(r, 1500))]); } catch { /* ok */ }
-  S.sessioner++;
-  nyDag();
-  centrera();
-  personalPa();
-  OCC = occ();
-  // offlineintäkten
-  const borta = (Date.now() - (S.sist || Date.now())) / 1000;
-  if(S.guide.klar && borta > 120 && S.ips > 0){
-    const tak = kassaTim() * 3600, sek = Math.min(borta, tak), m = Math.round(S.ips * sek * 0.5);
-    if(m > 0) R.modal = { typ: 'offline', mynt: m, tak: borta > tak };
-  }
-  PL.startaStats(befintlig);
-  PL.startaButik(() => {});
-  PL.startaNotiser({ lage: () => { const tak = kassaTim() * 3600e3; return { kassaFull: S.ips > 0 ? Date.now() + tak : null, kassaSumma: fmt(S.ips * kassaTim() * 3600 * 0.5), gym: S.gymNamn, ko: Math.min(9, 3 + niva()) }; },
-    serverInfo: () => ({ namn: S.smek, stjarnor: Math.round(R.betyg * 10) / 10, svit: S.dag.svit, idag: S.idagDag === idag() ? S.idagIn : 0 }), oppnad: () => {} });
+function start(){
+  const s = S(); s.sessioner++; if(s.sistDag !== VA.idag()){ s.sistDag = VA.idag(); s.speldagar++; }
+  PL.startaStats(VA.befintlig);
+  PL.startaButik(() => VA.layout());
+  PL.startaNotiser({ lage: () => ({ kassaFull: s.ips > 0 && s.guide.klar ? Date.now() + VA.kassaTim() * 3600e3 : null, kassaSumma: fmt(s.ips * VA.kassaTim() * 3600 * D.BORTA_ANDEL), premiar: L(D.kvallensPremiar(Date.now() + (new Date().getHours() >= D.PREMIAR_FRAN ? 864e5 : 0)).namn), gava: true }),
+    serverInfo: () => ({ namn: S().namn, stjarnor: S().niva + 1, svit: S().dag.svit, idag: S().idagDag === VA.idag() ? S().idagSalda : 0 }) });
   PL.startaUppdatering();
-  hamtaVanner();
-  document.addEventListener('visibilitychange', () => { if(document.hidden) spara(); });
-  requestAnimationFrame(slinga);
+  X.cam.y = klampKam(camMax() - 60);
+  // kassaskåpet: det biografen tjänat medan spelaren var borta (den enda rutan som öppnas av sig själv vid start)
+  const b = VA.bortaMynt(); if(b && b.mynt > 0) A.ko('kassaskap', b);
+  if(!s.guide.klar){ if(s.guide.steg === 0){ for(let i = 0; i < 3; i++) VA_slappIn(); } GUIDE[Math.min(s.guide.steg, GUIDE.length - 1)].in?.(); if(s.guide.steg >= 4) visaRum(VA.salRum(0), true); else X.cam.y = klampKam((VA.salRum(0).y0 - 2) * TS - hudH() - 8); }
+  for(let i = 0; i < 20; i++) VA.steg(0.1);
+  VA.spara();
+  document.addEventListener('visibilitychange', () => { if(document.hidden) VA.spara(); else { sist = performance.now(); const b2 = VA.bortaMynt(); if(b2 && b2.mynt > 0 && !X.modal) A.ko('kassaskap', b2); VA.S.sist = Date.now(); } });
+  window.addEventListener('pagehide', () => VA.spara());
+  requestAnimationFrame(bild);
 }
-async function hamtaVanner(){ try { R.vlista = await PL.vanner.lista(); } catch { /* utan nät */ } }
-
-// testkrokar (Playwright): tryckytor, läget och snabbspolning
-window.SPEL = { kn: () => R.kn.map(k => ({ id: k.id, x: k.x, y: k.y, w: k.w, h: k.h })), S: () => S, R: () => R, T: R,
-  spola: (sek) => { for(let i = 0; i < sek * 20; i++) uppdatera(0.05); }, fart: (f) => { R.fart = f; }, ge: (m, d) => ge(m, d || 0), oppna, stang, spara,
-  kamera: (x, y) => { R.cam.x = x; R.cam.y = y; klampKamera(); }, centrera, bot, guideHoppa, forstaPlats, kanStalla };
-// provspelaren (bara för balanssimuleringen i tools/sim.cjs): gör det billigaste som för målet framåt
-function bot(o = {}){
-  if(R.modal && ['belon', 'notisfraga', 'offline', 'sak'].includes(R.modal.typ)){ if(R.modal.typ === 'offline') ge(R.modal.mynt); R.modal = null; }
-  if(o.tryck){ const f = R.folk.find(f => f.ts === 'ko'); if(f) blippaIn(f); }
-  const kop = (id) => { const d = SAKER[id]; if(!d || d.niva > niva()) return false; const pris = id === 'reception' ? 0 : d.dia ? d.dia : prisFor(id, antal(id)); if(d.dia ? S.dia < pris : S.mynt < pris) return false; if(d.max && antal(id) >= d.max) return false;
-    const p = forstaPlats(id); if(!p) return false; R.place = { id, x: p.x, y: p.y }; placera(); return !R.place; };
-  const m = malNr(S.mal);
-  if(!malKlart(m)){
-    if(m.typ === 'laga'){ for(const s of S.saker) if(s.trasig && S.mynt >= 40){ S.mynt -= 40; s.trasig = 0; } }
-    else if(m.typ === 'har'){ if(!kop(m.id) && SAKER[m.id].niva <= niva() && !forstaPlats(m.id)){ const s = S.saker.filter(s => s.id !== 'reception' && !YTOR.includes(s.id) && s.id !== 'bastu').sort((a, b) => (SAKER[a.id].ink || 0) * a.n - (SAKER[b.id].ink || 0) * b.n)[0]; if(s) saljSak(s); } }
-    else if(m.typ === 'anst'){ if(PERSONAL[m.id].niva <= niva()) anstall(m.id); }
-    else if(m.typ === 'lokal'){ byggUt(); R.modal = null; }
-    else if(m.typ === 'betyg'){ if(PERSONAL.stad.niva <= niva() && !(S.personal.stad)) anstall('stad'); S.pol.length = 0;
-      const dek = Object.keys(SAKER).filter(id => SAKER[id].trivsel && !SAKER[id].dia && SAKER[id].niva <= niva() && !(SAKER[id].max && antal(id) >= SAKER[id].max)).sort((a, b) => prisFor(a, antal(a)) / SAKER[a].trivsel - prisFor(b, antal(b)) / SAKER[b].trivsel);
-      for(const id of dek) if(kop(id)) break; }
-    else if(m.typ === 'uppg'){ const s = S.saker.filter(s => SAKER[s.id].ink && s.n < m.n).sort((a, b) => uppPris(a.id, a.n) - uppPris(b.id, b.n))[0]; if(s && S.mynt >= uppPris(s.id, s.n)){ S.mynt -= uppPris(s.id, s.n); s.n++; } }
-  }
-  // överskott: fler stationer, uppgraderingar, städare, PT, kassaskåp
-  const reserv = (() => { const nx = LOKALER[S.lokal + 1]; return m.typ === 'lokal' && nx ? nx.pris : 0; })();
-  const blockerad = m.typ === 'har' && !malKlart(m) && SAKER[m.id].niva <= niva() && !forstaPlats(m.id);
-  for(let i = 0; i < 3 && !blockerad; i++){
-    const fri = S.mynt - reserv - (m.typ === 'har' && !malKlart(m) ? prisFor(m.id, antal(m.id)) : 0);
-    const kand = Object.keys(SAKER).filter(id => SAKER[id].ink && !SAKER[id].dia && SAKER[id].niva <= niva() && (!SAKER[id].larare || (S.personal[SAKER[id].larare] || 0) > 0)).map(id => ({ id, pris: prisFor(id, antal(id)), v: SAKER[id].ink * (SAKER[id].platser || [1]).length / SAKER[id].tid / (SAKER[id].w * SAKER[id].h) })).filter(k => k.pris * 2 < fri).sort((a, b) => b.v - a.v);
-    const yta = IC() * IR(), upptaget = S.saker.reduce((a, s) => a + SAKER[s.id].w * SAKER[s.id].h, 0);
-    if(kand.length && upptaget < yta * 0.45 && kop(kand[0].id)) continue;
-    const s = S.saker.filter(s => SAKER[s.id].ink && s.n < 3).sort((a, b) => uppPris(a.id, a.n) - uppPris(b.id, b.n))[0];
-    if(s && uppPris(s.id, s.n) * 2 < fri){ S.mynt -= uppPris(s.id, s.n); s.n++; continue; }
-    break;
-  }
-  for(const id of ['rec', 'stad']) if(PERSONAL[id].niva <= niva() && (S.personal[id] || 0) < (id === 'stad' ? 1 : 1) && personalPris(id, S.personal[id] || 0) * 2 < S.mynt - reserv) anstall(id);
-  if(S.pol.length && o.tryck){ const p = S.pol.pop(); ge(3); }
-  R.place = null; OCC = occ();
-}
-start();
+const VA_slappIn = () => { R.spawn = 0; VA.steg(0.01); };
+// provkörningarna (spel/testa.cjs, tools/sim.cjs)
+window.SPEL = { S: () => VA.S, R: () => R, X: () => X, kn: () => KN.map(k => ({ id: k.id, x: k.x, y: k.y, w: k.w, h: k.h, lager: k.lager, fn: !!k.fn })), V: () => ({ ...V, hud: hudH(), bar: barH() }),
+  spola: (sek) => { X.snabb = true; for(let t = 0; t < sek; t += 0.1) VA.steg(0.1); X.snabb = false; guideSteg(); }, bot: (o) => { X.snabb = true; VA.bot(o); X.snabb = false; },
+  ge: (mynt = 0, bilj = 0, stj = 0) => { VA.S.mynt += mynt; VA.S.bilj += bilj; if(stj) VA.geStj(stj, 5, 0); }, oppna: (t, d) => A.oppna(t, d), stang: () => { X.modal = null; }, guideHoppa: () => A.guideHoppa(), VA, D };
+if(document.fonts?.load) Promise.race([document.fonts.load(`700 14px "Pix"`), new Promise(r => setTimeout(r, 1500))]).then(start, start); else start();

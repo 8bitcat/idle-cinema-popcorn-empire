@@ -20,13 +20,13 @@ export const h = (n, f) => { try { st8()?.h(n, f); } catch { /* ok */ } };
 // Produkterna skapas i App Store Connect med asc/asc-iap.mjs (id io.eightbitcat.idlecinemapopcornempire.<nyckel>).
 // once = engångsköp (går att återställa), annars förbrukningsköp. usd = reservpris innan App Store svarat.
 export const PRODUKTER = {
-  vip: { usd: '$19.99', kr: 199, once: true, ikon: 'vip', namn: ['VIP Club', 'VIP-klubben'], text: ['Everything: the Gold Card, 500 diamonds, two golden dumbbells and a free personal trainer.', 'Allt: Guldkortet, 500 diamanter, två guldhantlar och en personlig tränare på köpet.'], marke: ['Everything', 'Allt'] },
-  guldkort: { usd: '$4.99', kr: 49, once: true, ikon: 'kassa', namn: ['Gold Card', 'Guldkortet'], text: ['Double income forever, and the till holds twice as long while you are away.', 'Dubbla intäkter för alltid, och kassan rymmer dubbelt så länge när du är borta.'], marke: ['Most popular', 'Populärast'] },
-  startpaket: { usd: '$1.99', kr: 19, once: true, ikon: 'startpaket', namn: ['Starter Pack', 'Nybörjarpaketet'], text: ['5,000 coins, 50 diamonds and a golden dumbbell for the gym.', '5 000 mynt, 50 diamanter och en guldhantel till gymmet.'], marke: ['Starter', 'Start'] },
-  shake: { usd: '$0.99', kr: 10, ikon: 'diamant', dia: 40, namn: ['Protein Shake', 'Proteinshake'], text: ['40 diamonds.', '40 diamanter.'] },
-  burkS: { usd: '$2.99', kr: 29, ikon: 'proteinburk', dia: 120, namn: ['Small Protein Tub', 'Liten proteinburk'], text: ['120 diamonds.', '120 diamanter.'] },
-  burkM: { usd: '$5.99', kr: 59, ikon: 'proteinburk', dia: 300, namn: ['Protein Tub', 'Proteinburk'], text: ['300 diamonds.', '300 diamanter.'] },
-  burkL: { usd: '$11.99', kr: 119, ikon: 'proteinburk', dia: 750, namn: ['Giant Protein Tub', 'Jätteburk protein'], text: ['750 diamonds for turbo, coins and gold decor.', '750 diamanter till turbo, mynt och guldprylar.'], marke: ['Best value', 'Bäst värde'] },
+  premiar: { usd: '$19.99', kr: 199, once: true, namn: ['Premiere Palace Pass', 'Premiärpalatset'], text: ['Everything: Double Box Office, Red Carpet Decor, the Director\'s Vault and 500 golden tickets.', 'Allt: Dubbel biljettkassa, Röda mattan-dekor, Regissörens valv och 500 guldbiljetter.'], marke: ['Everything', 'Allt'] },
+  dubbelkassa: { usd: '$4.99', kr: 49, once: true, namn: ['Double Box Office', 'Dubbel biljettkassa'], text: ['Double income from the box office forever, and the safe holds twice as much.', 'Dubbla intäkter från kassan för alltid, och kassaskåpet rymmer dubbelt.'], marke: ['Most popular', 'Populärast'] },
+  valv: { usd: '$9.99', kr: 99, once: true, namn: ['Director\'s Vault', 'Regissörens valv'], text: ['Coins for a whole level, one free staff upgrade and all decor from levels 1–5.', 'Mynt för en hel nivå, en anställd på köpet och alla dekorer från nivå 1–5.'], marke: ['Best value', 'Bäst värde'] },
+  rodamattan: { usd: '$3.99', kr: 39, once: true, namn: ['Red Carpet Decor', 'Röda mattan-dekor'], text: ['Red carpet, golden ropes, spotlight and photo wall. +10 % stars.', 'Röd matta, guldrep, strålkastare och fotovägg. +10 % stjärnor.'] },
+  startpaket: { usd: '$1.99', kr: 19, once: true, namn: ['Premiere Pack', 'Premiärpaketet'], text: ['15,000 coins, 50 golden tickets, a golden popcorn machine and the poster «First Premiere».', '15 000 mynt, 50 guldbiljetter, en guldpopcornmaskin och affischen «Första premiären».'], marke: ['Welcome offer', 'Välkomsterbjudande'] },
+  biljettsack: { usd: '$2.99', kr: 29, namn: ['Ticket Sack', 'Biljettsäck'], text: ['Coins worth about two hours of income.', 'Mynt som motsvarar ungefär två timmars intäkter.'] },
+  popcorn: { usd: '$0.99', kr: 10, namn: ['Popcorn Bucket', 'Popcornhink'], text: ['40 golden tickets for decor and for swapping into coins.', '40 guldbiljetter till dekor och till att växla mot mynt.'] },
 };
 const PFX = BUNDLE + '.';
 const TESTKOP = Q.has('testkop');
@@ -136,33 +136,34 @@ export function flerIkon(a, px = 22){
 export function oppnaSpel(a){ try { st8()?.flerSpel(String(a.namn || a.id).toLowerCase().replace(/[^a-z0-9]+/g, '').slice(0, 30)); } catch { /* ok */ } oppna(a.url || storeUrl(a.id)); }
 export function dela(){
   const kod = vanner.kod();
-  const text = L(['Turn a worn basement gym into the best fitness club in town with me in Idle Cinema: Popcorn Empire!', 'Bygg upp ett slitet källargym till stadens bästa träningsklubb med mig i Idle Cinema: Popcorn Empire!']) + (kod ? ' ' + L(['My friend code: {0}', 'Min kompiskod: {0}'], kod) : '');
+  const text = L(['Build a little corner cinema into a premiere palace with me in Idle Cinema: Popcorn Empire!', 'Bygg en liten kvartersbio till ett premiärpalats med mig i Idle Cinema: Popcorn Empire!']) + (kod ? ' ' + L(['My friend code: {0}', 'Min kompiskod: {0}'], kod) : '');
   if(window.flerspel8) return window.flerspel8.dela({ id: APP_STORE_ID, titel: 'Idle Cinema: Popcorn Empire', text });
   return Promise.resolve('avbruten');
 }
 
 // ---------- notiser ----------
-// Lokala, schemalagda när appen går i bakgrunden: kassan är full, dagens VIP-gäst, gåvan, och en påminnelse
-// efter 3 och 7 dagar. Högst 2 per dag, aldrig 21–08, inget efter 14 dagar. Push-koden skickas till vår server.
+// Lokala, schemalagda när appen går i bakgrunden: kassaskåpet är fullt, kvällens premiär kl. 18, dagens gåva och en
+// påminnelse efter 3 och 7 dagar. Högst 2 per dag, aldrig 21–08, inget efter 14 dagar. Push-koden skickas till vår server.
 const NK = 'idlecinema.notis';
 const TESTN = Q.has('testnotis');
 const LN = () => plug('LocalNotifications') || (TESTN ? { checkPermissions: async () => ({ display: 'prompt' }), requestPermissions: async () => ({ display: 'granted' }) } : null);
 const PN = () => plug('PushNotifications');
-const N = (() => { try { return { fragad: false, token: '', timme: 18, ...JSON.parse(localStorage.getItem(NK) || '{}') }; } catch { return { fragad: false, token: '', timme: 18 }; } })();
+const N = (() => { try { return { fragad: false, token: '', ...JSON.parse(localStorage.getItem(NK) || '{}') }; } catch { return { fragad: false, token: '' }; } })();
 const sparaN = () => { try { localStorage.setItem(NK, JSON.stringify(N)); } catch { /* ok */ } };
-const IDS = { kassa: 601, morgon: 602, gava: 603, tre: 604, sju: 605 };
+const IDS = { kassa: 601, premiar: 602, gava: 603, tre: 604, sju: 605, premiar2: 606 };
 const tillat = (ms) => { const d = new Date(ms); if(d.getHours() >= 21){ d.setDate(d.getDate() + 1); d.setHours(9, 0, 0, 0); } else if(d.getHours() < 8) d.setHours(9, 0, 0, 0); return d.getTime(); };
 const kl = (dagar, t, m = 0) => { const d = new Date(); d.setDate(d.getDate() + dagar); d.setHours(t, m, 0, 0); return d.getTime(); };
 let lage = () => ({});
-// lage() → { kassaFull: ms|null, gym, ko: antal som brukar stå i kö }
+// lage() → { kassaFull: ms|null, kassaSumma: text, premiar: kvällens (eller morgondagens) film }
 export function notisPlan(t = Date.now()){
-  const s = lage(), ut = [], tim = Math.min(20, Math.max(9, N.timme | 0));
-  if(s.kassaFull && s.kassaFull > t + 30 * 60e3) ut.push({ id: IDS.kassa, prio: 0, t: s.kassaFull, body: L(['The till is full! {0} coins are waiting at {1}.', 'Kassan är full! {0} mynt väntar på {1}.'], s.kassaSumma || '', s.gym) });
-  ut.push({ id: IDS.morgon, prio: 1, t: kl(1, Math.min(tim, 9), 0), body: L(['The morning session is starting – {0} members are waiting at the door.', 'Morgonpasset börjar – {0} medlemmar står i kö vid dörren.'], Math.max(3, s.ko | 0)) });
-  ut.push({ id: IDS.gava, prio: 2, t: kl(2, tim, 5), body: L(['Your daily gift is waiting at {0}. Keep the streak going!', 'Dagens gåva väntar på {0}. Håll igång sviten!'], s.gym) });
+  const s = lage(), ut = [], idagKvar = new Date(t).getHours() < 18;
+  if(s.kassaFull && s.kassaFull > t + 30 * 60e3) ut.push({ id: IDS.kassa, prio: 1, t: s.kassaFull, body: L(['The safe is full – {0} coins are waiting at the box office.', 'Kassaskåpet är fullt – {0} mynt väntar i biljettkassan.'], s.kassaSumma || '') });
+  ut.push({ id: IDS.premiar, prio: 0, t: kl(idagKvar ? 0 : 1, 18, 0), body: s.premiar ? L(['Tonight\'s premiere starts at 18: {0}. The audience is already queueing!', 'Kvällens premiär börjar kl. 18: {0}. Publiken köar redan!'], s.premiar) : L(['Tonight\'s premiere starts at 18 – the audience is already queueing.', 'Kvällens premiär börjar kl. 18 – publiken köar redan.']) });
+  ut.push({ id: IDS.premiar2, prio: 2, t: kl(idagKvar ? 1 : 2, 18, 0), body: L(['Tonight\'s premiere starts at 18 – the audience is already queueing.', 'Kvällens premiär börjar kl. 18 – publiken köar redan.']) });
+  ut.push({ id: IDS.gava, prio: 2, t: kl(1, 12, 5), body: L(['Your daily gift is waiting in the lobby. Keep the streak going!', 'Dagens gåva väntar i lobbyn. Håll igång sviten!']) });
   const server = !!(N.token && !N.av);
-  if(!server) ut.push({ id: IDS.tre, prio: 2, t: kl(3, tim, 10), body: L(['Your members miss you! The treadmills are waiting at {0}.', 'Medlemmarna saknar dig! Löpbanden väntar på {0}.'], s.gym) });
-  if(!server) ut.push({ id: IDS.sju, prio: 2, t: kl(7, tim, 10), body: L(['A week without the gym? Your members got a bit weaker. Come back to {0}!', 'En vecka utan gymmet? Medlemmarna saknar dig. Kom tillbaka till {0}!'], s.gym) });
+  if(!server) ut.push({ id: IDS.tre, prio: 2, t: kl(3, 17, 30), body: L(['The popcorn is getting cold! Your audience misses you.', 'Popcornen kallnar! Publiken saknar dig.']) });
+  if(!server) ut.push({ id: IDS.sju, prio: 2, t: kl(7, 17, 30), body: L(['A week without a film? The projector is warm and the seats are waiting.', 'En vecka utan film? Projektorn är varm och stolarna väntar.']) });
   for(const n of ut){ n.t = tillat(n.t); n.title = 'Idle Cinema'; }
   const perDag = new Map(), beh = [];
   for(const n of ut.sort((a, b) => a.prio - b.prio)){ const d = new Date(n.t).toDateString(), c = perDag.get(d) || 0; if(c < 2){ perDag.set(d, c + 1); beh.push(n); } }
@@ -176,8 +177,9 @@ async function schemalagg(){
   catch(e){ console.warn('notiser:', e?.message || e); }
 }
 let serverInfo = () => ({});
-// «jag är här» till cinema.8bitcat.io: språk, pushkod (null = notiser av), betyg och svit. Servern skickar
-// kom tillbaka-push efter 3/7/14 dagar och «din kompis tränar nu» till kompisarna. Kastar aldrig.
+// «jag är här» till cinema.8bitcat.io: språk, pushkod (null = notiser av), nivå och svit. Servern skickar
+// kom tillbaka-push efter 3/7/14 dagar och «din kompis driver sin bio just nu» till kompisarna. Kastar aldrig.
+// Dagens resultat: stjarnor = antal biljetter sålda i dag (0–99, höjs under dagen), rang = biografens nivå.
 let senastDag = '';
 export function tillServern(){
   try {
@@ -201,7 +203,6 @@ export function satNotis(pa){ N.av = !pa; sparaN(); if(pa){ if(!N.fragad) fragaN
 export function startaNotiser(o){
   lage = o.lage; serverInfo = o.serverInfo || serverInfo;
   const ln = LN(), pn = PN();
-  N.timme = new Date().getHours(); sparaN();
   if(ln?.addListener) ln.addListener('localNotificationActionPerformed', () => { h('notis_oppnad'); o.oppnad?.(); });
   if(pn?.addListener){
     pn.addListener('registration', (tok) => { if(tok?.value){ N.token = tok.value; sparaN(); tillServern(); } });
