@@ -15,7 +15,7 @@ const HAR = path.dirname(fileURLToPath(import.meta.url)), STORE = path.join(HAR,
 const ISS = '08e19ca3-bbeb-4a09-8096-06f1e3eb6e4b', KID = '94H7H2CY53', APP = '6850369907';   // Idle Cinema: Popcorn Empire
 const KEYFILE = 'C:/Users/palss/Downloads/AuthKey_94H7H2CY53.p8';
 const BILD = path.join(STORE, 'iap', 'granskning.jpg');   // butiken i spelet, iPhone 1242×2208 (spelsessionen tar den)
-const REVIEW = 'Open the game, tap "Shop" in the bottom bar. All purchases are listed there and are delivered at once (diamonds or coins shown at the top). VIP Club, Gold Card and the Starter Pack are non-consumable (one-time) and come back with "Restore purchases" (bottom of the Shop and in the menu at the top right). The Starter Pack is offered for 72 hours after the first gym expansion. Nothing has to be bought: the gym earns coins by itself and diamonds come from goals and the daily gift.';
+const REVIEW = 'Open the game and tap "Shop" (the red ticket) in the bottom bar. All purchases are listed there with their prices and are delivered at once: coins and golden tickets are shown at the top of the screen. Popcorn Bucket and Ticket Sack are consumable. Premiere Pack, Red Carpet Decor, Double Box Office, Director\'s Vault and Premiere Palace Pass are non-consumable (one-time) and come back with "Restore purchases", which is at the bottom of the Shop and in the pause menu (top left). The Premiere Pack is offered once for 72 hours after the first full screening, and Director\'s Vault is listed in the Shop from cinema level 4. Nothing has to be bought: every level, room and film can be reached by playing. There are no loot boxes, no subscriptions and no ads.';
 const key = fs.readFileSync(KEYFILE, 'utf8');
 const b64 = (o) => Buffer.from(typeof o === 'string' ? o : JSON.stringify(o)).toString('base64url');
 function jwt() {
@@ -42,13 +42,13 @@ const tyst404 = (pr) => pr.catch((e) => { if (e.status === 404) return null; thr
 const PFX = 'io.eightbitcat.idlecinemapopcornempire.';
 // { sku: PFX + '<nyckel>', typ: 'CONSUMABLE' | 'NON_CONSUMABLE', usd: 0.99, loc: { 'en-US': [namn ≤ 30, beskrivning ≤ 45], sv: [...] } }
 const PRODUKTER = [
-  { sku: PFX + 'shake', typ: 'CONSUMABLE', usd: 0.99, loc: { 'en-US': ['Protein Shake', '40 diamonds'], sv: ['Proteinshake', '40 diamanter'] } },
-  { sku: PFX + 'startpaket', typ: 'NON_CONSUMABLE', usd: 1.99, loc: { 'en-US': ['Starter Pack', '5,000 coins, 50 diamonds, golden dumbbell'], sv: ['Nybörjarpaketet', '5 000 mynt, 50 diamanter, guldhantel'] } },
-  { sku: PFX + 'burkS', typ: 'CONSUMABLE', usd: 2.99, loc: { 'en-US': ['Small Protein Tub', '120 diamonds'], sv: ['Liten proteinburk', '120 diamanter'] } },
-  { sku: PFX + 'guldkort', typ: 'NON_CONSUMABLE', usd: 4.99, loc: { 'en-US': ['Gold Card', 'Double income forever, bigger till'], sv: ['Guldkortet', 'Dubbla intäkter för alltid, större kassa'] } },
-  { sku: PFX + 'burkM', typ: 'CONSUMABLE', usd: 5.99, loc: { 'en-US': ['Protein Tub', '300 diamonds'], sv: ['Proteinburk', '300 diamanter'] } },
-  { sku: PFX + 'burkL', typ: 'CONSUMABLE', usd: 11.99, loc: { 'en-US': ['Giant Protein Tub', '750 diamonds'], sv: ['Jätteburk protein', '750 diamanter'] } },
-  { sku: PFX + 'vip', typ: 'NON_CONSUMABLE', usd: 19.99, loc: { 'en-US': ['VIP Club', 'Gold Card, 500 diamonds, personal trainer'], sv: ['VIP-klubben', 'Guldkortet, 500 diamanter, personlig tränare'] } },
+  { sku: PFX + 'popcorn', typ: 'CONSUMABLE', usd: 0.99, loc: { 'en-US': ['Popcorn Bucket', '40 golden tickets'], sv: ['Popcornhink', '40 guldbiljetter'] } },
+  { sku: PFX + 'startpaket', typ: 'NON_CONSUMABLE', usd: 1.99, loc: { 'en-US': ['Premiere Pack', '15,000 coins, gold popcorn machine, poster'], sv: ['Premiärpaketet', '15 000 mynt, guldpopcornmaskin och affisch'] } },
+  { sku: PFX + 'biljettsack', typ: 'CONSUMABLE', usd: 2.99, loc: { 'en-US': ['Ticket Sack', 'Coins worth about two hours of income'], sv: ['Biljettsäck', 'Mynt för ungefär två timmars intäkter'] } },
+  { sku: PFX + 'rodamattan', typ: 'NON_CONSUMABLE', usd: 3.99, loc: { 'en-US': ['Red Carpet Decor', 'Red carpet, gold rope, spotlight, +10% stars'], sv: ['Röda mattan-dekor', 'Röd matta, guldrep, strålkastare, +10 % ★'] } },
+  { sku: PFX + 'dubbelkassa', typ: 'NON_CONSUMABLE', usd: 4.99, loc: { 'en-US': ['Double Box Office', 'Double box office income, bigger safe'], sv: ['Dubbel biljettkassa', 'Dubbla kassaintäkter och större kassaskåp'] } },
+  { sku: PFX + 'valv', typ: 'NON_CONSUMABLE', usd: 9.99, loc: { 'en-US': ["Director's Vault", 'Coins for a level, extra staff, decor'], sv: ['Regissörens valv', 'Mynt för en nivå, extra personal och dekor'] } },
+  { sku: PFX + 'premiar', typ: 'NON_CONSUMABLE', usd: 19.99, loc: { 'en-US': ['Premiere Palace Pass', 'Every one-time pack and 500 golden tickets'], sv: ['Premiärpalatset', 'Alla engångspaket och 500 guldbiljetter'] } },
 ];
 // övriga språk: app/iap-<ASC-språk>.json { "<nyckel>": [namn, beskrivning] } (skrivs av spelsessionen med översättningarna)
 const IAPDIR = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'app');
