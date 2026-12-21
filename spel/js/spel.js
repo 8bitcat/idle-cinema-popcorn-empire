@@ -326,6 +326,23 @@ import { papper as ui_papper } from './ui.js';
 const ui_papperBubbla = (x, y, w, h) => { rekt(x, y + 4, w, h, 'rgba(30,26,20,.35)'); ui_papper(x, y, w, h); rekt(x + 4, y + 4, w - 8, 2, C.guld); };
 
 // ---------- ritning: det som ligger överst ----------
+// ---------- rubrikerna på App Store-bilderna (K27). tools/storebilder.cjs slår på dem med SPEL.rubrik(nr) ----------
+const BUTIKSRUBRIK = [
+  ['Sell tickets and popcorn', 'Sälj biljetter och popcorn'],
+  ['Roll the film – the crowd goes wild', 'Rulla filmen – publiken jublar'],
+  ['Build your cinema room by room', 'Bygg din bio rum för rum'],
+  ['From corner cinema to premiere palace', 'Från kvartersbio till premiärpalats'],
+  ['Collect film posters', 'Samla filmaffischer'],
+];
+const RUBRIKH = 118;
+// rubriken ligger på en sammetsplatta med guldlist överst, och spelet flyttas ner under den (V.ST)
+function ritaRubrik(){
+  if(X.rubrik == null) return; const h = RUBRIKH;
+  rekt(0, 0, V.W, h, C.mork); rekt(0, 4, V.W, h - 10, C.sammet); for(let x = 6; x < V.W; x += 16) rekt(x, 4, 4, h - 10, C.sammetM); rekt(0, 4, V.W, 2, C.sammetL);
+  rekt(0, 0, V.W, 4, C.guld); rekt(0, 0, V.W, 2, C.guldL); rekt(0, h - 6, V.W, 4, C.guld); rekt(0, h - 6, V.W, 2, C.guldL); rekt(0, h - 2, V.W, 2, C.mork);
+  for(let x = 8; x < V.W; x += 24) rekt(x, h - 6, 8, 4, C.guldD);
+  stycke(L(BUTIKSRUBRIK[X.rubrik]), V.W / 2, h / 2 - 2, V.W - 40, { size: 30, bold: true, farg: C.gradde, kant: C.mork, align: 'center', lh: 34, maxRader: 2, mitt: true });
+}
 function ritaOverst(dt){
   for(const k of X.konf){ rekt(k.x, k.y, k.s, k.s, k.c); }
   for(const f of X.flyg){ if(f.t < 0) continue; const [tx, ty] = malPos[f.typ](), u = Math.min(1, f.t / f.dur), e = u * u * (3 - 2 * u), x = f.x0 + (tx - f.x0) * e + f.bx * Math.sin(u * Math.PI) * 0.5, y = f.y0 + (ty - f.y0) * e - Math.sin(u * Math.PI) * 70; rit(G.ikon(f.typ === 'stj' ? 'stjarna' : f.typ === 'bilj' ? 'biljett' : 'mynt'), x - 14, y - 14); }
@@ -403,7 +420,7 @@ function rita(dt){
   g.setTransform(V.DPR, 0, 0, V.DPR, 0, 0); g.imageSmoothingEnabled = false; KN.length = 0; UI.lager = 0; UI.klipp = null;
   X.cam.y = klampKam(X.cam.y);
   ritaVarld(); UI.lager = 1; ritaHud(); ritaPlacering();
-  ritaRuta(dt); ritaGuide(); ritaOverst(dt);
+  ritaRuta(dt); ritaGuide(); ritaOverst(dt); ritaRubrik();
 }
 function bild(nu){ const dt = Math.min(0.1, (nu - sist) / 1000); sist = nu; uppdatera(dt); rita(dt); requestAnimationFrame(bild); }
 
@@ -427,7 +444,7 @@ function start(){
 }
 const VA_slappIn = () => { R.spawn = 0; VA.steg(0.01); };
 // provkörningarna (spel/testa.cjs, tools/sim.cjs)
-window.SPEL = { S: () => VA.S, R: () => R, X: () => X, kn: () => KN.map(k => ({ id: k.id, x: k.x, y: k.y, w: k.w, h: k.h, lager: k.lager, fn: !!k.fn })), V: () => ({ ...V, hud: hudH(), bar: barH() }),
+window.SPEL = { rubrik: (nr) => { X.rubrik = nr; V.ST = nr == null ? 0 : RUBRIKH; X.cam.y = klampKam(X.cam.y); }, S: () => VA.S, R: () => R, X: () => X, kn: () => KN.map(k => ({ id: k.id, x: k.x, y: k.y, w: k.w, h: k.h, lager: k.lager, fn: !!k.fn })), V: () => ({ ...V, hud: hudH(), bar: barH() }),
   spola: (sek) => { X.snabb = true; for(let t = 0; t < sek; t += 0.1) VA.steg(0.1); X.snabb = false; guideSteg(); }, bot: (o) => { X.snabb = true; VA.bot(o); X.snabb = false; },
   ge: (mynt = 0, bilj = 0, stj = 0) => { VA.S.mynt += mynt; VA.S.bilj += bilj; if(stj) VA.geStj(stj, 5, 0); }, oppna: (t, d) => A.oppna(t, d), stang: () => { X.modal = null; }, guideHoppa: () => A.guideHoppa(), VA, D };
 if(document.fonts?.load) Promise.race([document.fonts.load(`700 14px "Pix"`), new Promise(r => setTimeout(r, 1500))]).then(start, start); else start();

@@ -3,7 +3,8 @@
 //   node tools/storebilder.cjs iap                → app/store/iap/granskning.jpg (butiken med köpen, 1206×2622)
 // Bara 6,9" behövs: Apple skalar ner till 6,5" (UIDeviceFamily [1], ingen iPad).
 // Sparfilen (en biograf på nivå 7 med fem salonger) spelas fram av provspelaren (window.SPEL.bot) första gången: app/store/spar.json.
-// Bilderna: 1 salongen full med publik, 2 lobbyn med kö och diskar, 3 affischsamlingen, 4 byggmenyn, 5 vägen till Premiärpalatset.
+// Bilderna har en rubrik överst (K27, texterna är L()-par i spel.js): 1 kön till kassan och film i salong 1, 2 filmen rullar,
+// 3 byggmenyn, 4 vägen till Premiärpalatset, 5 affischsamlingen.
 const fs = require('fs'), path = require('path'), http = require('http');
 const { chromium } = require('D:/Qisy/QISYFrontend/QISYFrontend-1/node_modules/playwright');
 const ROT = path.resolve(__dirname, '..'), SPEL = path.join(ROT, 'spel'), SPAR = path.join(ROT, 'app', 'store', 'spar.json');
@@ -55,15 +56,19 @@ const srv = http.createServer((q, s) => { const f = path.join(SPEL, decodeURICom
     for (const f of fs.readdirSync(mapp)) if (f.startsWith('iphone69-')) fs.unlinkSync(path.join(mapp, f));
     let n = 0; const bild = async (vanta) => { await pg.waitForTimeout(vanta); n++; await pg.screenshot({ path: path.join(mapp, `iphone69-${n}.png`) }); };
     // låt biografen gå en stund så att publiken sitter i salongerna och köar i lobbyn
-    // spola tills den översta salongen visar film för fullsatt salong, så att första bilden har publik
-    await ev(() => { const W = window.SPEL, R = W.R(); W.spola(45); for(let i = 0; i < 240; i++){ const r = R.sal[R.sal.length - 1], alla = r.plats.flat(), sitter = alla.filter(a => a && a.lage === 'sitter').length; if(r.lage === 'film' && sitter >= alla.length * 0.8) break; W.spola(0.5); }
-      W.X().ko.length = 0; W.stang(); W.X().fira = null; W.X().cam.y = -99999; });
-    await pg.waitForTimeout(2500); await stang();
-    await bild(200);                                                                                       // 1 salongen högst upp
-    await ev(() => { window.SPEL.X().cam.y = 99999; }); await pg.waitForTimeout(1200); await stang(); await bild(300);   // 2 lobbyn
-    await tryck(/^flik-film$/); await bild(300); await stang(); await pg.waitForTimeout(300);              // 3 affischsamlingen
-    await tryck(/^flik-bygg$/); await bild(300); await stang(); await pg.waitForTimeout(300);              // 4 byggmenyn
-    await tryck(/^mal$/); await bild(400); await stang();                                                  // 5 vägen till Premiärpalatset
+    // Varje bild har en rubrik överst (K27): SPEL.rubrik(nr) ritar den i spelets stil och flyttar ner spelet under den.
+    // full(i) spolar tills salong i visar film för nästan fullsatt salong.
+    const full = (i) => ev((i) => { const W = window.SPEL, R = W.R(); if(i < 0) i = R.sal.length - 1; for(let n = 0; n < 400; n++){ const r = R.sal[i], alla = r.plats.flat(), sitter = alla.filter(a => a && a.lage === 'sitter').length; if(r.lage === 'film' && sitter >= alla.length * 0.8 && r.t < 8) break; W.spola(0.5); }
+      W.X().ko.length = 0; W.stang(); W.X().fira = null; }, i);
+    await ev(() => { window.SPEL.spola(45); });
+    // 1 kärnmomentet: kö till kassorna, mynt som flyger och film i salong 1
+    await ev(() => window.SPEL.rubrik(0)); await full(0); await ev(() => { window.SPEL.X().cam.y = 99999; }); await pg.waitForTimeout(500);
+    await ev(() => { window.SPEL.X().cam.y -= 150; }); await pg.waitForTimeout(1600); await stang(); await bild(100);
+    // 2 filmen rullar i den översta salongen
+    await ev(() => window.SPEL.rubrik(1)); await full(-1); await ev(() => { window.SPEL.X().cam.y = -99999; }); await pg.waitForTimeout(1500); await stang(); await bild(200);
+    await ev(() => window.SPEL.rubrik(2)); await tryck(/^flik-bygg$/); await bild(300); await stang(); await pg.waitForTimeout(300);   // 3 byggmenyn
+    await ev(() => window.SPEL.rubrik(3)); await tryck(/^mal$/); await bild(400); await stang(); await pg.waitForTimeout(300);        // 4 vägen till Premiärpalatset
+    await ev(() => window.SPEL.rubrik(4)); await tryck(/^flik-film$/); await bild(300); await stang();                                // 5 affischsamlingen
     console.log(`✓ ${lang}: ${n} bilder`);
     await pg.close();
   }
