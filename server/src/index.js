@@ -1,13 +1,13 @@
 // Idle Cinema: Popcorn Empire – servern (Cloudflare Worker + en SQLite-Durable Object, gratisnivån, ingen cron).
-// Kopierad från heroes-tycoon/server (Dawnkeep Heroes) 2026-12-20. Kompisar via sexsiffrig kod, dagens resultat (medlemmar
-// incheckade i dag), kompispush («din kompis driver sitt gym nu») och kom tillbaka-push. Inget konto, ingen inloggning. Hela kontraktet
+// Kopierad från heroes-tycoon/server (Dawnkeep Heroes) 2026-12-20. Kompisar via sexsiffrig kod, dagens resultat (biljetter
+// incheckade i dag), kompispush («din kompis driver sin bio nu») och kom tillbaka-push. Inget konto, ingen inloggning. Hela kontraktet
 // står i README.md. /lana, /tack och /tack/hamta finns kvar från skalet så att klientskalet (vanner.js) inte går sönder,
 // men Idle Cinema 1.0 behöver dem inte. Kort:
 //   POST /reg        {id, namn, sprak, tz, token?, rang?, streak?}             → {kod}
 //   POST /van        {id, kod}                                                → {ok, vanner} | {ok:false, fel:'kod'|'egen'|'full'|'id'}
 //   POST /van/bort   {id, kod}                                                → {ok}
 //   GET  /vanner?id=&dag=                                                    → {kod, vanner:[{kod, namn, rang, streak, idag, inne, lanad}]}
-//   POST /dag        {id, dag, stjarnor, tips, ledtradar, streak, rang}       → {ok}   (stjarnor = medlemmar incheckade i dag; + push till kompisarna)
+//   POST /dag        {id, dag, stjarnor, tips, ledtradar, streak, rang}       → {ok}   (stjarnor = biljetter sålda i dag; + push till kompisarna)
 //   POST /lana       {id, hjalte: {namn, klass, niva} | null}                 → {ok}   (oanvänd)
 //   POST /tack       {id, kod, guld, klass, namn}                             → {ok}   (oanvänd; + push till långivaren)
 //   POST /tack/hamta {id}                                                     → {guld, fran:[{namn, klass, guld, hjalte, t}]}
@@ -18,7 +18,7 @@
 //        · /test/texter {nyckel, sprak} · /test/larm {nyckel}  (bara med TEST_NYCKEL)
 // Kom tillbaka-pushen körs av hubbens larm (alarm) varje timme – kontots fem gratis cron-triggers är slut.
 // Tysta timmar 21–08 i mottagarens tid (spelens notisregel).
-// Lagras: id, kod, smeknamn, språk, tidszon, pushkod, rang (gymmets stjärnor), streak, dagens resultat och när appen senast
+// Lagras: id, kod, smeknamn, språk, tidszon, pushkod, rang (biografens stjärnor), streak, dagens resultat och när appen senast
 // hördes av. Hemligheter: APNS_KEY (Apples .p8), TEST_NYCKEL. Variabler: TEAM_ID, APNS_KEY_ID, TOPIC.
 import { DurableObject } from 'cloudflare:workers';
 
@@ -57,59 +57,59 @@ const plPl = (k, a, b, c) => (k === 1 ? a : k % 10 >= 2 && k % 10 <= 4 && (k % 1
 
 const TITEL = 'Idle Cinema';
 const TEXT = {
-  // kompispush («din kompis tränar nu»): {namn} har checkat in {k} medlemmar i dag
+  // kompispush («din kompis driver sin bio nu»): {namn} har sålt {k} biljetter i dag
   van: {
-    en: (n, k) => `${n} is running their gym right now and has checked in ${k} ${k === 1 ? 'member' : 'members'} today. Your members are waiting!`,
-    sv: (n, k) => `${n} driver sitt gym just nu och har checkat in ${k} ${k === 1 ? 'medlem' : 'medlemmar'} i dag. Dina medlemmar väntar!`,
-    de: (n, k) => `${n} führt gerade sein Fitnessstudio und hat heute ${k} ${k === 1 ? 'Mitglied' : 'Mitglieder'} eingecheckt. Deine Mitglieder warten!`,
-    fr: (n, k) => `${n} gère sa salle de sport en ce moment et a accueilli ${k} ${k === 1 ? 'membre' : 'membres'} aujourd'hui. Tes membres t'attendent !`,
-    es: (n, k) => `${n} está llevando su gimnasio ahora mismo y hoy ha recibido a ${k} ${k === 1 ? 'socio' : 'socios'}. ¡Tus socios te esperan!`,
-    it: (n, k) => `${n} sta gestendo la sua palestra proprio ora e oggi ha accolto ${k} ${k === 1 ? 'iscritto' : 'iscritti'}. I tuoi iscritti ti aspettano!`,
-    pt: (n, k) => `${n} está cuidando da academia agora e recebeu ${k} ${k === 1 ? 'aluno' : 'alunos'} hoje. Seus alunos estão esperando!`,
-    nl: (n, k) => `${n} runt nu zijn sportschool en heeft vandaag ${k} ${k === 1 ? 'lid' : 'leden'} ingecheckt. Je leden wachten op je!`,
-    da: (n, k) => `${n} driver sit fitnesscenter lige nu og har tjekket ${k} ${k === 1 ? 'medlem' : 'medlemmer'} ind i dag. Dine medlemmer venter!`,
-    nb: (n, k) => `${n} driver treningssenteret sitt akkurat nå og har sjekket inn ${k} ${k === 1 ? 'medlem' : 'medlemmer'} i dag. Medlemmene dine venter!`,
-    fi: (n, k) => `${n} pyörittää kuntosaliaan juuri nyt ja on kirjannut tänään sisään ${k} ${k === 1 ? 'jäsenen' : 'jäsentä'}. Jäsenesi odottavat!`,
-    pl: (n, k) => `Gracz ${n} właśnie prowadzi swoją siłownię i wpuścił dziś ${k} ${plPl(k, 'członka', 'członków', 'członków')}. Twoi członkowie czekają!`,
-    tr: (n, k) => `${n} şu anda spor salonunu işletiyor ve bugün ${k} üye ağırladı. Üyelerin seni bekliyor!`,
-    id: (n, k) => `${n} sedang mengurus gym-nya dan hari ini sudah menyambut ${k} anggota. Anggotamu menunggu!`,
-    ms: (n, k) => `${n} sedang menguruskan gimnya dan hari ini telah menyambut ${k} ahli. Ahli anda sedang menanti!`,
+    en: (n, k) => `${n} is running their cinema right now and has sold ${k} ${k === 1 ? 'ticket' : 'tickets'} today. Your audience is waiting!`,
+    sv: (n, k) => `${n} driver sin bio just nu och har sålt ${k} ${k === 1 ? 'biljett' : 'biljetter'} i dag. Din publik väntar!`,
+    de: (n, k) => `${n} betreibt gerade sein Kino und hat heute ${k} ${k === 1 ? 'Ticket' : 'Tickets'} verkauft. Dein Publikum wartet!`,
+    fr: (n, k) => `${n} gère son cinéma en ce moment et a vendu ${k} ${k === 1 ? 'billet' : 'billets'} aujourd'hui. Ton public t'attend !`,
+    es: (n, k) => `${n} está llevando su cine ahora mismo y hoy ha vendido ${k} ${k === 1 ? 'entrada' : 'entradas'}. ¡Tu público te espera!`,
+    it: (n, k) => `${n} sta gestendo il suo cinema proprio ora e oggi ha venduto ${k} ${k === 1 ? 'biglietto' : 'biglietti'}. Il tuo pubblico ti aspetta!`,
+    pt: (n, k) => `${n} está cuidando do cinema agora e vendeu ${k} ${k === 1 ? 'ingresso' : 'ingressos'} hoje. Seu público está esperando!`,
+    nl: (n, k) => `${n} runt nu zijn bioscoop en heeft vandaag ${k} ${k === 1 ? 'kaartje' : 'kaartjes'} verkocht. Je publiek wacht op je!`,
+    da: (n, k) => `${n} driver sin biograf lige nu og har solgt ${k} ${k === 1 ? 'billet' : 'billetter'} i dag. Dit publikum venter!`,
+    nb: (n, k) => `${n} driver kinoen sin akkurat nå og har solgt ${k} ${k === 1 ? 'billett' : 'billetter'} i dag. Publikummet ditt venter!`,
+    fi: (n, k) => `${n} pyörittää elokuvateatteriaan juuri nyt ja on myynyt tänään ${k} ${k === 1 ? 'lipun' : 'lippua'}. Yleisösi odottaa!`,
+    pl: (n, k) => `Gracz ${n} właśnie prowadzi swoje kino i sprzedał dziś ${k} ${plPl(k, 'bilet', 'bilety', 'biletów')}. Twoja publiczność czeka!`,
+    tr: (n, k) => `${n} şu anda sinemasını işletiyor ve bugün ${k} bilet sattı. Seyircilerin seni bekliyor!`,
+    id: (n, k) => `${n} sedang mengurus bioskopnya dan hari ini sudah menjual ${k} tiket. Penontonmu menunggu!`,
+    ms: (n, k) => `${n} sedang menguruskan pawagamnya dan hari ini telah menjual ${k} tiket. Penonton anda sedang menanti!`,
   },
   // tackpush (bara om /tack används; Idle Cinema 1.0 gör det inte): {namn} skickade {guld} mynt som tack
   tack: {
-    en: (n, g) => `${n} sent you ${g} ${g === 1 ? 'coin' : 'coins'} as thanks. Collect them at the gym!`,
-    sv: (n, g) => `${n} skickade ${g} mynt till dig som tack. Hämta dem på gymmet!`,
-    de: (n, g) => `${n} hat dir ${g} ${g === 1 ? 'Münze' : 'Münzen'} als Dank geschickt. Hol sie dir im Studio!`,
-    fr: (n, g) => `${n} t'a envoyé ${g} ${g === 1 ? 'pièce' : 'pièces'} en remerciement. Viens les récupérer à la salle !`,
-    es: (n, g) => `${n} te ha enviado ${g} ${g === 1 ? 'moneda' : 'monedas'} como agradecimiento. ¡Recógelas en el gimnasio!`,
-    it: (n, g) => `${n} ti ha inviato ${g} ${g === 1 ? 'moneta' : 'monete'} come ringraziamento. Ritirale in palestra!`,
-    pt: (n, g) => `${n} enviou ${g} ${g === 1 ? 'moeda' : 'moedas'} para você como agradecimento. Pegue-as na academia!`,
-    nl: (n, g) => `${n} heeft je ${g} ${g === 1 ? 'munt' : 'munten'} gestuurd als dank. Haal ze op in de sportschool!`,
-    da: (n, g) => `${n} har sendt dig ${g} ${g === 1 ? 'mønt' : 'mønter'} som tak. Hent dem i fitnesscenteret!`,
-    nb: (n, g) => `${n} har sendt deg ${g} ${g === 1 ? 'mynt' : 'mynter'} som takk. Hent dem på treningssenteret!`,
-    fi: (n, g) => `${n} lähetti sinulle ${g} ${g === 1 ? 'kolikon' : 'kolikkoa'} kiitokseksi. Nouda ne kuntosalilta!`,
-    pl: (n, g) => `Gracz ${n} przesyła ci ${g} ${plPl(g, 'monetę', 'monety', 'monet')} w podziękowaniu. Odbierz je na siłowni!`,
-    tr: (n, g) => `${n} teşekkür olarak sana ${g} altın gönderdi. Spor salonundan al!`,
-    id: (n, g) => `${n} mengirimimu ${g} koin sebagai tanda terima kasih. Ambil di gym!`,
-    ms: (n, g) => `${n} menghantar ${g} syiling kepada anda sebagai tanda terima kasih. Ambil di gim!`,
+    en: (n, g) => `${n} sent you ${g} ${g === 1 ? 'coin' : 'coins'} as thanks. Collect them at your cinema!`,
+    sv: (n, g) => `${n} skickade ${g} mynt till dig som tack. Hämta dem på bion!`,
+    de: (n, g) => `${n} hat dir ${g} ${g === 1 ? 'Münze' : 'Münzen'} als Dank geschickt. Hol sie dir im Kino!`,
+    fr: (n, g) => `${n} t'a envoyé ${g} ${g === 1 ? 'pièce' : 'pièces'} en remerciement. Viens les récupérer au cinéma !`,
+    es: (n, g) => `${n} te ha enviado ${g} ${g === 1 ? 'moneda' : 'monedas'} como agradecimiento. ¡Recógelas en tu cine!`,
+    it: (n, g) => `${n} ti ha inviato ${g} ${g === 1 ? 'moneta' : 'monete'} come ringraziamento. Ritirale al cinema!`,
+    pt: (n, g) => `${n} enviou ${g} ${g === 1 ? 'moeda' : 'moedas'} para você como agradecimento. Pegue-as no cinema!`,
+    nl: (n, g) => `${n} heeft je ${g} ${g === 1 ? 'munt' : 'munten'} gestuurd als dank. Haal ze op in je bioscoop!`,
+    da: (n, g) => `${n} har sendt dig ${g} ${g === 1 ? 'mønt' : 'mønter'} som tak. Hent dem i biografen!`,
+    nb: (n, g) => `${n} har sendt deg ${g} ${g === 1 ? 'mynt' : 'mynter'} som takk. Hent dem på kinoen!`,
+    fi: (n, g) => `${n} lähetti sinulle ${g} ${g === 1 ? 'kolikon' : 'kolikkoa'} kiitokseksi. Nouda ne elokuvateatterista!`,
+    pl: (n, g) => `Gracz ${n} przesyła ci ${g} ${plPl(g, 'monetę', 'monety', 'monet')} w podziękowaniu. Odbierz je w kinie!`,
+    tr: (n, g) => `${n} teşekkür olarak sana ${g} altın gönderdi. Sinemandan al!`,
+    id: (n, g) => `${n} mengirimimu ${g} koin sebagai tanda terima kasih. Ambil di bioskopmu!`,
+    ms: (n, g) => `${n} menghantar ${g} syiling kepada anda sebagai tanda terima kasih. Ambil di pawagam!`,
   },
   // kom tillbaka (efter 3, 7 och 14 dagar utan spel)
   tillbaka: {
-    en: () => 'The till is full and your members are waiting. Come back to your gym!',
-    sv: () => 'Kassan är full och dina medlemmar väntar. Kom tillbaka till ditt gym!',
-    de: () => 'Die Kasse ist voll und deine Mitglieder warten. Komm zurück in dein Studio!',
-    fr: () => "La caisse est pleine et tes membres t'attendent. Reviens dans ta salle !",
-    es: () => 'La caja está llena y tus socios te esperan. ¡Vuelve a tu gimnasio!',
-    it: () => 'La cassa è piena e i tuoi iscritti ti aspettano. Torna nella tua palestra!',
-    pt: () => 'A caixa está cheia e seus alunos estão esperando. Volte para a sua academia!',
-    nl: () => 'De kassa zit vol en je leden wachten. Kom terug naar je sportschool!',
-    da: () => 'Kassen er fuld, og dine medlemmer venter. Kom tilbage til dit fitnesscenter!',
-    nb: () => 'Kassen er full, og medlemmene dine venter. Kom tilbake til treningssenteret ditt!',
-    fi: () => 'Kassa on täynnä ja jäsenesi odottavat. Tule takaisin kuntosalillesi!',
-    pl: () => 'Kasa jest pełna, a twoi członkowie czekają. Wróć na swoją siłownię!',
-    tr: () => 'Kasa dolu ve üyelerin bekliyor. Spor salonuna geri dön!',
-    id: () => 'Kasnya penuh dan anggotamu menunggu. Ayo kembali ke gym-mu!',
-    ms: () => 'Laci tunai sudah penuh dan ahli anda sedang menanti. Kembalilah ke gim anda!',
+    en: () => 'The safe is full and your audience is waiting. Come back to your cinema!',
+    sv: () => 'Kassaskåpet är fullt och publiken väntar. Kom tillbaka till din bio!',
+    de: () => 'Der Tresor ist voll und dein Publikum wartet. Komm zurück in dein Kino!',
+    fr: () => "Le coffre est plein et ton public t'attend. Reviens dans ton cinéma !",
+    es: () => 'La caja fuerte está llena y tu público te espera. ¡Vuelve a tu cine!',
+    it: () => 'La cassaforte è piena e il tuo pubblico ti aspetta. Torna nel tuo cinema!',
+    pt: () => 'O cofre está cheio e seu público está esperando. Volte para o seu cinema!',
+    nl: () => 'De kluis zit vol en je publiek wacht. Kom terug naar je bioscoop!',
+    da: () => 'Pengeskabet er fuldt, og dit publikum venter. Kom tilbage til din biograf!',
+    nb: () => 'Safen er full, og publikummet ditt venter. Kom tilbake til kinoen din!',
+    fi: () => 'Kassakaappi on täynnä ja yleisösi odottaa. Tule takaisin elokuvateatteriisi!',
+    pl: () => 'Sejf jest pełny, a twoja publiczność czeka. Wróć do swojego kina!',
+    tr: () => 'Kasa dolu ve seyircilerin bekliyor. Sinemana geri dön!',
+    id: () => 'Brankasnya penuh dan penontonmu menunggu. Ayo kembali ke bioskopmu!',
+    ms: () => 'Peti besi sudah penuh dan penonton anda sedang menanti. Kembalilah ke pawagam anda!',
   },
 };
 // Spelets händelse: Idle Cinema 1.0 har ingen. Standardsvaret är därför id 'none' med datum långt fram, så att
@@ -185,7 +185,7 @@ async function apnsJwt(env) {
   jwt = `${h}.${k}.${b64u(sig)}`; jwtT = s;
   return jwt;
 }
-const DJUP = { van: 'dagens', tillbaka: 'dagens', tack: 'tack' }; // appen öppnar gymmet för allt utom tack
+const DJUP = { van: 'dagens', tillbaka: 'dagens', tack: 'tack' }; // appen öppnar bion för allt utom tack
 async function skickaPush(env, token, body, typ) {
   if (!env.APNS_KEY) return { status: 0, reason: 'ingen APNS_KEY' };
   try {
@@ -234,7 +234,7 @@ main{padding:32px 24px;max-width:360px;background:rgba(28,34,64,.85);border:2px 
 .kod{font:700 34px/1 ui-monospace,Menlo,monospace;letter-spacing:6px;color:#f2c14e;margin:0 0 28px}
 a.knapp{display:block;background:#f2c14e;color:#1c2240;text-decoration:none;font-weight:700;padding:15px 20px;border-radius:12px;margin:0 0 18px}
 a.lank{color:#e8b98a;font-size:15px}</style></head><body><main>
-<h1>Idle Cinema: Popcorn Empire</h1><p>A friend invites you to run a gym. Add their code, start in a tiny basement, build up 10 gyms and see whose gym grows strongest!</p>
+<h1>Idle Cinema: Popcorn Empire</h1><p>A friend invites you to run a cinema. Add their code, start with one creaky screening room, grow it into a premiere palace and see whose cinema shines brightest!</p>
 <div class="kod">${kod}</div>
 <a class="knapp" href="idlecinema://v/${kod}">Open Idle Cinema</a>
 <a class="lank" href="${APPSTORE}">Don't have the game? Get it on the App Store</a>
@@ -249,7 +249,7 @@ export default {
     const hub = hubOf(env), nu = Date.now();
 
     if (req.method === 'GET' || req.method === 'HEAD') {
-      if (sok === '/') return new Response('Idle Cinema: Popcorn Empire – the next member is walking in.\n', { headers: { 'content-type': 'text/plain; charset=utf-8', ...C } });
+      if (sok === '/') return new Response('Idle Cinema: Popcorn Empire – the next show is about to start.\n', { headers: { 'content-type': 'text/plain; charset=utf-8', ...C } });
       if (sok.startsWith('/v/')) {
         const kod = sok.slice(3);
         if (!KOD_RE.test(kod)) return new Response('Not found\n', { status: 404, headers: { 'content-type': 'text/plain; charset=utf-8' } });
@@ -450,8 +450,8 @@ export class Hub extends DurableObject {
     this.sql.exec('DELETE FROM vanner WHERE (a = ? AND b = ?) OR (a = ? AND b = ?)', jag.kod, kod, kod, jag.kod);
     return { ok: true };
   }
-  // dagens resultat: antalet incheckade medlemmar (stjarnor) växer under dagen, så värdena höjs men sänks aldrig samma dag.
-  // Kompispushen («din kompis driver sitt gym nu») går första gången i dag som minst en medlem checkat in.
+  // dagens resultat: antalet sålda biljetter (stjarnor) växer under dagen, så värdena höjs men sänks aldrig samma dag.
+  // Kompispushen («din kompis driver sin bio nu») går första gången i dag som minst en biljett sålts.
   dag(id, p, nu) {
     const jag = this.jag(id, nu);
     if (!jag) return { ok: false, fel: 'id' };
@@ -470,7 +470,7 @@ export class Hub extends DurableObject {
     const push = [];
     for (const f of this.rader(`SELECT s.id, s.kod, s.token, s.sprak, s.tz, s.dag, s.stjarnor, s.vpush FROM vanner v JOIN spelare s ON s.kod = v.b
       WHERE v.a = ? AND s.token IS NOT NULL`, jag.kod)) {
-      if (f.dag && f.dag >= p.dag && f.stjarnor > 0) continue; // har redan checkat in en medlem i dag (spelar redan)
+      if (f.dag && f.dag >= p.dag && f.stjarnor > 0) continue; // har redan sålt en biljett i dag (spelar redan)
       const l = lokal(nu, f.tz);
       if (tystH(l.h)) continue;                       // tysta timmar 21–08 hos mottagaren
       if (f.vpush === l.dag) continue;                // högst en kompispush per mottagare och dag
