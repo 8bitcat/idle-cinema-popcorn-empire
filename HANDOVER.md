@@ -11,9 +11,14 @@
 
 ## Nästa steg
 1. Vänta på Apples beslut (tornet meddelar). Vid avslag: läs skälet, rätta, nytt bygge via BYGGKO (gör det i en git-worktree om någon annan ändrar i spel/), `node asc/asc-app.mjs bygge` + `skicka`.
-2. 1.0-rapporten är klar (22 dec): https://kingensdator.taildec823.ts.net/rapport/idle-cinema-popcorn-empire/ – 38 förslag, 34 som självuppdatering. Carl väljer i tornet («Börja med detta»). Störst: «Bygg nu» efter nivå 2 leder till gråa saker, salongsuppgraderingar som ger stjärnor (s2), dagens tre uppdrag (s1). `tools/slapp.mjs` saknas – kopiera från Cafe Tycoon före första självuppdateringen, och publicera ingen självuppdatering medan 1.0 är i granskning.
-   Det rapporten hittar byggs i 1.0.1 eller som självuppdatering. Kända förslag redan nu: mer textur och detaljer i grafiken (golv, väggar, figurer) så att den når Drömgårdens detaljnivå; låset som faller när Salong 2 byggs (K18); två rutor efter varandra när nivå och affisch kommer samtidigt (K9).
-3. Valfritt: 6,5-tumsbilder (Apple skalar ner 6,9-tum, inget krav).
+2. 1.0-rapporten är klar (22 dec): https://kingensdator.taildec823.ts.net/rapport/idle-cinema-popcorn-empire/. Carl valde alla 38 förslag 22 dec (planen står i BESLUT.md under «Carls val»).
+   - Spår A (worktree `C:\GamesProjects\idle-cinema-sparA`, gren `sparA`): u1 u2 u3 u5 m7 m1 m2 m3 m5 p2 p5 m6 m9 a1 a2 p1.
+   - Spår B (worktree `C:\GamesProjects\idle-cinema-sparB`, gren `sparB`): u4+a4 u6 a3 a6 a7 a8+m8 a9.
+   - Sedan: merga sparA och sparB till master, kör `testa.cjs` + `i18n-koll`, ta bort worktrees. Spår C: s1–s8 och m10 (s8 kräver serverändring).
+   - p4 och p7 är nya köp och kräver bygge 1.0.1 + inskick. p6 väntar på READY_FOR_SALE. p8 hoppas över (strider mot «inga annonser»).
+   - Framsteg: `node D:/GamesProjects/kontrolltorn/app/tools/framsteg.mjs --rapport idle-cinema-popcorn-empire --klar <id>`.
+3. Självuppdatering: `node tools/slapp.mjs 1.0.1 "Vad som är nytt"` (finns sedan 22 dec, paketet testkört). **Kör den inte förrän 1.0 är READY_FOR_SALE.**
+4. Valfritt: 6,5-tumsbilder (Apple skalar ner 6,9-tum, inget krav).
 
 ## Verktyg i repot
 - Spelet: `spel/` (index.html, js/spel.js, varld.js, rutor.js, ui.js, data.js, grafik.js, plattform.js, i18n/ med 13 språk + en/sv i koden).
