@@ -264,13 +264,14 @@ const HAR = [[0x6a4428, 0x4a2c1c], [0x3a2a2a, 0x241a1c], [0xe8c060, 0xc09438], [
 const TROJA = [[0x6cc4e4, 0x3e9ad0], [0xf6d050, 0xd8a030], [0xa8d65a, 0x67a63e], [0xe0b8f0, 0xa874d0], [0xff9a84, 0xe8604c], [0xfff1d6, 0xd8c8ac], [0x9ad0d4, 0x4a8fa0], [0xf49aa0, 0xd06a80]];
 const BYXA = [[0x5a6c9c, 0x3c4a74], [0x74482c, 0x52301e], [0x645e58, 0x443e3c], [0x4e6e86, 0x364e68]];
 export const nyttUtseende = (r = Math.random) => ({ hud: r() * 5 | 0, har: r() * 6 | 0, fris: r() * 4 | 0, troja: r() * 8 | 0, byxa: r() * 4 | 0 });
-// dir: 0 mot oss, 1 bortåt, 2 åt höger (vänster = spegelvänd). f: gångruta 0–3. o: { pers, bar, jubel }
+// dir: 0 mot oss, 1 bortåt, 2 åt höger (vänster = spegelvänd). f: gångruta 0–3. o: { pers, bar, jubel, andas }
+// andas: kroppen sjunker en bildpunkt medan fötterna står kvar (tomgångsrörelsen för den som står still, K19)
 export function figur(l, dir, f, o = {}){
-  const k = `f:${l.hud}${l.har}${l.fris}${l.troja}${l.byxa}:${dir}:${f}:${o.pers | 0}${o.bar | 0}${o.jubel | 0}`;
+  const k = `f:${l.hud}${l.har}${l.fris}${l.troja}${l.byxa}:${dir}:${f}:${o.pers | 0}${o.bar | 0}${o.jubel | 0}${o.andas | 0}`;
   return minns(k, () => {
     const P = Pix(16, 24), hud = PAL.hud[l.hud], har = HAR[l.har], pers = o.pers;
     const tr = pers ? [F.gradde[0], F.gradde[2]] : TROJA[l.troja], bx = pers ? [F.mork[0], F.mork[1]] : BYXA[l.byxa];
-    const gar = f === 1 || f === 3, y0 = 2 + (gar ? 1 : 0) - (o.jubel ? 1 : 0), yb = y0 + 8, yl = yb + 6;
+    const gar = f === 1 || f === 3, y0 = 2 + (gar || o.andas ? 1 : 0) - (o.jubel ? 1 : 0), yb = y0 + 8, yl = yb + 6;
     // ben
     const lang = (h, lyft) => 21 - yl + 1 - (lyft ? 2 : 0);
     if(dir === 2){

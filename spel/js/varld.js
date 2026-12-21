@@ -170,7 +170,7 @@ export function saljBiljett(q, manuell){
   // först en salong med insläpp och lediga platser, annars en biljett till nästa visning
   let val = -1, nasta = false;
   for(let i = 0; i < S.sal.length; i++){ const r = R.sal[i]; if(r.res < platser(i) && (r.lage === 'in' || (r.lage === 'film' && r.t < FILMTID * 0.3)) && (val < 0 || r.res / platser(i) > R.sal[val].res / platser(val))) val = i; }
-  if(val < 0){ nasta = true; for(let i = 0; i < S.sal.length; i++){ const r = R.sal[i]; if(r.nasta < Math.min(platser(i), 8) && (val < 0 || r.nasta < R.sal[val].nasta)) val = i; } }
+  if(val < 0){ nasta = true; for(let i = 0; i < S.sal.length; i++){ const r = R.sal[i]; if(r.nasta < platser(i) && (val < 0 || r.nasta < R.sal[val].nasta)) val = i; } }
   if(val < 0) return 'fullt';
   const r = R.sal[val], pris = biljettPris(val, q.s.n);
   q.folk.shift(); q.folk.forEach((f, k) => f.vag.push(q.slots[k])); g.ko = 0;
@@ -246,7 +246,7 @@ export function steg(dt){
   // nya gäster: så många som det finns biljetter att sälja
   R.spawn -= dt;
   if(R.spawn <= 0){
-    let behov = 0; for(let i = 0; i < S.sal.length; i++) behov += platser(i) - R.sal[i].res + Math.min(platser(i), 8) - R.sal[i].nasta;
+    let behov = 0; for(let i = 0; i < S.sal.length; i++) behov += platser(i) - R.sal[i].res + platser(i) - R.sal[i].nasta;
     let iKo = 0, ute = 0; for(const g of R.folk){ if(g.ko) iKo++; if(g.lage !== 'sitter') ute++; }
     const tot = allaPlatser();
     if(iKo < Math.min(behov, 6 + R.koer.size * 4) && ute < FOLKTAK + 12 * (S.sal.length - 1) && slappIn(false)) R.spawn = Math.max(0.2, Math.min(2.6, 30 / tot)) / (R.premiar ? 1.6 : 1) * (0.7 + Math.random() * 0.6);
