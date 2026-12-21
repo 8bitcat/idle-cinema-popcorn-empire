@@ -121,7 +121,7 @@ async function hoppa(b, port, tot){
   const g = await p.evaluate(() => ({ klar: window.SPEL.S().guide.klar, steg: window.SPEL.S().guide.steg, knapp: window.SPEL.kn().some(k => k.id === 'guideHoppa') }));
   if(g.klar || !g.knapp) fel.push('guiden öppnades inte igen från menyn ' + JSON.stringify(g));
   await p.screenshot({ path: path.join(UT, LANG + '-guide-igen.png') });
-  console.log(`\n== Hoppa över och Guide i menyn ==\nfel: ${fel.length}${fel.length ? '\n  ' + fel.join('\n  ') : ''}`); tot.push({ fel, k1: [], k2: [] }); await p.close();
+  console.log(`\n== Hoppa över och Guide i menyn ==\nfel: ${fel.length}${fel.length ? '\n  ' + fel.join('\n  ') : ''}`); tot.push({ fel, k1: [], k2: [] });
 }
 
 const srv = http.createServer((q, s) => { const f = path.join(ROT, decodeURIComponent(q.url.split('?')[0])); if(!f.startsWith(ROT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()){ s.writeHead(404); return s.end(); }
@@ -130,7 +130,7 @@ const srv = http.createServer((q, s) => { const f = path.join(ROT, decodeURIComp
   const b = await chromium.launch({ channel: 'msedge' }), tot = [];
   for(const [W, H] of [[390, 844], [430, 932]]){ try { await kor(b, srv.address().port, W, H, tot); } catch(e){ console.log('KRASCH', W, String(e.stack || e).slice(0, 600)); tot.push({ fel: ['krasch'], k1: [], k2: [] }); } }
   try { await hoppa(b, srv.address().port, tot); } catch(e){ console.log('KRASCH hoppa', String(e.stack || e).slice(0, 400)); tot.push({ fel: ['krasch'], k1: [], k2: [] }); }
-  await b.close(); srv.close();
+  await Promise.race([b.close(), new Promise(r => setTimeout(r, 5000))]); srv.close();   // Edge kan ta minuter på sig att stänga
   const s = tot.reduce((a, r) => ({ fel: a.fel + r.fel.length, k1: a.k1 + r.k1.length, k2: a.k2 + r.k2.length }), { fel: 0, k1: 0, k2: 0 });
   console.log(`\nSUMMA: fel ${s.fel} · K1 ${s.k1} · K2 ${s.k2}`); process.exit(s.fel + s.k1 + s.k2 ? 1 : 0);
 });

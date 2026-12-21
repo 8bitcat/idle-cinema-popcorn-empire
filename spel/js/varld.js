@@ -335,7 +335,8 @@ export function anstall(id){ const d = PERSONAL[id], n = pers(id); if(n >= d.max
 export function geKop(k){
   const lager = (id, n = 1) => { S.lager[id] = (S.lager[id] | 0) + n; };
   const roda = () => { if(S.kop.rodamattan || S.kop._roda) return; S.kop._roda = 1; for(const id of ['rodmatta', 'guldrep', 'stralkastare', 'fotovagg']) lager(id); };
-  const valv = () => { if(S.kop._valv) return; S.kop._valv = 1; S.mynt += Math.round(ipsKop() * 3600 * 8); S.gratisAnst++; for(const [id, d] of Object.entries(SAKER)) if(d.typ === 'dekor' && d.pris > 0 && d.niva <= 4) lager(id); };
+  const valv = () => { if(S.kop._valv) return; S.kop._valv = 1; S.mynt += Math.round(ipsKop() * 3600 * 48);   // två dygns intäkt = ungefär vad en nivå kostar
+    S.gratisAnst++; for(const [id, d] of Object.entries(SAKER)) if(d.typ === 'dekor' && d.pris > 0 && d.niva <= 4) lager(id); };
   switch(k){
     case 'popcorn': S.bilj += 40; break;
     case 'startpaket': if(S.kop.startpaket) return false; S.mynt += 15000; S.bilj += 50; lager('guldpop'); S.affischer[FORSTA.id] = 1; break;

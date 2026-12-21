@@ -55,7 +55,9 @@ const srv = http.createServer((q, s) => { const f = path.join(SPEL, decodeURICom
     for (const f of fs.readdirSync(mapp)) if (f.startsWith('iphone69-')) fs.unlinkSync(path.join(mapp, f));
     let n = 0; const bild = async (vanta) => { await pg.waitForTimeout(vanta); n++; await pg.screenshot({ path: path.join(mapp, `iphone69-${n}.png`) }); };
     // låt biografen gå en stund så att publiken sitter i salongerna och köar i lobbyn
-    await ev(() => { const W = window.SPEL; W.spola(45); W.X().ko.length = 0; W.stang(); W.X().fira = null; W.X().cam.y = -99999; });
+    // spola tills den översta salongen visar film för fullsatt salong, så att första bilden har publik
+    await ev(() => { const W = window.SPEL, R = W.R(); W.spola(45); for(let i = 0; i < 240; i++){ const r = R.sal[R.sal.length - 1], alla = r.plats.flat(), sitter = alla.filter(a => a && a.lage === 'sitter').length; if(r.lage === 'film' && sitter >= alla.length * 0.8) break; W.spola(0.5); }
+      W.X().ko.length = 0; W.stang(); W.X().fira = null; W.X().cam.y = -99999; });
     await pg.waitForTimeout(2500); await stang();
     await bild(200);                                                                                       // 1 salongen högst upp
     await ev(() => { window.SPEL.X().cam.y = 99999; }); await pg.waitForTimeout(1200); await stang(); await bild(300);   // 2 lobbyn
