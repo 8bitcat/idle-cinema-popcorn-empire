@@ -1,0 +1,172 @@
+{
+ "biljett": {
+  "modell": "stabilityai/stable-audio-open-1.0",
+  "prompt": "A paper cinema ticket being torn off a roll with a quick crisp rip and a tiny stamp thunk, short, close up foley, isolated",
+  "negativ": "low quality, music, melody, speech, voice, talking, singing, distorted, muffled",
+  "sek": 1,
+  "steg": 120,
+  "frön": {
+   "1-3": 12550
+  }
+ },
+ "pling": {
+  "modell": "stabilityai/stable-audio-open-1.0",
+  "prompt": "A single soft notification ping, one bright clear glockenspiel note with a short gentle ring, cute mobile game, isolated",
+  "negativ": "low quality, speech, voice, talking, singing, vocals, choir, distorted, muffled, out of tune",
+  "sek": 2,
+  "steg": 120,
+  "frön": {
+   "1-3": 11066
+  }
+ },
+ "oj": {
+  "modell": "stabilityai/stable-audio-open-1.0",
+  "prompt": "A tiny sad oh no blip, two short soft descending chiptune bloops, cute and harmless, not a voice, cozy video game, isolated",
+  "negativ": "low quality, speech, voice, talking, singing, vocals, choir, distorted, muffled, out of tune",
+  "sek": 1,
+  "steg": 120,
+  "frön": {
+   "1-3": 8819
+  }
+ },
+ "popcorn": {
+  "modell": "stabilityai/stable-audio-open-1.0",
+  "prompt": "Popcorn kernels popping in a hot popcorn machine kettle, a quick burst of crisp light pops, short, close up foley, isolated",
+  "negativ": "low quality, music, melody, speech, voice, talking, singing, distorted, muffled",
+  "sek": 2,
+  "steg": 120,
+  "frön": {
+   "1-3": 12683
+  }
+ },
+ "gong": {
+  "modell": "stabilityai/stable-audio-open-1.0",
+  "prompt": "A warm soft gong struck once with a gentle shimmering ring, the show is about to start in an old cinema, short, isolated",
+  "negativ": "low quality, speech, voice, talking, singing, vocals, choir, distorted, muffled, out of tune",
+  "sek": 3,
+  "steg": 120,
+  "frön": {
+   "1-3": 10289
+  }
+ },
+ "projektor": {
+  "modell": "stabilityai/stable-audio-open-1.0",
+  "prompt": "An old film projector starting to run: a soft mechanical whirr with a gentle rhythmic clicking of the film reel, short, close up foley",
+  "negativ": "low quality, music, melody, speech, voice, talking, singing, distorted, muffled",
+  "sek": 2,
+  "steg": 120,
+  "frön": {
+   "1-3": 14244
+  }
+ },
+ "skratt": {
+  "modell": "stabilityai/stable-audio-open-1.0",
+  "prompt": "A small friendly cinema audience laughing together warmly at a funny scene, short burst of happy laughter, indoor, not too loud",
+  "negativ": "low quality, music, melody, singing, words, distorted, muffled, noise hiss, scary, horror",
+  "sek": 2,
+  "steg": 120,
+  "frön": {
+   "1-3": 11955
+  }
+ },
+ "jubel": {
+  "modell": "stabilityai/stable-audio-open-1.0",
+  "prompt": "A small cinema audience cheering and applauding happily after a movie ends, short warm applause with a few cheers, indoor",
+  "negativ": "low quality, music, melody, singing, words, distorted, muffled, noise hiss, scary, horror",
+  "sek": 3,
+  "steg": 120,
+  "frön": {
+   "1-3": 11010
+  }
+ },
+ "flamt": {
+  "modell": "stabilityai/stable-audio-open-1.0",
+  "prompt": "A small cinema audience gasping together in surprise, a short soft ooh gasp, harmless and playful, indoor",
+  "negativ": "low quality, music, melody, singing, distorted, muffled, noise hiss, scream, crying, crowd",
+  "sek": 1,
+  "steg": 120,
+  "frön": {
+   "1-3": 11024
+  }
+ },
+ "bygg": {
+  "modell": "stabilityai/stable-audio-open-1.0",
+  "prompt": "Placing a heavy cushioned cinema seat row on a carpeted floor: a soft padded thud followed by a small wooden knock, short, cheerful, close up foley, isolated",
+  "negativ": "low quality, music, melody, speech, voice, talking, singing, distorted, muffled",
+  "sek": 2,
+  "steg": 120,
+  "frön": {
+   "1-3": 10275
+  }
+ },
+ "stad": {
+  "modell": "stabilityai/stable-audio-open-1.0",
+  "prompt": "A soft broom sweeping popcorn off a carpet with a quick dustpan scrape, light and short, close up foley, isolated",
+  "negativ": "low quality, music, melody, speech, voice, talking, singing, distorted, muffled",
+  "sek": 2,
+  "steg": 120,
+  "frön": {
+   "1-3": 10296
+  }
+ },
+ "mynt": {
+  "modell": "stabilityai/stable-audio-open-1.0",
+  "prompt": "A single gold coin picked up with a bright metallic clink and short jingle, close up foley",
+  "negativ": "low quality, music, melody, speech, voice, talking, singing, distorted, muffled",
+  "sek": 1,
+  "steg": 120,
+  "frön": {
+   "1-3": 10492
+  }
+ },
+ "kassa": {
+  "modell": "stabilityai/stable-audio-open-1.0",
+  "prompt": "A vintage brass cash register at a cinema box office ringing: a bright bell ding, the drawer sliding open with coins jingling, close up foley",
+  "negativ": "low quality, music, melody, speech, voice, talking, singing, distorted, muffled",
+  "sek": 2,
+  "steg": 120,
+  "frön": {
+   "1-3": 11017
+  }
+ },
+ "kop": {
+  "modell": "stabilityai/stable-audio-open-1.0",
+  "prompt": "Short happy purchase chime, two bright rising vibraphone notes with a light coin sparkle, cheerful, video game, isolated",
+  "negativ": "low quality, speech, voice, talking, singing, vocals, choir, distorted, muffled, out of tune",
+  "sek": 2,
+  "steg": 120,
+  "frön": {
+   "1-3": 9610
+  }
+ },
+ "gava": {
+  "modell": "stabilityai/stable-audio-open-1.0",
+  "prompt": "A small gift box being opened: paper rustle and a bright magical glockenspiel sparkle rising, present unwrapped, video game, isolated",
+  "negativ": "low quality, speech, voice, talking, singing, vocals, distorted, muffled, scary, horror, dark",
+  "sek": 2,
+  "steg": 120,
+  "frön": {
+   "1-3": 10205
+  }
+ },
+ "klick": {
+  "modell": "stabilityai/stable-audio-open-1.0",
+  "prompt": "A single soft short tap, a fingertip clicking a small rounded button, crisp tiny click, close up, isolated",
+  "negativ": "low quality, music, melody, speech, voice, talking, singing, distorted, muffled, noise hiss, reverb tail",
+  "sek": 1,
+  "steg": 120,
+  "frön": {
+   "1-3": 10982
+  }
+ },
+ "fanfar": {
+  "modell": "stabilityai/stable-audio-open-1.0",
+  "prompt": "Short cheerful level up fanfare jingle, bright jazzy trumpets and vibraphone playing a quick rising happy melody ending on a major chord, a grand cinema opening, video game",
+  "negativ": "low quality, speech, voice, talking, singing, vocals, choir, distorted, muffled, out of tune",
+  "sek": 3,
+  "steg": 120,
+  "frön": {
+   "1-3": 11654
+  }
+ }
+}

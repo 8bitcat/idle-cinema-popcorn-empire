@@ -1,0 +1,31 @@
+{
+ "sfx": {
+  "biljett": "1",
+  "bygg": "3",
+  "fanfar": "3",
+  "flamt": "2",
+  "gava": "3",
+  "gong": "1",
+  "jubel": "2",
+  "kassa": "1",
+  "klick": "1",
+  "kop": "2",
+  "mynt": "2",
+  "oj": "3",
+  "pling": "2",
+  "popcorn": "3",
+  "projektor": "1",
+  "skratt": "1",
+  "stad": "2"
+ },
+ "musik": {
+  "lobby": {
+   "variant": "1",
+   "fran_s": 0.19,
+   "till_s": 66.19,
+   "som": 0.934,
+   "sek": 66.0,
+   "byte": 1081355
+  }
+ }
+}

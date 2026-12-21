@@ -4,21 +4,21 @@
   },
   "sfx": {
     "biljett": "sfx/biljett.m4a",
-    "pling": "sfx/pling.m4a",
+    "bygg": "sfx/bygg.m4a",
+    "fanfar": "sfx/fanfar.m4a",
+    "gava": "sfx/gava.m4a",
+    "kassa": "sfx/kassa.m4a",
+    "klick": "sfx/klick.m4a",
+    "kop": "sfx/kop.m4a",
+    "mynt": "sfx/mynt.m4a",
     "oj": "sfx/oj.m4a",
+    "pling": "sfx/pling.m4a",
+    "stad": "sfx/stad.m4a",
     "popcorn": "sfx/popcorn.m4a",
     "gong": "sfx/gong.m4a",
     "projektor": "sfx/projektor.m4a",
     "skratt": "sfx/skratt.m4a",
     "jubel": "sfx/jubel.m4a",
-    "flamt": "sfx/flamt.m4a",
-    "bygg": "sfx/bygg.m4a",
-    "stad": "sfx/stad.m4a",
-    "mynt": "sfx/mynt.m4a",
-    "kassa": "sfx/kassa.m4a",
-    "kop": "sfx/kop.m4a",
-    "gava": "sfx/gava.m4a",
-    "klick": "sfx/klick.m4a",
-    "fanfar": "sfx/fanfar.m4a"
+    "flamt": "sfx/flamt.m4a"
   }
 }

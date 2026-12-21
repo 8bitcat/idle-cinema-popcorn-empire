@@ -1,0 +1,461 @@
+{
+ "biljett_1": {
+  "sek": 0.23,
+  "raw_topp": 0.959,
+  "raw_rms_db": -30.4,
+  "centroid_hz": 6046,
+  "anslag": 1,
+  "tyst_andel": 0.17,
+  "poang": -0.18
+ },
+ "biljett_2": {
+  "sek": 0.16,
+  "raw_topp": 0.943,
+  "raw_rms_db": -28.7,
+  "centroid_hz": 6018,
+  "anslag": 2,
+  "tyst_andel": 0.19,
+  "poang": -0.27
+ },
+ "biljett_3": {
+  "sek": 0.24,
+  "raw_topp": 1.496,
+  "raw_rms_db": -26.7,
+  "centroid_hz": 5969,
+  "anslag": 3,
+  "tyst_andel": 0.42,
+  "poang": -0.67
+ },
+ "bygg_1": {
+  "sek": 0.46,
+  "raw_topp": 0.816,
+  "raw_rms_db": -28.9,
+  "centroid_hz": 67,
+  "anslag": 1,
+  "tyst_andel": 0.39,
+  "poang": -0.62
+ },
+ "bygg_2": {
+  "sek": 0.36,
+  "raw_topp": 1.05,
+  "raw_rms_db": -20.5,
+  "centroid_hz": 71,
+  "anslag": 0,
+  "tyst_andel": 0.36,
+  "poang": -0.71
+ },
+ "bygg_3": {
+  "sek": 0.48,
+  "raw_topp": 0.814,
+  "raw_rms_db": -23.4,
+  "centroid_hz": 87,
+  "anslag": 2,
+  "tyst_andel": 0.31,
+  "poang": -0.45
+ },
+ "fanfar_1": {
+  "sek": 2.02,
+  "raw_topp": 0.842,
+  "raw_rms_db": -18.8,
+  "centroid_hz": 1989,
+  "anslag": 0,
+  "tyst_andel": 0.06,
+  "poang": 0.27
+ },
+ "fanfar_2": {
+  "sek": 1.55,
+  "raw_topp": 0.794,
+  "raw_rms_db": -20.5,
+  "centroid_hz": 1954,
+  "anslag": 0,
+  "tyst_andel": 0.12,
+  "poang": 0.06
+ },
+ "fanfar_3": {
+  "sek": 2.36,
+  "raw_topp": 0.961,
+  "raw_rms_db": -21.0,
+  "centroid_hz": 2258,
+  "anslag": 0,
+  "tyst_andel": 0.06,
+  "poang": 0.33
+ },
+ "flamt_1": {
+  "sek": 0.49,
+  "raw_topp": 0.611,
+  "raw_rms_db": -23.3,
+  "centroid_hz": 1059,
+  "anslag": 0,
+  "tyst_andel": 0.55,
+  "poang": -0.86
+ },
+ "flamt_2": {
+  "sek": 0.3,
+  "raw_topp": 1.056,
+  "raw_rms_db": -17.8,
+  "centroid_hz": 1647,
+  "anslag": 0,
+  "tyst_andel": 0.23,
+  "poang": -0.31
+ },
+ "flamt_3": {
+  "sek": 0.54,
+  "raw_topp": 0.998,
+  "raw_rms_db": -19.7,
+  "centroid_hz": 779,
+  "anslag": 0,
+  "tyst_andel": 0.35,
+  "poang": -0.43
+ },
+ "gava_1": {
+  "sek": 1.18,
+  "raw_topp": 1.289,
+  "raw_rms_db": -23.4,
+  "centroid_hz": 1822,
+  "anslag": 0,
+  "tyst_andel": 0.37,
+  "poang": -0.32
+ },
+ "gava_2": {
+  "sek": 1.23,
+  "raw_topp": 0.775,
+  "raw_rms_db": -25.0,
+  "centroid_hz": 1667,
+  "anslag": 0,
+  "tyst_andel": 0.35,
+  "poang": -0.26
+ },
+ "gava_3": {
+  "sek": 1.13,
+  "raw_topp": 0.782,
+  "raw_rms_db": -25.6,
+  "centroid_hz": 2841,
+  "anslag": 0,
+  "tyst_andel": 0.24,
+  "poang": -0.08
+ },
+ "gong_1": {
+  "sek": 1.06,
+  "raw_topp": 0.757,
+  "raw_rms_db": -26.6,
+  "centroid_hz": 1342,
+  "anslag": 0,
+  "tyst_andel": 0.45,
+  "poang": -0.7
+ },
+ "gong_2": {
+  "sek": 2.6,
+  "raw_topp": 0.041,
+  "raw_rms_db": -56.4,
+  "centroid_hz": 975,
+  "anslag": 0,
+  "tyst_andel": 0.2,
+  "poang": -9.9
+ },
+ "gong_3": {
+  "sek": 1.96,
+  "raw_topp": 0.119,
+  "raw_rms_db": -47.0,
+  "centroid_hz": 1636,
+  "anslag": 0,
+  "tyst_andel": 0.36,
+  "poang": -10.34
+ },
+ "jubel_1": {
+  "sek": 2.42,
+  "raw_topp": 0.667,
+  "raw_rms_db": -20.1,
+  "centroid_hz": 1217,
+  "anslag": 8,
+  "tyst_andel": 0.05,
+  "poang": 0.37
+ },
+ "jubel_2": {
+  "sek": 2.6,
+  "raw_topp": 1.494,
+  "raw_rms_db": -21.7,
+  "centroid_hz": 1669,
+  "anslag": 33,
+  "tyst_andel": 0.03,
+  "poang": 0.44
+ },
+ "jubel_3": {
+  "sek": 2.55,
+  "raw_topp": 1.395,
+  "raw_rms_db": -22.0,
+  "centroid_hz": 1881,
+  "anslag": 18,
+  "tyst_andel": 0.04,
+  "poang": 0.41
+ },
+ "kassa_1": {
+  "sek": 1.2,
+  "raw_topp": 1.121,
+  "raw_rms_db": -27.8,
+  "centroid_hz": 2132,
+  "anslag": 2,
+  "tyst_andel": 0.07,
+  "poang": 0.36
+ },
+ "kassa_2": {
+  "sek": 1.2,
+  "raw_topp": 1.143,
+  "raw_rms_db": -20.7,
+  "centroid_hz": 2803,
+  "anslag": 3,
+  "tyst_andel": 0.47,
+  "poang": -0.44
+ },
+ "kassa_3": {
+  "sek": 1.2,
+  "raw_topp": 1.169,
+  "raw_rms_db": -24.0,
+  "centroid_hz": 3401,
+  "anslag": 3,
+  "tyst_andel": 0.11,
+  "poang": 0.28
+ },
+ "klick_1": {
+  "sek": 0.04,
+  "raw_topp": 1.206,
+  "raw_rms_db": -31.2,
+  "centroid_hz": 3303,
+  "anslag": 0,
+  "tyst_andel": 0.0,
+  "poang": 0.13
+ },
+ "klick_2": {
+  "sek": 0.02,
+  "raw_topp": 0.061,
+  "raw_rms_db": -53.6,
+  "centroid_hz": 2019,
+  "anslag": 0,
+  "tyst_andel": 0.0,
+  "poang": -9.96
+ },
+ "klick_3": {
+  "sek": 0.08,
+  "raw_topp": 0.674,
+  "raw_rms_db": -37.3,
+  "centroid_hz": 4037,
+  "anslag": 0,
+  "tyst_andel": 0.25,
+  "poang": -0.23
+ },
+ "kop_1": {
+  "sek": 0.77,
+  "raw_topp": 1.222,
+  "raw_rms_db": -25.4,
+  "centroid_hz": 3500,
+  "anslag": 0,
+  "tyst_andel": 0.22,
+  "poang": -0.01
+ },
+ "kop_2": {
+  "sek": 0.9,
+  "raw_topp": 1.118,
+  "raw_rms_db": -19.3,
+  "centroid_hz": 2576,
+  "anslag": 0,
+  "tyst_andel": 0.08,
+  "poang": 0.34
+ },
+ "kop_3": {
+  "sek": 0.81,
+  "raw_topp": 0.935,
+  "raw_rms_db": -23.8,
+  "centroid_hz": 1843,
+  "anslag": 0,
+  "tyst_andel": 0.25,
+  "poang": -0.05
+ },
+ "mynt_1": {
+  "sek": 0.23,
+  "raw_topp": 0.73,
+  "raw_rms_db": -43.0,
+  "centroid_hz": 10810,
+  "anslag": 1,
+  "tyst_andel": 0.22,
+  "poang": -0.25
+ },
+ "mynt_2": {
+  "sek": 0.6,
+  "raw_topp": 0.492,
+  "raw_rms_db": -39.5,
+  "centroid_hz": 9690,
+  "anslag": 2,
+  "tyst_andel": 0.05,
+  "poang": 0.4
+ },
+ "mynt_3": {
+  "sek": 0.6,
+  "raw_topp": 1.174,
+  "raw_rms_db": -32.1,
+  "centroid_hz": 9595,
+  "anslag": 7,
+  "tyst_andel": 0.38,
+  "poang": -0.26
+ },
+ "oj_1": {
+  "sek": 0.11,
+  "raw_topp": 0.509,
+  "raw_rms_db": -25.4,
+  "centroid_hz": 1011,
+  "anslag": 0,
+  "tyst_andel": 0.09,
+  "poang": -0.37
+ },
+ "oj_2": {
+  "sek": 0.05,
+  "raw_topp": 0.712,
+  "raw_rms_db": -25.1,
+  "centroid_hz": 915,
+  "anslag": 0,
+  "tyst_andel": 0.0,
+  "poang": -0.41
+ },
+ "oj_3": {
+  "sek": 0.17,
+  "raw_topp": 0.495,
+  "raw_rms_db": -26.6,
+  "centroid_hz": 1898,
+  "anslag": 0,
+  "tyst_andel": 0.12,
+  "poang": -0.21
+ },
+ "pling_1": {
+  "sek": 0.73,
+  "raw_topp": 0.927,
+  "raw_rms_db": -23.6,
+  "centroid_hz": 2637,
+  "anslag": 0,
+  "tyst_andel": 0.12,
+  "poang": 0.06
+ },
+ "pling_2": {
+  "sek": 0.78,
+  "raw_topp": 0.149,
+  "raw_rms_db": -34.4,
+  "centroid_hz": 2637,
+  "anslag": 0,
+  "tyst_andel": 0.12,
+  "poang": 0.09
+ },
+ "pling_3": {
+  "sek": 0.71,
+  "raw_topp": 0.438,
+  "raw_rms_db": -28.0,
+  "centroid_hz": 2651,
+  "anslag": 0,
+  "tyst_andel": 0.13,
+  "poang": 0.04
+ },
+ "popcorn_1": {
+  "sek": 0.21,
+  "raw_topp": 1.437,
+  "raw_rms_db": -27.0,
+  "centroid_hz": 1803,
+  "anslag": 0,
+  "tyst_andel": 0.48,
+  "poang": -1.46
+ },
+ "popcorn_2": {
+  "sek": 0.27,
+  "raw_topp": 2.037,
+  "raw_rms_db": -26.8,
+  "centroid_hz": 3580,
+  "anslag": 1,
+  "tyst_andel": 0.74,
+  "poang": -1.77
+ },
+ "popcorn_3": {
+  "sek": 0.42,
+  "raw_topp": 1.42,
+  "raw_rms_db": -28.4,
+  "centroid_hz": 2654,
+  "anslag": 0,
+  "tyst_andel": 0.62,
+  "poang": -1.09
+ },
+ "projektor_1": {
+  "sek": 1.6,
+  "raw_topp": 0.99,
+  "raw_rms_db": -25.3,
+  "centroid_hz": 5931,
+  "anslag": 48,
+  "tyst_andel": 0.01,
+  "poang": 0.48
+ },
+ "projektor_2": {
+  "sek": 1.6,
+  "raw_topp": 0.685,
+  "raw_rms_db": -23.3,
+  "centroid_hz": 5457,
+  "anslag": 39,
+  "tyst_andel": 0.01,
+  "poang": 0.48
+ },
+ "projektor_3": {
+  "sek": 1.6,
+  "raw_topp": 0.983,
+  "raw_rms_db": -32.0,
+  "centroid_hz": 5222,
+  "anslag": 24,
+  "tyst_andel": 0.04,
+  "poang": 0.42
+ },
+ "skratt_1": {
+  "sek": 1.04,
+  "raw_topp": 0.848,
+  "raw_rms_db": -23.1,
+  "centroid_hz": 1226,
+  "anslag": 5,
+  "tyst_andel": 0.09,
+  "poang": 0.11
+ },
+ "skratt_2": {
+  "sek": 1.6,
+  "raw_topp": 0.565,
+  "raw_rms_db": -23.6,
+  "centroid_hz": 856,
+  "anslag": 9,
+  "tyst_andel": 0.25,
+  "poang": -0.06
+ },
+ "skratt_3": {
+  "sek": 1.19,
+  "raw_topp": 0.391,
+  "raw_rms_db": -27.6,
+  "centroid_hz": 936,
+  "anslag": 3,
+  "tyst_andel": 0.17,
+  "poang": -0.01
+ },
+ "stad_1": {
+  "sek": 1.0,
+  "raw_topp": 0.049,
+  "raw_rms_db": -51.9,
+  "centroid_hz": 5942,
+  "anslag": 0,
+  "tyst_andel": 0.21,
+  "poang": -10.0
+ },
+ "stad_2": {
+  "sek": 0.86,
+  "raw_topp": 0.31,
+  "raw_rms_db": -39.2,
+  "centroid_hz": 5190,
+  "anslag": 2,
+  "tyst_andel": 0.08,
+  "poang": 0.2
+ },
+ "stad_3": {
+  "sek": 0.38,
+  "raw_topp": 0.207,
+  "raw_rms_db": -41.7,
+  "centroid_hz": 7489,
+  "anslag": 0,
+  "tyst_andel": 0.29,
+  "poang": -0.48
+ }
+}
