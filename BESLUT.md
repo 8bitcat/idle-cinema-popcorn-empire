@@ -76,3 +76,16 @@ Mätt med `node spel/testa.cjs --snabb --lang sv|de|fi` (390×844 och 430×932, 
 - K25 ✓ Prickar på Gåva, Bygg (nytt att bygga), Film (ny affisch) och Butik (erbjudande).
 - K26 ✓ Notisfrågan är en egen ruta direkt efter guiden: «påminna dig när kvällens premiär börjar kl. 18, och när kassaskåpet är fullt?». iPhones egen ruta kommer först efter «Ja tack». **Rättat:** betygsfrågan efter nivå och guldduk gick förbi kön och kunde hamna på en ruta i kön. Nu går den via samma kontroll.
 - K27 ✓ Varje App Store-bild har en rubrik, och bild 1 visar kärnmomentet (a6fc250, 4fc0871).
+
+## Avbockning före inskick: APPLE-FEL.md och de tio grundreglerna, 2026-12-21
+- A (uppladdningsfel): inskickskoll.py i bygget gav 0 fel och 0 varningar (bygge 1, bara iPhone, SDK 27.2, push i profilen). Bygge 1 VALID.
+- 2.3.7 prisord: inga i undertitel, reklamtext, nyckelord eller köpens namn och beskrivningar på 15 språk (skript-sökning 23:35). «Gratis» står bara i spelet som pris på saker för 0 mynt.
+- 2.3.10 varumärken: inga. Alla filmer, titlar och affischer är påhittade, och skärmbilderna visar bara biografen.
+- 2.1(a): spelet startar utan nät. Fler spel har en inbyggd reservlista och servern anropas i bakgrunden.
+- 2.1 ATT: spelet använder inte ATT (ingen spårning, stats8 är anonym).
+- 2.3.3 skärmbilder: fem bilder ur riktigt spel med rubrik (K27) på 15 språk, COMPLETE i ASC.
+- 3.1.1: de sju köpen skickas som inAppPurchaseVersion i samma inskick som 1.0 (asc-app.mjs skicka), till spelets butikspriser ($0.99–19.99).
+- 4.3(a): likhetskoll högst 19 % (gränsen 30 %). Spelet är skrivet nytt, butikstexten och köpnamnen är egna.
+- Ljudfällan (status 0): ljud.js godtar `r.status === 0`.
+- Kina otillgänglig, TestFlight bara ACCOUNT_HOLDER, inga framhävda köp, ingen Game Center, ingen iPad.
+- Grundregler: 0 15 språk ✓ · 1 egna menyer (sammet, filmremsor, biljettknappar) ✓ · 1b Drömgården-stilen ✓ · 1c guiden i sex steg med riktiga tryck på 15 språk ✓ · 2 korta vägar (fyra flikar, kassan på startskärmen) ✓ · 3 musik och ljud från lokal AI (ACE-Step + Stable Audio) ✓ · 4 lokala notiser (kassaskåpet, premiären kl. 18, gåvan) ✓ · 5 servernotiser via cinema.8bitcat.io ✓ · 6 progression (Nivå x/10 med stapel) ✓ · 7 sju köp i 1.0 ✓ · 8 betygsfrågan i glada ögonblick ✓ · 9 Fler spel via flerspel8 ✓ · 10 stats8 + App Privacy ✓ · G2 startpaket från pass 3 i 72 h ✓ · G3 $0.99 och $19.99 ✓.
