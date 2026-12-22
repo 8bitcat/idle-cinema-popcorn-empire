@@ -345,6 +345,8 @@
  "Coins worth about two hours of income.": "Mynt som motsvarar ungefär två timmars intäkter.",
  "Popcorn Bucket": "Popcornhink",
  "40 golden tickets for decor and for swapping into coins.": "40 guldbiljetter till dekor och till att växla mot mynt.",
+ "Premiere Night": "Premiärkväll",
+ "One hour of double stars. Start it whenever you like.": "En timme med dubbla stjärnor. Starta den när du vill.",
  "Build a little corner cinema into a premiere palace with me in Idle Cinema: Popcorn Empire!": "Bygg en liten kvartersbio till ett premiärpalats med mig i Idle Cinema: Popcorn Empire!",
  "My friend code: {0}": "Min kompiskod: {0}",
  "The safe is full – {0} coins are waiting at the box office.": "Kassaskåpet är fullt – {0} mynt väntar i biljettkassan.",
@@ -411,5 +413,13 @@
  "Trailer": "Trailer",
  "Coming soon": "Snart på bio",
  "Thanks for watching!": "Tack för att du tittade!",
- "Trailers left today: {0}": "Trailers kvar i dag: {0}"
+ "Trailers left today: {0}": "Trailers kvar i dag: {0}",
+ "Double stars for one hour!": "Dubbla stjärnor i en timme!",
+ "Double stars now: {0} left. In stock: {1}": "Dubbla stjärnor nu: {0} kvar. I lager: {1}",
+ "Ready to start: one hour of double stars. In stock: {0}": "Redo att starta: en timme med dubbla stjärnor. I lager: {0}",
+ "On now": "Pågår",
+ "Start": "Starta",
+ "Your hour of double stars is waiting. Start it now, or later from the shop.": "Din timme med dubbla stjärnor väntar. Starta den nu, eller senare från butiken.",
+ "Later": "Senare",
+ "Start now": "Starta nu"
 }

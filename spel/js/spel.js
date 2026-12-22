@@ -40,7 +40,7 @@ X.forstaPass = S().sessioner === 0;
 
 // ---------- köpen, statistiken och notiserna ----------
 const hStat = (n, f) => PL.h(n, f);
-PL.kopKopplingar({ ge: (k) => VA.geKop(k), harTx: (id) => S().tx.includes(id), sparaTx: (id) => { S().tx.push(id); if(S().tx.length > 200) S().tx.shift(); VA.spara(); }, agt: (k) => VA.kopt(k) || !!S().kop[k] });
+PL.kopKopplingar({ ge: (k) => IN.geKop(k) || VA.geKop(k), harTx: (id) => S().tx.includes(id), sparaTx: (id) => { S().tx.push(id); if(S().tx.length > 200) S().tx.shift(); VA.spara(); }, agt: (k) => VA.kopt(k) || !!S().kop[k] });
 function gladtOgonblick(varfor){ if(X.modal || X.ko.length || !S().guide.klar) return; PL.gladtOgonblick(varfor, S().speldagar); }
 A.kop = async (k, plats) => {
   const r = await PL.kop(k, plats);
@@ -541,7 +541,7 @@ function rita(dt){
   ritaVarld();
   if(zl){ g.restore(); for(let i = kn0; i < KN.length; i++){ const k = KN[i]; k.x = zl.cx + (k.x - zl.px) * zl.k; k.y = zl.cy + (k.y - zl.py) * zl.k; k.w *= zl.k; k.h *= zl.k; } }
   for(const k of X.konf) rekt(k.x, k.y, k.s, k.s, k.c);   // K5: konfettin ligger över biografen men under räknarna och rutorna
-  UI.lager = 1; ritaHud(); ritaTips(); ritaDragTips(); ritaPlacering();
+  UI.lager = 1; ritaHud(); IN.hudEfter(); ritaTips(); ritaDragTips(); ritaPlacering();
   ritaFlyg(true); ritaRuta(dt); ritaGuide(); ritaOverst(dt); ritaRubrik();
 }
 function bild(nu){ const dt = Math.min(0.1, (nu - sist) / 1000); sist = nu; uppdatera(dt); rita(dt); requestAnimationFrame(bild); }

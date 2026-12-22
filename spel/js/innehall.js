@@ -6,6 +6,7 @@ import { L, LANG } from './i18n.js';
 import * as G from './grafik.js';
 import * as D from './data.js';
 import * as VA from './varld.js';
+import * as PL from './plattform.js';
 import { R, KROK, UT } from './varld.js';
 import { g, V, C, r2, fmt, text, textIk, stycke, rit, rekt, ik, ikL, biljett, papper, stapel, prick, knapp, yta, nedtryckt, A, X } from './ui.js';
 import { rad, lista, prisKnapp, lasText, tidLang } from './rutor.js';
@@ -381,3 +382,47 @@ RUTOR.trailer = { h: () => 58 + 322, titel: () => L(['Trailer', 'Trailer']), pau
     if(!klar) knapp('trailerHoppa', x + r2(w / 2) - 90, y + ph + 70, 180, 44, L(['Skip', 'Hoppa ur']), () => { A.hStat?.('trailer_hoppa', { plats: m.plats }); A.stang(); }, { farg: 'gradde', size: 14 });
     else knapp('belonOk', x + r2(w / 2) - 100, y + ph + 68, 200, 48, L(['Continue', 'Fortsätt']), () => { if(m.allt) m.under = null; A.stang(); }, { farg: 'gron', size: 15 });
   } };
+
+// ======================= p4: köpet «Premiärkväll» =======================
+// Ett förbrukningsköp ($1.99) som läggs i ett lager. Spelaren startar timmen med dubbla stjärnor när hen vill, från
+// butiken eller direkt i tack-rutan. Raden syns först när App Store har svarat med priset (eller ?testkop=1), eller när
+// spelaren redan har ett i lager eller en timme igång. Fler köp läggs på varandra: en ny start förlänger med en timme.
+const PK_TID = 3600e3;
+const pk = () => { const s = S(); if(!s.premKv) s.premKv = { lager: 0, slut: 0 }; return s.premKv; };
+export const premKvKvar = () => Math.max(0, pk().slut - Date.now());
+export const premKvAktiv = () => premKvKvar() > 0;
+KROK.stj = () => premKvAktiv() ? 2 : 1;
+export const visaPremKv = () => S().guide.klar && (PL.laddad('premiarkvall') || pk().lager > 0 || premKvAktiv());
+export function geKop(k){ if(k !== 'premiarkvall') return false; pk().lager++; VA.spara(); return true; }
+export function startaPremKv(){
+  const p = pk(); if(p.lager <= 0) return false;
+  p.lager--; p.slut = Math.max(Date.now(), p.slut) + PK_TID; VA.spara();
+  A.ljud?.('fanfar'); A.konfetti?.(V.W / 2, V.H * 0.4, 50); A.toast(L(['Double stars for one hour!', 'Dubbla stjärnor i en timme!']));
+  A.hStat?.('premiarkvall_start', { niva: S().niva + 1, plats: p.lager > 0 ? 'fler' : 'sista' }); return true;
+}
+// texten i butiksraden (rutor.js räknar radens höjd på samma text)
+export const radText = () => premKvAktiv() ? L(['Double stars now: {0} left. In stock: {1}', 'Dubbla stjärnor nu: {0} kvar. I lager: {1}'], tidLang(premKvKvar() / 1000), pk().lager)
+  : pk().lager > 0 ? L(['Ready to start: one hour of double stars. In stock: {0}', 'Redo att starta: en timme med dubbla stjärnor. I lager: {0}'], pk().lager) : L(PL.PRODUKTER.premiarkvall.text);
+export function butikRad(x, y, w, h, plats){
+  const p = pk(), start = p.lager > 0;
+  rad(x, y, w, { h, ik: 'klocka', namn: L(PL.PRODUKTER.premiarkvall.namn), text: radText(), vald: premKvAktiv(), knW: 96,
+    marke: premKvAktiv() ? L(['On now', 'Pågår']) : null,
+    kn: start ? { id: 'premkv-start', etikett: L(['Start', 'Starta']), farg: 'gron', fn: () => startaPremKv() } : { id: 'kop-premiarkvall', etikett: PL.prisText('premiarkvall'), farg: 'gron', fn: () => A.kop('premiarkvall', plats) } });
+}
+export function tackRita(m, x, y, w){
+  ik('klocka', x + w / 2 - 14, y + 4); text(L(PL.PRODUKTER.premiarkvall.namn), x + w / 2, y + 52, { size: 18, bold: true, farg: C.guldL, align: 'center', max: w });
+  stycke(L(['Your hour of double stars is waiting. Start it now, or later from the shop.', 'Din timme med dubbla stjärnor väntar. Starta den nu, eller senare från butiken.']), x + w / 2, y + 100, w - 16, { size: 13, farg: C.gradde, align: 'center', mitt: true, lh: 16 });
+  const bw = r2((w - 12) / 2);
+  knapp('premkv-sen', x, y + 150, bw, 50, L(['Later', 'Senare']), () => A.stang(), { farg: 'gradde', size: 15 });
+  knapp('premkv-nu', x + bw + 12, y + 150, bw, 50, L(['Start now', 'Starta nu']), () => { startaPremKv(); A.stang(); }, { farg: 'gron', size: 15 });
+}
+// bandet under målraden: ligger över premiärbandet medan timmen pågår (växlar med det när kvällens premiär också pågår)
+export function hudEfter(){
+  if(!premKvAktiv() || !S().guide.klar || (R.premiar && X.t % 8 < 4)) return;
+  const py = V.ST + 4 + 58 + 46 + r2(34 * (X.nastaA || 0));
+  const sk = (bx, by, bw, bh) => { rekt(bx + 2, by, bw - 4, bh, C.mork); rekt(bx, by + 2, bw, bh - 4, C.mork); rekt(bx + 2, by + 2, bw - 4, bh - 4, C.guld); rekt(bx + 2, by + 2, bw - 4, 2, C.guldL); rekt(bx + 4, by + 4, bw - 8, bh - 8, C.sammet); };
+  sk(6, py, V.W - 12, 22); ikL('stjarna', 12, py + 2);
+  const pw = textIk(['×2', { ik: 'stjarna' }, ' · ' + L(['{0} left', '{0} kvar'], tidLang(premKvKvar() / 1000))], V.W - 14, py + 11, { size: 11, bold: true, farg: C.guldL, align: 'right' });
+  text(L(PL.PRODUKTER.premiarkvall.namn), 36, py + 11, { size: 11, bold: true, farg: C.guldL, max: V.W - 58 - pw });
+}
+window.SPEL_IN.premKv = () => ({ ...pk(), aktiv: premKvAktiv(), kvar: premKvKvar() });

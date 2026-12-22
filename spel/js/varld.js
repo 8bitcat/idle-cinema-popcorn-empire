@@ -31,7 +31,7 @@ export const R = { folk: [], rum: [], sal: [], koer: new Map(), disk: new Map(),
 // spel.js hänger på ljud, flygande mynt och rutor här
 export const UT = { delmal(){}, ljud(){}, mynt(){}, stj(){}, prat(){}, affisch(){}, guldduk(){}, niva(){}, full(){}, damm(){}, glimt(){}, filmstart(){}, filmslut(){}, salt(){}, fullsatt(){} };
 // spår C1: innehall.js hänger på det nya innehållet här (salongsuppgraderingar m.m.)
-export const KROK = { salStj: () => 1, bilj: () => 1, film: () => null, hand(){}, vill(){}, slut(){}, steg(){}, bot(){} };
+export const KROK = { salStj: () => 1, stj: () => 1, bilj: () => 1, film: () => null, hand(){}, vill(){}, slut(){}, steg(){}, bot(){} };
 
 // ---------- mått ----------
 export const lobbyRader = () => 6 + (S.vanthall ? 2 : 0);
@@ -46,7 +46,7 @@ export const turbo = () => S.turbo > Date.now();
 export function trivsel(){ let t = 0; for(const s of S.saker) t += SAKER[s.id].triv || 0; return Math.min(60, t); }
 export function stjMult(){
   let m = 1 + trivsel() / 100; for(const r of S.rum) if(RUM[r]) m += RUM[r].stj / 100; if(S.vanthall) m += RUM.vanthall.stj / 100;
-  m *= 1 + PERSONAL.vakt.stj[pers('vakt')] / 100; if(kopt('rodamattan')) m *= 1.1; if(R.premiar) m *= S.niva >= 9 ? 3 : 2; return m;
+  m *= 1 + PERSONAL.vakt.stj[pers('vakt')] / 100; if(kopt('rodamattan')) m *= 1.1; if(R.premiar) m *= S.niva >= 9 ? 3 : 2; return m * KROK.stj();   // spår C1: Premiärkväll (p4)
 }
 const gulddukar = () => Object.keys(S.guldduk).length;
 export function biljettPris(i, kassaN = 1){

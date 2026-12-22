@@ -123,10 +123,11 @@ function byggRad(r, x, y, w){
 
 // ---------- Butiken ----------
 const KOPIKON = { popcorn: 'biljett', startpaket: 'gava', biljettsack: 'mynt', rodamattan: 'premiar', dubbelkassa: 'kassa', valv: 'kassaskap', premiar: 'stjarna' };
+KOPIKON.premiarkvall = 'klocka';   // p4: Premiärkväll (innehall.js)
 function butikRader(){ const s = S(), l = [];
   if(A.erbjAktivt()) l.push('startpaket');
   // u3: erbjudandet först, sedan det populäraste, myntköpen med vad de räcker till, och allt-köpet sist
-  l.push('dubbelkassa', 'biljettsack', 'rodamattan', 'popcorn'); if(s.niva >= 3 || VA.kopt('valv')) l.push('valv'); l.push('premiar'); return l; }
+  l.push('dubbelkassa', 'biljettsack', 'rodamattan', 'popcorn'); if(s.niva >= 3 || VA.kopt('valv')) l.push('valv'); if(IN.visaPremKv()) l.push('premiarkvall'); l.push('premiar'); return l; }
 // vad en summa mynt räcker till, i spelets egna saker: «Salong 2, Silverduk och mer» (tomt om inget går att bygga för den)
 const rtMinne = new Map();
 export function rackerTill(mynt){
@@ -139,12 +140,13 @@ export function rackerTill(mynt){
 // kassaskåpet: summan, vad den räcker till tillsammans med det spelaren redan har, och första steget att bygga för den
 function skapInfo(m){ const n = m.mynt * (m.dubbel ? 2 : 1), tot = S().mynt + n; return { n, rt: rackerTill(tot), steg: byggVal().find(a => a.pris <= tot) || null }; }
 const myntText = (mynt, annars) => { const rt = rackerTill(mynt); return rt ? L(['{0} coins: {1}.', '{0} mynt: {1}.'], fmt(mynt), rt) : annars; };
-const kopText = (k) => k === 'biljettsack' ? myntText(VA.sackMynt(), L(['{0} coins: about two hours of income.', '{0} mynt: ungefär två timmars intäkter.'], fmt(VA.sackMynt()))) // p5: Premiärpaketet säger också vad dess mynt räcker till
+const kopText = (k) => k === 'premiarkvall' ? IN.radText() : k === 'biljettsack' ? myntText(VA.sackMynt(), L(['{0} coins: about two hours of income.', '{0} mynt: ungefär två timmars intäkter.'], fmt(VA.sackMynt()))) // p5: Premiärpaketet säger också vad dess mynt räcker till
   : k === 'startpaket' && rackerTill(15000) ? L(['15,000 coins: {0}. Plus 50 golden tickets, a golden popcorn machine and a poster.', '15 000 mynt: {0}. Dessutom 50 guldbiljetter, en guldpopcornmaskin och en affisch.'], rackerTill(15000)) : L(PL.PRODUKTER[k].text);
 // raden blir högre när texten behöver tre rader (tyska och finska)
 const butikRadH = (k, w) => k === 'premiar' || k === 'startpaket' || rader(kopText(k), w - 152, 11).length > 2 ? 72 : 64;
 const agt = (k) => PL.PRODUKTER[k].once && (VA.kopt(k) || !!S().kop[k]);
 function butikRad(k, x, y, w, h, plats){
+  if(k === 'premiarkvall') return IN.butikRad(x, y, w, h, plats);   // p4: köpet sparas och startas när spelaren vill
   const p = PL.PRODUKTER[k], ager = agt(k); let marke = p.marke ? L(p.marke) : null;
   if(k === 'startpaket'){ const kvar = Math.max(1, Math.ceil((72 * 3600e3 - (Date.now() - S().erbj.start)) / 3600e3)); marke = L(['{0} h left', '{0} h kvar'], kvar); }
   rad(x, y, w, { h, ik: KOPIKON[k], namn: L(p.namn), text: kopText(k), marke, vald: k === 'premiar' || k === 'startpaket', knW: 96,
@@ -403,7 +405,8 @@ export const RUTOR = {
       knapp('belonOk', x + r2(w / 2) - 100, y + 146, 200, 50, m.knapp || L(['Continue', 'Fortsätt']), () => { A.stang(); m.fn?.(); }, { farg: 'gron', size: 15 });
     } },
   tack: { h: () => 58 + 230, titel: () => L(['Thank you!', 'Tack!']), kryss: false,
-    rita(m, x, y, w, h){ const p = PL.PRODUKTER[m.k], lager = Object.entries(S().lager).find(([, n]) => n > 0);
+    rita(m, x, y, w, h){ if(m.k === 'premiarkvall') return IN.tackRita(m, x, y, w, h);   // p4
+      const p = PL.PRODUKTER[m.k], lager = Object.entries(S().lager).find(([, n]) => n > 0);
       ik(KOPIKON[m.k], x + w / 2 - 14, y + 4); text(L(p.namn), x + w / 2, y + 52, { size: 18, bold: true, farg: C.guldL, align: 'center', max: w });
       stycke(kopText(m.k), x + w / 2, y + 100, w - 16, { size: 13, farg: C.gradde, align: 'center', mitt: true, lh: 16 });
       if(lager) knapp('tackStall', x + r2(w / 2) - 110, y + 150, 220, 50, L(['Place it now', 'Ställ ut nu']), () => A.placera(lager[0]), { farg: 'gron', ik: 'dekor', size: 15 });

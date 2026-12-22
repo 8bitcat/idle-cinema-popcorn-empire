@@ -117,6 +117,13 @@ async function kor(b, port, W, H, tot){
   await tryck(/^flik-butik$/, 500); await bild('butik-niva4');
   const but = await p.evaluate(() => { const X = window.SPEL.X(); return { scroll: X.modal && X.modal.scrollMax || 0, kop: window.SPEL.kn().filter(k => /^kop-|^aterstall$/.test(k.id)).map(k => k.id) }; });
   if(but.scroll > 0) fel.push('butiken måste bläddras (' + but.scroll + ' pt)'); if(!but.kop.includes('aterstall')) fel.push('Återställ köp syns inte i butiken');
+  // p4: Premiärkväll. Köpet läggs i lager; «Starta nu» startar timmen, «Senare» sparar den till butikens Starta-knapp
+  if(!but.kop.includes('kop-premiarkvall')) fel.push('Premiärkväll syns inte i butiken (testkop)');
+  await tryck(/^kop-premiarkvall$/, 1200); await bild('premiarkvall-tack'); await tryck(/^premkv-nu$/, 600);
+  { const pk = await p.evaluate(() => window.SPEL_IN.premKv()); if(!pk.aktiv || pk.lager !== 0 || pk.kvar < 3500e3) fel.push('Premiärkväll startade inte: ' + JSON.stringify(pk)); }
+  await stang(); await p.waitForTimeout(400); await bild('premiarkvall-hud');
+  await tryck(/^flik-butik$/, 500); await tryck(/^kop-premiarkvall$/, 1200); await tryck(/^premkv-sen$/, 500); await tryck(/^flik-butik$/, 500); await bild('premiarkvall-butik');
+  if(!(await kn()).some(k => k.id === 'premkv-start')) fel.push('Starta-knappen för Premiärkväll i lager syns inte');
   await stang(); await p.evaluate(() => { window.SPEL.X().cam.y = -99999; }); await p.waitForTimeout(600); await bild('spelet-overst');
 
   const rad = { storlek: `${W}×${H}`, bilder: n, matta, k1: [...k1.values()], k2: [...k2.values()], fel, tForst, tBelon, tGuide, efterGuide: efter, pass, butik: but.kop.length };
