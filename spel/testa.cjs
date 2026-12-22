@@ -90,7 +90,9 @@ async function kor(b, port, W, H, tot){
   const u = await p.evaluate(() => window.SPEL.S().saker.find(s => /popcorn/.test(s.id))?.u); if(u != null){ await oppna('sak', { u }); await stang(); }
   // andra passet: dekorfliken visar Röda mattan-erbjudandet en gång
   await p.reload(); await p.waitForFunction(() => window.SPEL, null, { timeout: 60000 }); await p.waitForTimeout(900); await bild('andra-passet-start'); await stang(); await p.waitForTimeout(300); await stang();
-  await tryck(/^flik-bygg$/, 500); await tryck(/^tab-dekor$/, 600); await bild('andra-passet-dekor'); if((await S()).modal !== 'erbj') fel.push('Röda mattan erbjöds inte när dekorfliken öppnades i andra passet'); await stang();
+  await tryck(/^flik-bygg$/, 500); await tryck(/^tab-dekor$/, 600); await bild('andra-passet-dekor'); if((await S()).modal !== 'erbj') fel.push('Röda mattan erbjöds inte när dekorfliken öppnades i andra passet');
+  // m7: erbjudandet ligger ovanpå Bygg, och Bygg ligger kvar på Dekor när det stängs
+  await tryck(/^stang$/, 500); const kvar = await p.evaluate(() => { const m = window.SPEL.X().modal; return m ? m.typ + ':' + m.flik : 'ingen'; }); if(kvar !== 'bygg:dekor') fel.push('Bygg låg inte kvar när Röda mattan stängdes (' + kvar + ')'); await bild('andra-passet-dekor-kvar'); await stang();
   // butiken på nivå 4 (då visas Regissörens valv): allt ska få plats utan att bläddra
   await p.evaluate(() => { window.SPEL.ge(0, 0, 2100); window.SPEL.X().ko.length = 0; window.SPEL.stang(); }); await p.waitForTimeout(300); await stang();
   await tryck(/^flik-butik$/, 500); await bild('butik-niva4');

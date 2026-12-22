@@ -52,6 +52,8 @@ A.aterstall = async () => { const n = await PL.aterstall(); A.toast(n === 'web' 
 // ---------- rutorna: en kö för allt som öppnas av sig själv ----------
 A.oppna = (typ, data = {}) => { if(!RUTOR[typ]) return; X.modal = { typ, a: 0, ut: 0, scroll: 0, ...data }; X.scrollRuta = null; ljud('klick');
   if(typ === 'butik'){ try { window.stats8?.butik?.(data.fran || 'flik'); } catch { /* ok */ } } RUTOR[typ].oppnad?.(X.modal); };
+// m7: en ruta ovanpå den som redan är öppen (erbjudandet ovanpå Bygg). När den stängs ligger den undre kvar.
+A.oppnaOver = (typ, data = {}) => { const under = X.modal && !X.modal.ut ? X.modal : null; A.oppna(typ, { ...data, under }); };
 A.stang = () => { const m = X.modal; if(m && !m.ut){ m.ut = 0.001; } };
 A.ko = (typ, data = {}) => { if(!X.ko.some(k => k.typ === typ && typ !== 'affisch')) X.ko.push({ typ, data }); };
 A.toast = (s) => { X.toast = { s, t: 2.6 }; };
@@ -349,9 +351,12 @@ function ritaPlacering(){
 // ---------- ritning: rutan ----------
 function ritaRuta(dt){
   const m = X.modal; if(!m) return; const def = RUTOR[m.typ];
-  if(m.ut){ m.ut += dt; if(m.ut >= 0.15){ X.modal = null; X.scrollRuta = null; m.efter?.(); return; } } else m.a = Math.min(1, m.a + dt / 0.2);
+  if(m.ut){ m.ut += dt; if(m.ut >= 0.15){ X.modal = m.under || null; X.scrollRuta = null; m.efter?.(); if(!X.modal) return; ritaRuta(0); return; } } else m.a = Math.min(1, m.a + dt / 0.2);
   const a = m.ut ? 1 - m.ut / 0.15 : m.a, e = 1 - Math.pow(1 - a, 3);
   const w = Math.min(V.W - 12, 420), fritt = V.H - V.ST - V.SB - 20, h = r2(Math.min(def.h(m, w - 28), fritt)), x = r2((V.W - w) / 2), y = r2(V.ST + 10 + (fritt - h) / 2);
+  // rutan under ritas stilla och utan tryckytor
+  if(m.under){ const u = m.under, ud = RUTOR[u.typ], uh = r2(Math.min(ud.h(u, w - 28), fritt)), uy = r2(V.ST + 10 + (fritt - uh) / 2), n0 = KN.length;
+    rekt(0, 0, V.W, V.H, 'rgba(24,14,18,.62)'); UI.lager = 2; ui_sammet(x, uy, w, uh, ud.titel(u)); ud.rita(u, x + 14, uy + 58, w - 28, uh - 72); KN.length = n0; X.scrollRuta = null; }
   g.globalAlpha = a; rekt(0, 0, V.W, V.H, 'rgba(24,14,18,.62)');
   g.save(); const sk = m.ut ? 1 : 0.9 + 0.1 * e; g.translate(V.W / 2, y + h / 2); g.scale(sk, sk); g.translate(-V.W / 2, -(y + h / 2) + (m.ut ? 0 : (1 - e) * 24));
   UI.lager = 2; m.rekt = { x, y, w, h };

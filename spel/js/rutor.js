@@ -161,7 +161,7 @@ export const RUTOR = {
   bygg: { h: () => 660, titel: () => L(['Build', 'Bygg']), oppnad(m){ m.flik = m.flik || 'rum'; },
     rita(m, x, y, w, h){
       const s = S(), lager = Object.values(s.lager).some(n => n > 0);
-      m.bytt = (id) => { if(id === 'dekor' && !s.erbj.roda && !X.forstaPass && s.guide.klar && !VA.kopt('rodamattan')){ s.erbj.roda = Date.now(); A.oppna('erbj', { k: 'rodamattan' }); } };
+      m.bytt = (id) => { if(id === 'dekor' && !s.erbj.roda && !X.forstaPass && s.guide.klar && !VA.kopt('rodamattan')){ s.erbj.roda = Date.now(); A.oppnaOver('erbj', { k: 'rodamattan' }); } };   // m7: ovanpå Bygg, som ligger kvar på Dekor när erbjudandet stängs
       flikar(m, x, y, w, [['rum', L(['Rooms', 'Rum']), 'rum'], ['disk', L(['Counters', 'Diskar']), 'popcorn'], ['dekor', L(['Decor', 'Dekor']), 'dekor', lager]]);
       let ly = y + 52;
       if(m.flik === 'dekor'){ text(L(['Charm {0}/60: +{0} % stars from every guest', 'Trivsel {0}/60: +{0} % stjärnor från varje gäst'], VA.trivsel()), x + w / 2, ly + 8, { size: 12, bold: true, farg: C.gradde, align: 'center', max: w }); ly += 22; }
