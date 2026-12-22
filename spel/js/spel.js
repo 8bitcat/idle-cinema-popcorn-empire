@@ -313,12 +313,14 @@ function ritaHud(){
   // sviten
   if(s.dag.svit > 1){ ik('eld', gx - 58, y0 + 12); text(String(s.dag.svit), gx - 28, y0 + 27, { size: 14, bold: true, farg: C.guldL }); }
   // målet: nivån av tio och stapeln mot nästa
-  const my = y0 + 58, n = s.niva, nasta = D.NIVAER[n + 1];
+  // a1: målraden står kvar på den gamla nivån tills stjärnorna har landat och stapeln är full (X.visNiva går efter s.niva)
+  if(X.visNiva == null || X.visNiva > s.niva) X.visNiva = s.niva;
+  const my = y0 + 58, n = X.visNiva, nasta = D.NIVAER[n + 1], fylld = s.niva > n && vantar('stj') === 0;
   skylt(6, my, V.W - 12, 44, { fyll: C.mork2 });
   text(L(['Level {0}/10', 'Nivå {0}/10'], n + 1) + ' · ' + L(D.NIVAER[n].namn), 16, my + 14, { size: 13, bold: true, farg: C.gradde, max: V.W * 0.46 });
   const visS = Math.max(0, s.stj - vantar('stj'));
-  if(nasta){ textIk([fmtMal(visS, nasta.stj) + '/' + fmt(nasta.stj), { ik: 'stjarna' }, L(['to {0}', 'till {0}'], L(nasta.oppnar))], V.W - 16, my + 14, { size: 12, bold: true, farg: C.guldL, align: 'right' });
-    stapel(14, my + 26, V.W - 28, 12, visS / nasta.stj); }   // samma två tal som står i texten
+  if(nasta){ textIk([(fylld ? fmt(nasta.stj) : fmtMal(visS, nasta.stj)) + '/' + fmt(nasta.stj), { ik: 'stjarna' }, L(['to {0}', 'till {0}'], L(nasta.oppnar))], V.W - 16, my + 14, { size: 12, bold: true, farg: fylld ? C.vit : C.guldL, align: 'right' });
+    stapel(14, my + 26, V.W - 28, 12, fylld ? 1 : visS / nasta.stj, fylld && Math.floor(X.t * 8) & 1 ? C.guldL : C.guld); }   // samma två tal som står i texten
   else { textIk([fmt(visS), { ik: 'stjarna' }], V.W - 16, my + 14, { size: 12, bold: true, farg: C.guldL, align: 'right' }); text(L(['The Premiere Palace is yours! Collect every poster.', 'Premiärpalatset är ditt! Samla alla affischer.']), 16, my + 32, { size: 11, farg: C.guld, max: V.W - 32 }); }
   yta('mal', 6, my, V.W - 12, 46, () => A.oppna('mal'));
   // nästa steg: en grön rad som öppnar rätt flik. Räcker pengarna inte till något visar den vad spelaren sparar till.
@@ -498,6 +500,8 @@ function uppdatera(dt){
   if(!pausad){ let kvar = dt; while(kvar > 0){ const d = Math.min(0.05, kvar); VA.steg(d); kvar -= d; } }
   guideSteg(); tipsKoll(dt); zoomSteg(dt); X.guideT = (X.guideT || 0) + dt;
   if(X.delBlink > 0) X.delBlink -= dt;
+  // a1: när sista stjärnan har landat står stapeln full och blinkar i 0,6 s, och sedan byter raden till nästa nivå
+  if(X.visNiva != null && X.visNiva < S().niva && vantar('stj') === 0){ X.nivaBlink = (X.nivaBlink || 0) + dt; if(X.nivaBlink >= 0.6){ X.nivaBlink = 0; X.visNiva++; } }
   { const mal = nastaVal() || VA.delmal() ? 1 : 0, a = X.nastaA || 0; X.nastaA = mal > a ? Math.min(1, a + dt / 0.25) : Math.max(0, a - dt / 0.25); }   // K16: raden «Nästa» glider in
   // effekterna
   for(let i = X.flyg.length - 1; i >= 0; i--){ const f = X.flyg[i]; f.t += dt; if(f.t >= f.dur){ X.flyg.splice(i, 1); X.studs[f.typ] = 0.25; if(f.typ === 'mynt' && X.t - sistMyntLjud > 0.09){ sistMyntLjud = X.t; ljud('mynt'); } else if(f.typ === 'stj') ljud('pling'); } }
