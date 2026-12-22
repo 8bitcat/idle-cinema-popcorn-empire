@@ -351,7 +351,8 @@ export function trailerKnapp(m, x, by, w, plats){
   if(!trailerH(m, plats)) return by;
   let etikett, belon, ge;
   if(plats === 'kassaskap'){ etikett = L(['Watch a trailer: double it', 'Se en trailer: dubbla']); belon = L(['Reward: double coins from the safe', 'Belöning: dubbla mynt ur kassaskåpet']); ge = () => { m.dubbel = true; }; }
-  else { const n = Math.max(20, Math.round(VA.ipsNu() * 300));   // fem minuters intäkt etikett = L(['Watch a trailer: +{0} coins', 'Se en trailer: +{0} mynt'], fmt(n)); belon = L(['Reward: {0} coins', 'Belöning: {0} mynt'], fmt(n));
+  else { const n = Math.max(20, Math.round(VA.ipsNu() * 300));   // fem minuters intäkt
+    etikett = L(['Watch a trailer: +{0} coins', 'Se en trailer: +{0} mynt'], fmt(n)); belon = L(['Reward: {0} coins', 'Belöning: {0} mynt'], fmt(n));
     ge = (t) => { S().mynt += n; A.flyg?.('mynt', V.W / 2, V.H / 2, n, 8); if(n >= m.saknas) t.allt = 1; else m.saknas -= n; }; }
   knapp('trailer-' + plats, x + 6, by, w - 12, 46, etikett, () => A.oppnaOver('trailer', { plats, ge, belon }), { farg: 'petrol', ik: 'film', size: 12 });
   return by + 54;
