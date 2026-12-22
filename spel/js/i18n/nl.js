@@ -351,4 +351,5 @@ export default {
   "Goal reached! +{0} coins": "Doel gehaald! +{0} munten",
   "Enough for: {0}": "Genoeg voor: {0}",
   "Collect and build": "Ophalen en bouwen",
+  "With Double Box Office: +{0} more": "Met Dubbele kassa: +{0} extra",
 };

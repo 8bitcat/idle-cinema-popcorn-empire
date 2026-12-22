@@ -351,4 +351,5 @@ export default {
   "Goal reached! +{0} coins": "Tavoite saavutettu! +{0} kolikkoa",
   "Enough for: {0}": "Riittää: {0}",
   "Collect and build": "Kerää ja rakenna",
+  "With Double Box Office: +{0} more": "Tuplakassalla: +{0} lisää",
 };

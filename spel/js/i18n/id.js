@@ -351,4 +351,5 @@ export default {
   "Goal reached! +{0} coins": "Target tercapai! +{0} koin",
   "Enough for: {0}": "Cukup untuk: {0}",
   "Collect and build": "Ambil dan bangun",
+  "With Double Box Office: +{0} more": "Dengan Loket Ganda: +{0} lagi",
 };

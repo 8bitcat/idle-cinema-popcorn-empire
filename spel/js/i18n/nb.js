@@ -351,4 +351,5 @@ export default {
   "Goal reached! +{0} coins": "Delmål nådd! +{0} mynter",
   "Enough for: {0}": "Nok til: {0}",
   "Collect and build": "Hent og bygg",
+  "With Double Box Office: +{0} more": "Med Dobbel billettluke: +{0} til",
 };

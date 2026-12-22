@@ -351,4 +351,5 @@ export default {
   "Goal reached! +{0} coins": "Hedef tamam! +{0} para",
   "Enough for: {0}": "Şuna yeter: {0}",
   "Collect and build": "Topla ve inşa et",
+  "With Double Box Office: +{0} more": "Çift Gişe ile: +{0} daha",
 };

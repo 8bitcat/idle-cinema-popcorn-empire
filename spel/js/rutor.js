@@ -290,7 +290,9 @@ export const RUTOR = {
       else if(spar) knapp('nivaBygg', x + 4, y + h - 56, w - 8, 50, L(['Save up for {0}', 'Spara till {0}'], spar.namn) + ' · ' + fmt(Math.min(S().mynt, spar.pris - 1)) + '/' + fmt(spar.pris), () => A.stang(), { farg: 'guld', size: 14 });
       else knapp('nivaBygg', x + r2(w / 2) - 110, y + h - 56, 220, 50, L(['Continue', 'Fortsätt']), () => A.stang(), { farg: 'gron', size: 16 });
     } },
-  kassaskap: { h: (m) => { const i = skapInfo(m); return 58 + 236 + (i.rt ? 24 : 0) + (i.steg ? 54 : 0) + (S().bilj >= 15 && !m.dubbel ? 52 : 0); }, titel: () => L(['The safe', 'Kassaskåpet']), kryss: false,
+  kassaskap: { h: (m) => { const i = skapInfo(m); return 58 + 236 + (i.rt ? 24 : 0) + (i.steg ? 54 : 0) + (S().bilj >= 15 && !m.dubbel ? 52 : 0) + (m.erbj ? 76 : 0); }, titel: () => L(['The safe', 'Kassaskåpet']), kryss: false,
+    // p2: raden om Dubbel biljettkassa visas aldrig i guiden eller första passet (K22, K23), och inte för den som äger köpet
+    oppnad(m){ m.erbj = m.extra > 0 && !X.forstaPass && S().guide.klar && !VA.kopt('dubbelkassa'); if(m.erbj) A.hStat('erbjudande_visat', { plats: 'kassaskap' }); },
     rita(m, x, y, w, h){
       const info = skapInfo(m);
       ik('kassaskap', x + w / 2 - 14, y + 2); const tak = VA.kassaTim();
@@ -305,6 +307,11 @@ export const RUTOR = {
         knapp('skapTa', x + r2(w / 2) - 110, by + 2, 220, 44, L(['Collect', 'Hämta']), () => ta(), { farg: 'gradde', ik: 'mynt', size: 14 }); by += 54; }
       else { knapp('skapTa', x + r2(w / 2) - 110, by, 220, 50, L(['Collect', 'Hämta']), () => ta(), { farg: 'gron', ik: 'mynt', size: 16 }); by += 58; }
       if(S().bilj >= 15 && !m.dubbel) knapp('skapDubbel', x + r2(w / 2) - 110, by, 220, 44, L(['Double it for 15', 'Dubbla för 15']), () => { S().bilj -= 15; m.dubbel = true; A.ljud('kop'); }, { farg: 'petrol', ik: 'biljett', size: 13 });
+      if(S().bilj >= 15 && !m.dubbel) by += 52;
+      if(m.erbj && !VA.kopt('dubbelkassa')){ const ex = m.extra * (m.dubbel ? 2 : 1); by += 6; papper(x, by, w, 64); ik('kassa', x + 8, by + 18);
+        stycke(L(['With Double Box Office: +{0} more', 'Med Dubbel biljettkassa: +{0} till'], fmt(ex)), x + 44, by + 32, w - 44 - 112, { size: 12, bold: true, mitt: true, maxRader: 3, lh: 14 });
+        knapp('kop-dubbelkassa', x + w - 106, by + 10, 100, 44, PL.prisText('dubbelkassa'), async () => { const r = await A.kop('dubbelkassa', 'kassaskap');
+          if(r === 'ok'){ const n = m.mynt * (m.dubbel ? 2 : 1) + ex; m.mynt = 0; m.extra = 0; S().mynt += n; A.flyg('mynt', V.W / 2, V.H / 2 - 40, n, 10); A.spara(); } }, { farg: 'gron', size: 14 }); }   // köpet ger också det som stod i raden
     } },
   saknas: { h: (m) => 58 + 132 + (S().bilj >= 10 ? 54 : 0) + (m.kop ? 54 : 0) + 62, titel: () => L(['Not enough coins', 'För lite mynt']), paus: true,
     oppnad(m){ m.kop = !X.forstaPass && !X.saknasKop; if(m.kop) X.saknasKop = 1; },   // K22: köpet erbjuds högst en gång per pass, aldrig i första passet

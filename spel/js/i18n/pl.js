@@ -351,4 +351,5 @@ export default {
   "Goal reached! +{0} coins": "Cel osiągnięty! Monety: +{0}",
   "Enough for: {0}": "Wystarczy na: {0}",
   "Collect and build": "Odbierz i buduj",
+  "With Double Box Office: +{0} more": "Z Podwójną kasą: +{0} więcej",
 };

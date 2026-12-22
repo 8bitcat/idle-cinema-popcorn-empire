@@ -25,7 +25,7 @@ export function spara(){ S.sist = Date.now(); try { localStorage.setItem(KEY, JS
 export function nollstall(){ try { localStorage.removeItem(KEY); } catch { /* ok */ } S = nyttSpel(); }
 
 // körtid (sparas inte)
-export const R = { folk: [], rum: [], sal: [], koer: new Map(), disk: new Map(), block: new Set(), topp: -10, spawn: 0.3, t: 0, inkAcc: 0, inkT: 0,
+export const R = { folk: [], rum: [], sal: [], koer: new Map(), disk: new Map(), block: new Set(), topp: -10, spawn: 0.3, t: 0, inkAcc: 0, inkAccB: 0, inkT: 0,
   stadare: null, pott: {}, nid: 1, premiar: false, premT: 0 };
 // spel.js hänger på ljud, flygande mynt och rutor här
 export const UT = { delmal(){}, ljud(){}, mynt(){}, stj(){}, prat(){}, affisch(){}, guldduk(){}, niva(){}, full(){}, damm(){}, glimt(){}, filmstart(){}, filmslut(){}, salt(){} };
@@ -186,7 +186,7 @@ export function saljBiljett(q, manuell){
   g.sal = val; r.int += pris;
   if(nasta){ g.show = r.visning + 1; r.nasta++; } else { g.show = r.visning; const p = ledigPlats(val); g.rad = p[0]; g.plats = p[1]; r.plats[p[0]][p[1]] = g; r.res++; }
   S.salda++; S.guide.salda++; if(S.idagDag !== idag()){ S.idagDag = idag(); S.idagSalda = 0; } S.idagSalda++;
-  tjana(pris, g.x, g.y - 1.2); UT.salt(q, manuell);
+  tjana(pris, g.x, g.y - 1.2); R.inkAccB += pris; UT.salt(q, manuell);
   // vad vill gästen ha? högst två diskar, den närmaste av varje sort
   g.vill = []; const sorter = {};
   for(const s of S.saker){ const d = SAKER[s.id]; if(d.typ !== 'disk' || !d.sal || s.trasig) continue; const sort = s.id === 'guldpop' ? 'popcorn' : s.id; const k = R.disk.get(s.u); if(!k || k.q.length >= 3) continue; if(!sorter[sort] || k.q.length < R.disk.get(sorter[sort].u).q.length || s.id === 'guldpop') sorter[sort] = s; }
@@ -304,7 +304,8 @@ export function steg(dt){
     if(R.pott[typ] >= per * 20){ const rum = R.rum.find(r => r.typ === typ); tjana(R.pott[typ], 3 + Math.random() * 5, rum.y0 + 2, true); R.pott[typ] = 0; } }
   delKoll();
   // intäkten per sekund (för kassaskåpet)
-  R.inkT += dt; if(R.inkT >= 10){ const takt = R.inkAcc / R.inkT; S.ips = S.ips ? S.ips * 0.75 + takt * 0.25 : takt; R.inkAcc = 0; R.inkT = 0; }
+  R.inkT += dt; if(R.inkT >= 10){ const takt = R.inkAcc / R.inkT; S.ips = S.ips ? S.ips * 0.75 + takt * 0.25 : takt;
+    const taktB = R.inkAccB / R.inkT; S.ipsB = S.ipsB != null ? S.ipsB * 0.75 + taktB * 0.25 : taktB; R.inkAcc = 0; R.inkAccB = 0; R.inkT = 0; }   // p2: biljetternas del av intäkten
 }
 function reaktion(i){
   const r = R.sal[i], gen = GENRER.find(g => g.id === r.film.genre) || { ljud: 'jubel', prat: 'st' }; let n = 0;
@@ -372,7 +373,10 @@ export function taGava(){
   S.dag.senast = idag(); S.dag.kort++; S.mynt += k.mynt; S.bilj += k.bilj; spara(); return k;
 }
 // kassaskåpet: vad biografen tjänat medan spelaren var borta
-export function bortaMynt(){ const sek = (Date.now() - (S.sist || Date.now())) / 1000; if(sek < 90 || !S.guide.klar || !S.ips) return null; const tak = kassaTim() * 3600; return { sek, full: sek >= tak, mynt: Math.round(S.ips * Math.min(sek, tak) * BORTA_ANDEL) }; }
+// extra = vad Dubbel biljettkassa hade lagt till: biljettintäkten en gång till, och hela intäkten för timmarna över taket (p2)
+export function bortaMynt(){ const sek = (Date.now() - (S.sist || Date.now())) / 1000; if(sek < 90 || !S.guide.klar || !S.ips) return null; const tak = kassaTim() * 3600, ipsB = Math.min(S.ips, S.ipsB ?? S.ips * 0.6);
+  const extra = kopt('dubbelkassa') ? 0 : Math.round((ipsB * Math.min(sek, tak) + (S.ips + ipsB) * Math.max(0, Math.min(sek, tak * 2) - tak)) * BORTA_ANDEL);
+  return { sek, full: sek >= tak, mynt: Math.round(S.ips * Math.min(sek, tak) * BORTA_ANDEL), extra }; }
 
 // ---------- provspelaren (tools/sim.cjs): trycker i kassan, städar och köper det billigaste som går ----------
 export function bot(o = {}){
