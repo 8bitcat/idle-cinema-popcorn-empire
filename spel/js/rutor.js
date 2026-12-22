@@ -85,6 +85,17 @@ export function nastaSteg(){
   const rad = l.find(a => VA.har(a.pris)); if(rad) return { ...rad, rad: true };
   return { ...l.reduce((a, b) => b.pris < a.pris ? b : a), rad: false };
 }
+// nyheterna på en nivå med pris och väg dit (det som redan är byggt eller inte kostar något får bara sitt namn)
+function nivaNytt(niva){
+  const s = S(); return D.NIVAER[niva].ger.map((a, i) => { const k = D.NIVANY[niva][i], o = { namn: L(a) }; if(!k || k === '-') return o; const [t, id] = k.split(':');
+    if(t === 'film') return { ...o, info: L(['Coming to your screens', 'Kommer i salongerna']) };
+    if(t === 'sal'){ const ns = VA.nastaSalong(); return ns && s.niva >= ns.niva ? { ...o, pris: ns.pris, ruta: 'bygg', flik: 'rum' } : o; }
+    if(t === 'rum') return !VA.harRum(id) && s.niva >= D.RUM[id].niva ? { ...o, pris: D.RUM[id].pris, ruta: 'bygg', flik: 'rum' } : o;
+    if(t === 'sak'){ const d = D.SAKER[id]; return s.niva >= d.niva && VA.antal(id) < VA.sakMax(id) ? { ...o, pris: VA.sakKostar(id).pris, ruta: 'bygg', flik: d.typ === 'disk' ? 'disk' : 'dekor' } : o; }
+    const d = D.PERSONAL[id]; return s.niva >= d.niva && VA.pers(id) < d.max ? { ...o, pris: VA.anstPris(id), ruta: 'folk' } : o; });
+}
+// pricken på Bygg: bara när något under Bygg går att köpa
+export const kanBygga = () => byggVal().some(a => a.ruta === 'bygg' && VA.har(a.pris));
 export const oppnaSteg = (v) => A.oppna(v.ruta, v.ruta === 'bygg' ? { flik: v.flik } : {});
 const sakBild = (id) => { const d = D.SAKER[id], b = G.sak(id, d.w, d.h, 1, 0).c; return b.height <= 24 && b.width <= 20 ? b : null; };
 function byggRad(r, x, y, w){
@@ -237,15 +248,22 @@ export const RUTOR = {
         if(nasta){ stapel(rx + 44, ry + 60, rw - 54, 12, s.stj / nv.stj); }
         else if(nu) text(L(['You are here', 'Du är här']), rx + 44, ry + 66, { size: 11, bold: true, farg: C.sammet }); });
     } },
-  niva: { h: (m) => 58 + 150 + D.NIVAER[m.niva].ger.length * 24 + 76, titel: (m) => L(['Level {0}!', 'Nivå {0}!'], m.niva + 1),
+  niva: { h: (m) => 58 + 150 + D.NIVAER[m.niva].ger.length * 36 + 76, titel: (m) => L(['Level {0}!', 'Nivå {0}!'], m.niva + 1),
     oppnad(m){ const n = 5 + m.niva * 3; S().bilj += n; m.bilj = n; A.flyg('bilj', V.W / 2, V.H / 2, n, 5); m.efter = () => A.glad('niva'); },
     rita(m, x, y, w, h){ const nv = D.NIVAER[m.niva];
       ik('premiar', x + w / 2 - 14, y + 2); text(L(nv.namn), x + w / 2, y + 46, { size: 22, bold: true, farg: C.guldL, align: 'center', max: w });
       text(L(['Level {0} of 10', 'Nivå {0} av 10'], m.niva + 1), x + w / 2, y + 72, { size: 13, farg: C.gradde, align: 'center' });
       textIk([L(['Reward:', 'Belöning:']) + ' +' + m.bilj, { ik: 'biljett' }], x + w / 2, y + 96, { size: 13, bold: true, farg: C.gradde, align: 'center' });
       text(L(['New:', 'Nytt:']), x + 8, y + 128, { size: 13, bold: true, farg: C.guldL });
-      nv.ger.forEach((a, i) => { rit(G.ikonLiten('stjarna'), x + 8, y + 142 + i * 24); text(L(a), x + 34, y + 152 + i * 24, { size: 13, bold: true, farg: C.gradde, max: w - 40 }); });
-      knapp('nivaBygg', x + r2(w / 2) - 110, y + h - 56, 220, 50, L(['Build now', 'Bygg nu']), () => A.oppna('bygg', { flik: 'rum' }), { farg: 'gron', ik: 'bygg', size: 16 });
+      // u2: priset vid varje nyhet, och knappen leder till det första som pengarna räcker till
+      const ny = nivaNytt(m.niva), rad = ny.find(a => a.pris != null && VA.har(a.pris)), spar = ny.filter(a => a.pris != null).sort((a, c) => a.pris - c.pris)[0];
+      ny.forEach((a, i) => { const ry = y + 140 + i * 36, kan = a.pris != null && VA.har(a.pris), under = a.info || (kan ? L(['You can afford it now', 'Du har råd nu']) : a.pris != null ? fmt(Math.min(S().mynt, a.pris - 1)) + '/' + fmt(a.pris) : null);
+        rit(G.ikonLiten('stjarna'), x + 8, ry + (under ? 2 : 8)); const pw = a.pris != null ? textIk([{ ik: 'mynt' }, fmt(a.pris)], x + w - 6, ry + 16, { size: 13, bold: true, farg: kan ? C.guldL : C.papper3, align: 'right' }) : 0;
+        text(a.namn, x + 34, ry + (under ? 10 : 16), { size: 13, bold: true, farg: C.gradde, max: w - 46 - pw });
+        if(under) text(under, x + 34, ry + 25, { size: 11, bold: kan, farg: kan ? '#c2e07a' : C.papper3, max: w - 46 - pw }); });
+      if(rad) knapp('nivaBygg', x + 4, y + h - 56, w - 8, 50, rad.namn + ' · ' + fmt(rad.pris), () => oppnaSteg(rad), { farg: 'gron', ik: rad.ruta === 'folk' ? 'folk' : 'bygg', size: 15 });
+      else if(spar) knapp('nivaBygg', x + 4, y + h - 56, w - 8, 50, L(['Save up for {0}', 'Spara till {0}'], spar.namn) + ' · ' + fmt(Math.min(S().mynt, spar.pris - 1)) + '/' + fmt(spar.pris), () => A.stang(), { farg: 'guld', size: 14 });
+      else knapp('nivaBygg', x + r2(w / 2) - 110, y + h - 56, 220, 50, L(['Continue', 'Fortsätt']), () => A.stang(), { farg: 'gron', size: 16 });
     } },
   kassaskap: { h: (m) => 58 + 236 + (S().bilj >= 15 ? 52 : 0), titel: () => L(['The safe', 'Kassaskåpet']), kryss: false,
     rita(m, x, y, w, h){

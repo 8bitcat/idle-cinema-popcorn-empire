@@ -119,7 +119,6 @@ export default {
   "Level {0} of 10": "Livello {0} di 10",
   "Reward:": "Premio:",
   "New:": "Novità:",
-  "Build now": "Costruisci",
   "The safe": "Cassaforte",
   "Welcome back! You were away for {0}. The staff put the takings in the safe.": "Bentornato! Sei stato via {0}. Lo staff ha messo l’incasso in cassaforte.",
   "The safe was full ({0} h). Come back sooner next time!": "La cassaforte era piena ({0} h). La prossima volta torna prima!",
@@ -333,4 +332,6 @@ export default {
   "PREMIERE NOW: {0}": "PRIMA IN CORSO: {0}",
   "{0} left": "ancora {0}",
   "in {0}": "tra {0}",
+  "You can afford it now": "Ora puoi permettertelo",
+  "Coming to your screens": "In arrivo nelle tue sale",
 };

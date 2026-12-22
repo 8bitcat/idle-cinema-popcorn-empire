@@ -15,6 +15,8 @@ export const NIVAER = [
   { namn: ['Rooftop Cinema', 'Takbion'], stj: 118000, oppnar: ['the Rooftop Drive-in', 'Drive-in på taket'], ger: [['Drive-in on the roof', 'Drive-in på taket']] },
   { namn: ['Premiere Palace', 'Premiärpalatset'], stj: 155000, oppnar: ['the Red Carpet', 'Röda mattan'], ger: [['The red carpet at the entrance', 'Röda mattan vid entrén'], ['Double stars at every premiere', 'Dubbla stjärnor på varje premiär']] },
 ];
+// vad varje nyhet i «ger» är, i samma ordning: sal, rum:<typ>, sak:<id>, pers:<id>, film eller - (inget). Nivårutan visar pris och väg dit.
+export const NIVANY = ['', 'sal sak:lask pers:stad film', 'sal rum:arkad sak:godis pers:maskin', 'rum:vanthall sak:kassa pers:vakt film', 'sal sak:popcorn sak:palm', 'rum:kalas film sak:fontan', 'sal sak:kassa', 'rum:vip sak:staty', 'rum:tak', '- -'].map(a => a.split(' '));
 export const NIVAMULT = [1, 1.3, 1.7, 2.3, 3.1, 4.2, 5.6, 7.5, 10, 13.5];        // biljett- och snackspriser per nivå
 export const NIVAIPS = [1.5, 4, 12, 30, 70, 150, 300, 600, 1100, 2000];           // lägsta «intäkt per sekund» när köp räknas om till mynt
 export function nivaAv(stj){ let n = 0; for(let i = 0; i < NIVAER.length; i++) if(stj >= NIVAER[i].stj) n = i; return n; }

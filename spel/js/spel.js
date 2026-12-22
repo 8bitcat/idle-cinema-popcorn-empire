@@ -10,7 +10,7 @@ import * as VA from './varld.js';
 import { R, UT, DORR, KORR } from './varld.js';
 import * as PL from './plattform.js';
 import { cv, g, V, C, Q, r2, storlek, fmt, text, textBredd, stycke, rekt, rit, ik, biljett, skylt, stapel, prick, knapp, yta, KN, UI, A, X, nedtryckt, textIk, ikL } from './ui.js';
-import { RUTOR, nastaSteg, oppnaSteg, tidLang } from './rutor.js';
+import { RUTOR, nastaSteg, oppnaSteg, tidLang, kanBygga } from './rutor.js';
 
 const S = () => VA.S;
 const TS = 32;
@@ -18,8 +18,8 @@ const TS = 32;
 const hudH = () => V.ST + 142 + r2(34 * (X.nastaA || 0)), barH = () => V.SB + 68;
 const sx = (wx) => V.OX + wx * TS, sy = (wy) => wy * TS - X.cam.y;
 // nästa steg räknas om ett par gånger i sekunden, inte varje bildruta
-let nastaC = null, nastaT = -9;
-const nastaVal = () => { const t = X.t || 0; if(t - nastaT > 0.4 || t < nastaT){ nastaT = t; nastaC = S().guide.klar ? nastaSteg() : null; } return nastaC; };
+let nastaC = null, nastaT = -9, byggC = false;
+const nastaVal = () => { const t = X.t || 0; if(t - nastaT > 0.4 || t < nastaT){ nastaT = t; nastaC = S().guide.klar ? nastaSteg() : null; byggC = kanBygga(); } return nastaC; };
 // byggplatsen överst i huset: nästa salong eller rum som nivån har öppnat men som inte är byggt
 function byggPlats(){
   const s = S(); if(!s.guide.klar || s.rum.includes('tak')) return null;
@@ -318,7 +318,7 @@ function ritaHud(){
   // flikarna nertill: fyra biljetter
   const by = V.H - barH(); rekt(0, by, V.W, barH(), C.mork); rekt(0, by, V.W, 2, C.guld); rekt(0, by + 2, V.W, 2, C.guldDD);
   yta('bar-bg', 0, by, V.W, barH(), null);
-  const fl = [['bygg', 'bygg', L(['Build', 'Bygg']), 'guld', s.nytt.bygg], ['film', 'film', L(['Films', 'Film']), 'petrol', s.nytt.film], ['folk', 'folk', L(['Staff', 'Folk']), 'gradde', 0], ['butik', 'butik', L(['Shop', 'Butik']), 'rod', erbjAktivt()]];
+  const fl = [['bygg', 'bygg', L(['Build', 'Bygg']), 'guld', s.nytt.bygg && (nastaVal(), byggC)], ['film', 'film', L(['Films', 'Film']), 'petrol', s.nytt.film], ['folk', 'folk', L(['Staff', 'Folk']), 'gradde', 0], ['butik', 'butik', L(['Shop', 'Butik']), 'rod', erbjAktivt()]];
   const bw = r2((V.W - 12 - 18) / 4);
   fl.forEach(([id, ikon, namn, farg, pr], i) => { const x = 6 + i * (bw + 6), ner = nedtryckt('flik-' + id);
     biljett(x, by + 8, bw, 54, farg, { ner, perf: 10 }); ik(ikon, x + bw / 2 - 14, by + 11 + (ner ? 2 : 0)); text(namn, x + bw / 2, by + 49 + (ner ? 2 : 0), { size: 12, bold: true, farg: farg === 'guld' || farg === 'gradde' ? C.text : C.vit, align: 'center', max: bw - 12 });

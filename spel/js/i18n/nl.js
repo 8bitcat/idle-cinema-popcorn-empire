@@ -119,7 +119,6 @@ export default {
   "Level {0} of 10": "Level {0} van 10",
   "Reward:": "Beloning:",
   "New:": "Nieuw:",
-  "Build now": "Nu bouwen",
   "The safe": "De kluis",
   "Welcome back! You were away for {0}. The staff put the takings in the safe.": "Welkom terug! Je was {0} weg. Het team heeft de opbrengst in de kluis gelegd.",
   "The safe was full ({0} h). Come back sooner next time!": "De kluis was vol ({0} u). Kom de volgende keer eerder!",
@@ -333,4 +332,6 @@ export default {
   "PREMIERE NOW: {0}": "NU PREMIÈRE: {0}",
   "{0} left": "nog {0}",
   "in {0}": "over {0}",
+  "You can afford it now": "Dit kun je nu betalen",
+  "Coming to your screens": "Komt in je zalen",
 };

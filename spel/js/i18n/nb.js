@@ -121,7 +121,6 @@ export default {
   "Level {0} of 10": "Nivå {0} av 10",
   "Reward:": "Belønning:",
   "New:": "Nytt:",
-  "Build now": "Bygg nå",
   "The safe": "Safen",
   "Welcome back! You were away for {0}. The staff put the takings in the safe.": "Velkommen tilbake! Du var borte i {0}. Personalet la inntektene i safen.",
   "The safe was full ({0} h). Come back sooner next time!": "Safen ble full ({0} t). Kom tilbake tidligere neste gang!",
@@ -333,4 +332,6 @@ export default {
   "PREMIERE NOW: {0}": "PREMIERE NÅ: {0}",
   "{0} left": "{0} igjen",
   "in {0}": "om {0}",
+  "You can afford it now": "Du har råd nå",
+  "Coming to your screens": "Kommer i salene dine",
 };

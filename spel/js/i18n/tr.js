@@ -126,7 +126,6 @@ export default {
   "Level {0} of 10": "Seviye {0}/10",
   "Reward:": "Ödül:",
   "New:": "Yeni:",
-  "Build now": "İnşa et",
   "The safe": "Kasa",
   "Welcome back! You were away for {0}. The staff put the takings in the safe.": "Tekrar hoş geldin! {0} boyunca yoktun. Ekip hasılatı kasaya koydu.",
   "The safe was full ({0} h). Come back sooner next time!": "Kasa doldu ({0} sa). Bir dahaki sefere daha erken gel!",
@@ -333,4 +332,6 @@ export default {
   "PREMIERE NOW: {0}": "GALA ŞİMDİ: {0}",
   "{0} left": "{0} kaldı",
   "in {0}": "{0} sonra",
+  "You can afford it now": "Şimdi paran yetiyor",
+  "Coming to your screens": "Salonlarına geliyor",
 };

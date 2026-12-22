@@ -121,7 +121,6 @@ export default {
   "Level {0} of 10": "Taso {0}/10",
   "Reward:": "Palkinto:",
   "New:": "Uutta:",
-  "Build now": "Rakenna",
   "The safe": "Kassakaappi",
   "Welcome back! You were away for {0}. The staff put the takings in the safe.": "Tervetuloa takaisin! Olit poissa {0}. Henkilökunta pani tulot kassakaappiin.",
   "The safe was full ({0} h). Come back sooner next time!": "Kassakaappi täyttyi ({0} t). Palaa ensi kerralla aiemmin!",
@@ -333,4 +332,6 @@ export default {
   "PREMIERE NOW: {0}": "ENSI-ILTA NYT: {0}",
   "{0} left": "{0} jäljellä",
   "in {0}": "{0} päästä",
+  "You can afford it now": "Rahasi riittävät nyt",
+  "Coming to your screens": "Tulossa saleihisi",
 };

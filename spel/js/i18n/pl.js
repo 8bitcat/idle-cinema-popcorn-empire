@@ -121,7 +121,6 @@ export default {
   "Level {0} of 10": "Poziom {0} z 10",
   "Reward:": "Nagroda:",
   "New:": "Nowe:",
-  "Build now": "Buduj",
   "The safe": "Sejf",
   "Welcome back! You were away for {0}. The staff put the takings in the safe.": "Witaj z powrotem! Nie było cię przez {0}. Ekipa włożyła utarg do sejfu.",
   "The safe was full ({0} h). Come back sooner next time!": "Sejf się zapełnił ({0} h). Następnym razem wróć wcześniej!",
@@ -333,4 +332,6 @@ export default {
   "PREMIERE NOW: {0}": "PREMIERA TERAZ: {0}",
   "{0} left": "zostało {0}",
   "in {0}": "za {0}",
+  "You can afford it now": "Już cię na to stać",
+  "Coming to your screens": "Wkrótce w twoich salach",
 };

@@ -121,7 +121,6 @@ export default {
   "Level {0} of 10": "Niveau {0} af 10",
   "Reward:": "Belønning:",
   "New:": "Nyt:",
-  "Build now": "Byg nu",
   "The safe": "Pengeskabet",
   "Welcome back! You were away for {0}. The staff put the takings in the safe.": "Velkommen tilbage! Du var væk i {0}. Personalet lagde indtjeningen i pengeskabet.",
   "The safe was full ({0} h). Come back sooner next time!": "Pengeskabet blev fuldt ({0} t). Kom tidligere tilbage næste gang!",
@@ -333,4 +332,6 @@ export default {
   "PREMIERE NOW: {0}": "PREMIERE NU: {0}",
   "{0} left": "{0} tilbage",
   "in {0}": "om {0}",
+  "You can afford it now": "Du har råd nu",
+  "Coming to your screens": "Kommer i dine sale",
 };

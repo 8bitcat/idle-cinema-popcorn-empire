@@ -126,7 +126,6 @@ export default {
   "Level {0} of 10": "Tahap {0} daripada 10",
   "Reward:": "Ganjaran:",
   "New:": "Baharu:",
-  "Build now": "Bina",
   "The safe": "Peti besi",
   "Welcome back! You were away for {0}. The staff put the takings in the safe.": "Selamat kembali! Anda tiada selama {0}. Staf menyimpan hasil jualan dalam peti besi.",
   "The safe was full ({0} h). Come back sooner next time!": "Peti besi penuh ({0} j). Datang lebih awal lain kali!",
@@ -333,4 +332,6 @@ export default {
   "PREMIERE NOW: {0}": "PERDANA SEKARANG: {0}",
   "{0} left": "{0} lagi",
   "in {0}": "{0} lagi",
+  "You can afford it now": "Syiling anda sudah cukup",
+  "Coming to your screens": "Akan ditayangkan di dewan anda",
 };
