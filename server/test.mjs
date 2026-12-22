@@ -164,6 +164,46 @@ try {
   const larm = (await post('/test/larm', { nyckel })).larm;
   check(larm > Date.now() - MIN && larm <= Date.now() + H + MIN, `hubbens larm (kom tillbaka-rundan) är satt inom en timme (${larm ? new Date(larm).toISOString() : larm})`);
 
+  // ---- s8: besök hos en vän (ögonblicksbilden och recensionerna) ----
+  const skrivna = async () => (await post('/test/skrivna', { nyckel })).skrivna;
+  const BILD = { niva: 4, stad: 1, sal: [[4, 2], [3, 1]], rum: ['sal', 'sal', 'arkad'], vh: 1, dekor: [['kassa', 2, 0], ['popcorn', 6, 0], ['palm', 8, 3]], aff: ['komedi0', 'pass-skrack'], skrap: 'x'.repeat(50) };
+  const s0 = await skrivna();
+  const pb1 = await post('/bild', { id: A.id, bild: BILD });
+  check(pb1.ok && pb1.skrev === 1, `POST /bild: A:s första bild skrivs (1 rad, ${JSON.stringify(pb1)})`);
+  const pb2 = await post('/bild', { id: A.id, bild: { ...BILD, skrap: 'annat' } });
+  check(pb2.ok && pb2.skrev === 0, 'POST /bild med samma bild igen: 0 rader (okända fält tas bort)');
+  const gb = await get(`/bild?id=${B.id}&kod=${A.kod}`);
+  check(gb.ok && gb.namn === 'Foggy Owl' && gb.bild?.niva === 4 && gb.bild?.sal?.length === 2 && gb.bild?.vh === 1 && gb.bild?.dekor?.[2]?.[0] === 'palm' && gb.bild?.aff?.[1] === 'pass-skrack' && !('skrap' in gb.bild) && gb.t > 0, `GET /bild: B ser A:s bio (${JSON.stringify(gb.bild)})`);
+  check(JSON.stringify(gb.bild).length < 2048, `bilden är liten (${JSON.stringify(gb.bild).length} tecken)`);
+  check((await get(`/bild?id=${G.id}&kod=${A.kod}`)).fel === 'van', "GET /bild från någon som inte är kompis → fel:'van'");
+  check((await get(`/bild?id=${A.id}&kod=${C.kod}`)).fel === 'ingen', "GET /bild för en kompis utan bild → fel:'ingen'");
+  check((await get(`/bild?id=kort&kod=${A.kod}`)).status === 400, 'GET /bild med trasigt id nekas');
+  check((await post('/bild', { id: A.id, bild: { niva: 2 } })).fel === 'bild', "POST /bild utan salonger → fel:'bild'");
+  check((await post('/bild', { id: crypto.randomUUID(), bild: BILD })).fel === 'id', "POST /bild från okänt id → fel:'id'");
+  const stor = { ...BILD, dekor: Array.from({ length: 100 }, (_, i) => ['dekorsakmedlangtnamn'.slice(0, 16), i % 16, i % 16]) };
+  const pst = await post('/bild', { id: A.id, bild: stor });
+  check(pst.ok && pst.skrev === 1 && (await get(`/bild?id=${B.id}&kod=${A.kod}`)).bild.dekor.length === 60, 'POST /bild med 100 saker: kläms till 60 (en rad)');
+  await post('/bild', { id: A.id, bild: BILD });
+  const r1 = await post('/recension', { id: B.id, kod: A.kod, fras: 2 });
+  check(r1.ok && /^\d{4}-\d{2}-\d{2}$/.test(r1.dag), `POST /recension: B recenserar A (${JSON.stringify(r1)})`);
+  check((await post('/recension', { id: B.id, kod: A.kod, fras: 4 })).fel === 'grans', "en recension per vän och dygn → fel:'grans'");
+  check((await post('/recension', { id: G.id, kod: A.kod, fras: 1 })).fel === 'van', "recension från någon som inte är kompis → fel:'van'");
+  check((await post('/recension', { id: A.id, kod: A.kod, fras: 1 })).fel === 'egen', "recension av sin egen bio → fel:'egen'");
+  check((await post('/recension', { id: A.id, kod: '000000', fras: 1 })).fel === 'kod', "recension till okänd kod → fel:'kod'");
+  check((await post('/recension', { id: A.id, kod: B.kod, fras: 6 })).fel === 'fras' && (await post('/recension', { id: A.id, kod: B.kod, fras: 'Bra!' })).fel === 'fras', "fritext eller fras utanför listan → fel:'fras'");
+  check((await post('/recension', { id: Q.id, kod: A.kod, fras: 5 })).ok, 'Q recenserar också A');
+  const rl = await get(`/recensioner?id=${A.id}&sedan=0`);
+  check(rl.ok && rl.recensioner.length === 2 && rl.recensioner[0].namn === 'Amber Fox' && rl.recensioner[0].fras === 2 && rl.recensioner[0].kod === B.kod && rl.recensioner[1].fras === 5, `GET /recensioner: A ser två recensioner (${JSON.stringify(rl.recensioner.map((r) => [r.namn, r.fras]))})`);
+  const rl2 = await get(`/recensioner?id=${A.id}&sedan=${rl.recensioner[1].t}`);
+  check(rl2.ok && rl2.recensioner.length === 0, 'GET /recensioner med sedan = senaste: tomt (klienten minns vad den sett)');
+  check((await get(`/recensioner?id=${crypto.randomUUID()}&sedan=0`)).fel === 'id', "GET /recensioner från okänt id → fel:'id'");
+  const s1 = await skrivna();
+  for (let i = 0; i < 3; i++) { await get(`/bild?id=${B.id}&kod=${A.kod}`); await get(`/recensioner?id=${A.id}&sedan=0`); }
+  check(await skrivna() === s1, `läsningarna (GET /bild, GET /recensioner) skriver inga rader (${s1} före och efter)`);
+  await post('/bild', { id: A.id, bild: BILD });
+  check(await skrivna() === s1, 'samma bild igen: inga nya rader');
+  check(s1 - s0 === 5, `besöksvägarna skrev 5 rader i hela provet: 3 bilder och 2 recensioner (${s1 - s0})`);
+
   // ---- ta bort en kompis ----
   check((await post('/van/bort', { id: A.id, kod: B.kod })).ok, '/van/bort svarar ok');
   check(!(await get(`/vanner?id=${A.id}`)).vanner.some((x) => x.kod === B.kod) && !(await get(`/vanner?id=${B.id}`)).vanner.some((x) => x.kod === A.kod), '… och relationen är borta åt båda håll');
@@ -222,6 +262,7 @@ try {
 const st = await Promise.all(alla.map((id) => post('/bort', { id })));
 check(st.every((r) => r.ok), `städat: ${alla.length} låtsasinstallationer borttagna`);
 const kvar = await Promise.all(alla.slice(0, 5).map((id) => get(`/vanner?id=${id}`)));
+check((await get(`/recensioner?id=${alla[0]}&sedan=0`)).fel === 'id', '… och A:s recensioner och bild är borta med installationen');
 check(kvar.every((r) => r.kod === null), '… och de finns inte kvar');
 console.log(fel ? `SERVERTEST UNDERKÄNT (${fel})` : 'SERVERTEST GODKÄNT');
 process.exit(fel ? 1 : 0);
