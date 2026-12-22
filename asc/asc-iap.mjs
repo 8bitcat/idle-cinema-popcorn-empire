@@ -137,9 +137,9 @@ if (cmd === 'bild') {
   }
 }
 if (cmd === 'not') {
-  const text = process.argv[3];
-  if (!text) throw new Error('ange texten: node asc/asc-iap.mjs not "…"');
-  for (const iap of await befintliga()) {
+  const text = process.argv[3], bara = process.argv[4];   // bara = del av produkt-id (rör inte köp som ligger hos App Review)
+  if (!text) throw new Error('ange texten: node asc/asc-iap.mjs not "…" [del av produkt-id]');
+  for (const iap of (await befintliga()).filter((i) => !bara || i.attributes.productId.includes(bara))) {
     await call('PATCH', `/v2/inAppPurchases/${iap.id}`, { data: { type: 'inAppPurchases', id: iap.id, attributes: { reviewNote: text } } });
     console.log(`✓ Review Notes: ${iap.attributes.productId}`);
   }

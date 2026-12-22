@@ -127,7 +127,7 @@ KOPIKON.premiarkvall = 'klocka';   // p4: Premiärkväll (innehall.js)
 function butikRader(){ const s = S(), l = [];
   if(A.erbjAktivt()) l.push('startpaket');
   // u3: erbjudandet först, sedan det populäraste, myntköpen med vad de räcker till, och allt-köpet sist
-  l.push('dubbelkassa', 'biljettsack', 'rodamattan', 'popcorn'); if(s.niva >= 3 || VA.kopt('valv')) l.push('valv'); if(IN.visaPremKv()) l.push('premiarkvall'); l.push('premiar'); return l; }
+  l.push('dubbelkassa', 'biljettsack', 'rodamattan', 'popcorn'); if(s.niva >= 3 || VA.kopt('valv')) l.push('valv'); if(IN.visaPremKv()) l.push('premiarkvall'); if(s.guide.klar && !VA.kopt('festivalpass') && PL.laddad('festivalpass')) l.push('festivalpass'); l.push('premiar'); return l; }
 // vad en summa mynt räcker till, i spelets egna saker: «Salong 2, Silverduk och mer» (tomt om inget går att bygga för den)
 const rtMinne = new Map();
 export function rackerTill(mynt){
