@@ -1,40 +1,66 @@
-# Överlämning – Idle Cinema: Popcorn Empire (21 dec 2026)
+# Överlämning – Idle Cinema: Popcorn Empire (22 dec 2026, 12:00)
 
-## Läget
-- **1.0 (bygge 2) inskickad till App Review 21 dec**, reviewSubmission `d3718bcd…`, släpps efter godkännande (AFTER_APPROVAL).
-  Alla 7 köp ligger som inAppPurchaseVersion i samma inskick. 174 länder utan Kina, gratis, 15 språk.
-- TestFlight: bygge 1 och 2 IN_BETA_TESTING i gruppen «Intern», Carl INSTALLED.
-- Apple ID 6850369907, bundle `io.eightbitcat.idlecinemapopcornempire`, server `cinema.8bitcat.io` (Cloudflare Worker `cinema`).
-- Inskickskoll 0 fel/0 varningar. Likhetskoll högst 19 % (Fitness Tycoon). K1–K27 och APPLE-FEL avbockade i BESLUT.md.
-- Konceptfilen `D:/GamesProjects/studio/fabrik/koncept/k-202612211936-1.json`: fas `inskickad`.
-- 1.0-rapporten är beställd i tornet (21 dec) och görs i `D:\GamesProjects\kontrolltorn\app\rapporter\idle-cinema-popcorn-empire\`.
+## Läget nu
+- **1.0 (bygge 2) ligger hos App Review** sedan 21 dec, reviewSubmission `d3718bcd…`, AFTER_APPROVAL. Alla 7 köp är med som inAppPurchaseVersion.
+- **1.0.1 bygge 3 är VALID och IN_BETA_TESTING** (22 dec 11:28), Carl INSTALLED. Inskickskoll gav 0 fel (logg `bygg-1.0.1.log`).
+- **Rapportvalet: 36 av 38 klara**, allt mergat i master och committat (senast b39447e):
+  - Spår A 3e3ec56: UX, flöde och butik.
+  - Spår B 8d62b99: lobby, grafik och animationer.
+  - Spår C1 5727b05: uppgraderingar, uppdrag, kritiker, program, trailer utan reklam och Premiärkväll.
+  - Spår C2 0508f40: festival, festivalpass, ny stad, säsonger och besök hos en vän.
+  - Tester: sv/de/fr/en fel 0, K1 0, K2 0. i18n 0 fel. Sim: nivå 10 dag 14 utan köp.
+- **Nya köp i ASC, READY_TO_SUBMIT, med granskningsbild och Review Notes:**
+  - premiarkvall: $1.99 CONSUMABLE, id 6850510774
+  - festivalpass: $4.99 NON_CONSUMABLE, id 6850625901
+- **Servern** cinema.8bitcat.io, version df0f48af:
+  - skriver bara vid ändring (506b854)
+  - s8-vägarna /bild och /recension(er)
+  - bakåtkompatibel med 1.0
+- **Inget pågår.** Ingen vakt, ingen loop och inget köjobb. Inget är publicerat som självuppdatering.
 
-## Nästa steg
-1. Vänta på Apples beslut (tornet meddelar). Vid avslag: läs skälet, rätta, nytt bygge via BYGGKO (gör det i en git-worktree om någon annan ändrar i spel/), `node asc/asc-app.mjs bygge` + `skicka`.
-2. 1.0-rapporten är klar (22 dec): https://kingensdator.taildec823.ts.net/rapport/idle-cinema-popcorn-empire/. Carl valde alla 38 förslag 22 dec (planen står i BESLUT.md under «Carls val»).
-   - Spår A klart och mergat 22 dec (3e3ec56): u1 u2 u3 u5 m7 m1 m2 m3 m5 p2 p5 m6 m9 a1 a2 p1.
-   - Spår B klart och mergat 22 dec (8d62b99): u4+a4 u6 a3 a6 a7 a8+m8 a9. Filmskript `spel/filmab.mjs`.
-   - Spår C1 klart och mergat 22 dec (5727b05): s2+m10 s1 s4 s5 p8 («Titta på en trailer», utan reklam) och p4 (Premiärkväll) i koden.
-   - Spår C2 klart och mergat 22 dec (0508f40): s3 p7 s6 s7 s8. Servern deployad (df0f48af). p7 skapad i ASC (6850625901).
-   - **1.0.1 bygge 3 är VALID och IN_BETA_TESTING 22 dec 11:28, Carl INSTALLED** (inskickskoll 0 fel, logg `bygg-1.0.1.log`). p4:s och p7:s granskningsbilder och Review Notes är redan satta. Bygge 3 saknar att Festivalpasset också finns i Butiken (52ebb22). **När 1.0 är godkänd:** bygg 1.0.1 bygge 4 från master, skapa version 1.0.1 i ASC, koppla bygge 4, lägg premiarkvall och festivalpass som inAppPurchaseVersion i samma inskick, skicka in (AFTER_APPROVAL). Samtidigt självuppdatering för 1.0-spelarna: `node tools/slapp.mjs 1.0.1 "…"` (köpen syns inte förrän Apple godkänt dem).
-   - p4 och p7 är nya köp och kräver bygge 1.0.1 + inskick. p4 «premiarkvall» ($1.99) är skapad i ASC 22 dec (READY_TO_SUBMIT, id 6850510774) med butiksbilden som granskningsbild: byt till en bild av köpet (`asc-iap.mjs bild <fil> premiarkvall`) när koden finns, och lägg det i Review Notes. p6 väntar på READY_FOR_SALE. p8 byggs utan reklam i spår C.
-   - **Läge 22 dec 13:00:** 36 av 38 klara, allt mergat i master (7c1d635). Tester gröna på sv/de/fr, sim nivå 10 dag 14. Kvar: p6 och s7:s App Store-event, som väntar på READY_FOR_SALE. Servern med s8 är deployad (df0f48af).
-   - Framsteg: `node D:/GamesProjects/kontrolltorn/app/tools/framsteg.mjs --rapport idle-cinema-popcorn-empire --klar <id>`.
-3. Självuppdatering: `node tools/slapp.mjs 1.0.1 "Vad som är nytt"` (finns sedan 22 dec, paketet testkört). **Kör den inte förrän 1.0 är READY_FOR_SALE.**
-4. Efter 01:00 svensk tid 23 dec (Cloudflares gräns nollställd), nästa gång sessionen ändå är väckt: kolla EN gång att POST /reg och /dag svarar 200 mot cinema.8bitcat.io (en testinstallation, städa med /bort). Ingen vänteloop. Servern skriver sedan 22 dec bara vid ändring (506b854).
-5. Valfritt: 6,5-tumsbilder (Apple skalar ner 6,9-tum, inget krav).
+## Väntar på
+- **Apple, beslutet om 1.0.** Tornet väcker.
+- **p6** (PPO-test och In-App Event «Nyårspremiären») och **s7:s In-App Event** kräver READY_FOR_SALE. De står som `--vantar` i tornet.
+
+## Nästa steg när du väcks
+1. **1.0 avslagen:** läs skälet och rätta på master. Bygg sedan som nedan och kör `node asc/asc-app.mjs bygge` + `skicka`.
+2. **1.0 godkänd (READY_FOR_SALE), i denna ordning:**
+   1. Bygg **1.0.1 bygge 4** från master. Bygge 3 saknar 52ebb22: Festivalpasset finns också i Butiken, så att granskaren hittar det en vardag.
+      - `node D:/GamesProjects/kontrolltorn/app/jobb/jobb.mjs ny --ko bygg --session "Idle Cinema: Popcorn Empire" --jobb "Idle Cinema 1.0.1 bygge 4" --tid "~30 min" --typ bygg`
+      - Kör det fristående: `powershell Start-Process -WindowStyle Hidden node … jobb.mjs kor bygg:<nr> -- wsl.exe -d Ubuntu -- bash /mnt/c/GamesProjects/idle-cinema-popcorn-empire/ios-linux/bygg.sh bio 1.0.1`
+      - Därefter `node asc/asc-testflight.mjs --bundle io.eightbitcat.idlecinemapopcornempire`.
+   2. Skapa version 1.0.1 i ASC (`asc/asc-ny-version.mjs`, sedan `asc-app.mjs`).
+      - Skriv nyhetstexten på 15 språk: festival, uppdrag, ny stad, kritiker, salongsuppgraderingar.
+      - Koppla bygge 4. Lägg premiarkvall och festivalpass som inAppPurchaseVersion i samma reviewSubmission och skicka med AFTER_APPROVAL.
+   3. Självuppdatering till 1.0-spelarna: `node tools/slapp.mjs 1.0.1 "Festival, uppdrag och ny stad"`. Den pushar till Pages. De nya köpen syns först när Apple har godkänt dem, eftersom spelet visar dem bara när priset har laddats.
+   4. p6: PPO-test med premiären eller en full salong som första bild, och ett gratis In-App Event «Nyårspremiären». s7: In-App Events för säsongerna. Kör sedan `framsteg.mjs --klar p6,s7`.
+   5. `klart.mjs` och ett meddelande till App Store-läget: version, bygge, inskicks-id.
+3. **En gång, nästa gång du ändå är väckt efter 23 dec 01:00:** kolla att POST /reg och /dag svarar 200 mot cinema.8bitcat.io, med en testinstallation som städas med /bort. Cloudflares gräns tog slut 21 dec. Ingen vänteloop.
+
+## Öppna frågor
+- Inga till Carl. Valen står i BESLUT.md:
+  - p8 är byggd som «Titta på en trailer» utan reklam, med en gräns per dag.
+  - Festivalpasset är ett engångsköp som gäller alla festivaler.
+- Ej testat på riktigt: riktiga köp och Återställ köp, och midnattsbytet av uppdrag i verklig tid. Det testas i TestFlight.
+
+## Bevis
+- Rapporten: https://kingensdator.taildec823.ts.net/rapport/idle-cinema-popcorn-empire/
+- Beslut rad för rad: BESLUT.md, med avsnitt per spår A/B/C1/C2.
+- Testbilder: `spel/bilder/`, regenereras med `node spel/testa.cjs [--snabb] --lang <sv|de|fr|en>`.
+- Byggloggar: `bygg-1.0.log`, `bygg-1.0-b2.log`, `bygg-1.0.1.log`.
+- Framsteg: `node D:/GamesProjects/kontrolltorn/app/tools/framsteg.mjs --rapport idle-cinema-popcorn-empire` (36/38).
 
 ## Verktyg i repot
-- Spelet: `spel/` (index.html, js/spel.js, varld.js, rutor.js, ui.js, data.js, grafik.js, plattform.js, i18n/ med 13 språk + en/sv i koden).
-- Test: `node spel/testa.cjs --snabb --lang sv` (guiden i 6 steg, alla rutor, K1/K2, skärmbilder i `spel/bilder/`). Film: `node spel/filma.mjs`.
-- Balans: `node tools/sim.cjs <dagar> <pass> <minuter>`. Texter: `node tools/texter.mjs` + `node tools/i18n-koll.mjs`.
-- Butiksbilder: `node tools/storebilder.cjs alla`. ASC: `node asc/asc-app.mjs grund|info|version|bilder|granskning|pris|bygge|skicka|koll`, köp: `node asc/asc-iap.mjs allt` (inga symboler som ★ i köpens texter).
-- Ljud: `tools/ljud/` (ft_start.cmd gpu:<nr>, ft_valj.py, ft_commit.sh).
-- Bygge: `jobb.mjs ny --ko bygg …` och `MSYS_NO_PATHCONV=1 jobb.mjs kor bygg:<nr> -- wsl.exe -d Ubuntu -- bash /mnt/c/GamesProjects/<mapp>/ios-linux/bygg.sh bio <version>`.
-- Pages (support/integritet/startsida): `bash tools/push.sh origin master` till 8bitcat/idle-cinema-popcorn-empire.
-
-## Spår A (22 dec, mergat i master 3e3ec56, inte publicerat)
-- 16 delar ur rapporten, en commit per del: u1 u2 u3 u5 m7 m1 m2 m3 m5 p2 p5 m6 m9 a1 a2 p1. Besluten står i BESLUT.md under «2026-12-22 – spår A».
-- Nytt att känna till i koden: `byggVal()`, `nastaSteg()` och `rackerTill()` i rutor.js (vad går att bygga, nästa steg, vad en summa räcker till), `A.oppnaOver()` (ruta ovanpå ruta), `zoomLage()` i spel.js (första filmen nära), `delmal()`, `forfyll()` och `premiarPublik()` i varld.js, NIVANY och DELMAL i data.js.
-- Räknarna överst är högre (`hudH()`): raden «Nästa» och premiärens band. Spår B:s premiärgrafik vid entrén rör inte bandet.
-- Nya stats8-händelser: salong_byggd, rum_byggt, kassaskap, premiar_besok, delmal och erbjudande_visat med plats kassaskap.
+- **Spelet:** `spel/`. Koden ligger i js/: spel.js, varld.js, rutor.js, ui.js, data.js, grafik.js och plattform.js. Nytt i 1.0.1: scen.js (B), innehall.js (C1), festival.js m.fl. (C2). i18n/ har 13 språk; en/sv ligger i koden.
+- **Test:** `node spel/testa.cjs --snabb --lang sv`, och `--bara c2` för C2:s del.
+- **Film:** `node spel/filma.mjs`, `spel/filmab.mjs`.
+- **Balans:** `node tools/sim.cjs 21 3 6`.
+- **Texter:** `node tools/texter.mjs` + `node tools/i18n-koll.mjs`.
+- **Butiksbilder:** `node tools/storebilder.cjs alla`.
+- **ASC:**
+  - `node asc/asc-app.mjs grund|info|version|bilder|granskning|pris|bygge|skicka|koll`
+  - köp: `node asc/asc-iap.mjs allt|lista|bild <fil> <id-del>|not "<text>" <id-del>`. `not` utan id-del ändrar alla köp, också de som ligger hos App Review.
+- **Självuppdatering:** `node tools/slapp.mjs <version> "<titel>"` (paketet byggs av `app/paket.mjs`). Kör aldrig medan en version ligger hos App Review.
+- **Servern:** `bash tools/server-deploy.sh`.
+  - Testa bara lokalt: `npx wrangler dev --port 8799 --var TEST_NYCKEL:<x>`, sedan `QM_SERVER=http://127.0.0.1:8799 QM_TEST_NYCKEL=<x> node server/test.mjs`. Två fel är väntade lokalt: APNs och CORS.
+- **Pages:** `bash tools/push.sh origin master` till 8bitcat/idle-cinema-popcorn-empire. Master är 40+ commits före origin och har inte pushats sedan 1.0, men Pages har bara support, integritet och startsidan, så det behövs inte före självuppdateringen.
