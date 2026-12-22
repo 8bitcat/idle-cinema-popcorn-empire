@@ -358,4 +358,12 @@ export default {
   "Collect and build": "Recoger y construir",
   "With Double Box Office: +{0} more": "Con Taquilla doble: +{0} más",
   "15,000 coins: {0}. Plus 50 golden tickets, a golden popcorn machine and a poster.": "15.000 monedas: {0}. Además, 50 entradas doradas, una palomitera dorada y un cartel.",
+  "Plush seats": "Butacas blandas",
+  "Surround sound": "Mejor sonido",
+  "3D glasses": "Gafas 3D",
+  "Starry ceiling": "Techo estrellado",
+  "Golden curtains": "Telón dorado",
+  "+{0} % stars from every guest here.": "+{0} % estrellas de cada espectador aquí.",
+  "Fully upgraded": "Mejorada al máximo",
+  "Stars from every guest: {0}": "Estrellas de cada espectador: {0}",
 };

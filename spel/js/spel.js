@@ -12,6 +12,7 @@ import * as PL from './plattform.js';
 import { cv, g, V, C, Q, r2, storlek, fmt, text, textBredd, stycke, rekt, rit, ik, biljett, skylt, stapel, prick, knapp, yta, KN, UI, A, X, nedtryckt, textIk, ikL } from './ui.js';
 import { RUTOR, nastaSteg, oppnaSteg, tidLang, kanBygga } from './rutor.js';
 import * as SC from './scen.js';
+import * as IN from './innehall.js';   // spår C1: nytt innehåll (salongsuppgraderingar m.m.)
 
 const S = () => VA.S;
 const TS = 32;
@@ -230,10 +231,10 @@ function ritaVarld(){
   // salongerna
   for(const rum of R.rum){ if(!syns(rum.y0 - 2, rum.y0 + rum.rader)) continue;
     if(rum.typ === 'sal'){ const i = rum.i, ss = s.sal[i], r = R.sal[i], d = G.dukMatt(ss.duk);
-      SC.duk(rum, KX);
+      SC.duk(rum, KX); IN.salDekor(rum, KX);
       if(ss.rader < D.MAXRADER) rit(G.radTom(), sx(2), sy(rum.y0 + 1 + ss.rader));
       for(let n = 0; n < ss.smuts * 4; n++){ const hx = Math.abs(Math.sin(i * 7 + n * 13.7)) * 7.4 + 1, hy = Math.abs(Math.cos(i * 3 + n * 9.1)) * 4.6 + 0.2; rit(G.skrap(n), sx(hx), sy(rum.y0 + hy) + 6); }
-      for(let a = 0; a < ss.rader; a++) lista.push([rum.y0 + 1 + a + 0.95, () => rit(G.stolsrad(false, SC.radFas(i, a)), sx(2) - 2, sy(rum.y0 + 1 + a))]);
+      for(let a = 0; a < ss.rader; a++) lista.push([rum.y0 + 1 + a + 0.95, () => rit(G.stolsrad(IN.guldStol(i), SC.radFas(i, a)), sx(2) - 2, sy(rum.y0 + 1 + a))]);
       if(VA.pers('maskin') && i === 0) lista.push([rum.y0 + 0.7, () => ritaFigur(PERS[2], 9.5, rum.y0 + 0.7, 0, 0, false, { pers: 1 })]);
     } else if(D.RUMFOLK[rum.typ]){ D.RUMFOLK[rum.typ].forEach(([x, y, dir], n) => lista.push([rum.y0 + y, () => ritaFigur(RUMLOOK[(n * 3 + rum.rader) % RUMLOOK.length], x + 0.5, rum.y0 + y, dir, 0, false, { jubel: rum.typ !== 'vip' && Math.floor(X.t * 1.5 + n * 0.7) % 5 === 0 })])); }
   }
@@ -252,7 +253,7 @@ function ritaVarld(){
   for(const rum of R.rum){ if(!syns(rum.y0 - 2, rum.y0 + rum.rader)) continue;
     const yv = sy(rum.y0 - 2);
     if(rum.typ === 'sal'){ const i = rum.i, ss = s.sal[i], r = R.sal[i], n = r.plats.reduce((a, rad) => a + rad.filter(q => q && q.lage === 'sitter').length, 0), cap = VA.platser(i);
-      SC.morker(rum, KX);
+      SC.morker(rum, KX); IN.salEfter(rum, KX);
       const namn = L(['Screen {0}', 'Salong {0}'], i + 1) + ' · ' + L(r.film.namn);
       rekt(sx(1), sy(rum.y0) + 2, 9 * TS, 24, 'rgba(42,28,30,.82)'); rekt(sx(1), sy(rum.y0) + 26, 9 * TS, 2, 'rgba(42,28,30,.4)');   // K5: namnraden läses alltid, även över publiken
       text(namn, sx(1) + 6, sy(rum.y0) + 14, { size: 12, bold: true, farg: C.gradde, kant: C.mork, max: 8.6 * TS - 70 });

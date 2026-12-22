@@ -358,4 +358,12 @@ export default {
   "Collect and build": "Kerää ja rakenna",
   "With Double Box Office: +{0} more": "Tuplakassalla: +{0} lisää",
   "15,000 coins: {0}. Plus 50 golden tickets, a golden popcorn machine and a poster.": "15 000 kolikkoa: {0}. Lisäksi 50 kultalippua, kultainen popcornkone ja juliste.",
+  "Plush seats": "Pehmeät istuimet",
+  "Surround sound": "Parempi ääni",
+  "3D glasses": "3D-lasit",
+  "Starry ceiling": "Tähtikatto",
+  "Golden curtains": "Kultaesirippu",
+  "+{0} % stars from every guest here.": "+{0} % tähtiä jokaiselta katsojalta täällä.",
+  "Fully upgraded": "Täysin parannettu",
+  "Stars from every guest: {0}": "Tähdet jokaiselta katsojalta: {0}",
 };

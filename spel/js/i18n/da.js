@@ -358,4 +358,12 @@ export default {
   "Collect and build": "Hent og byg",
   "With Double Box Office: +{0} more": "Med Dobbelt billetluge: +{0} mere",
   "15,000 coins: {0}. Plus 50 golden tickets, a golden popcorn machine and a poster.": "15.000 mønter: {0}. Plus 50 guldbilletter, en guldpopcornmaskine og en plakat.",
+  "Plush seats": "Bløde sæder",
+  "Surround sound": "Bedre lyd",
+  "3D glasses": "3D-briller",
+  "Starry ceiling": "Stjerneloft",
+  "Golden curtains": "Guldtæppe",
+  "+{0} % stars from every guest here.": "+{0} % stjerner fra hver gæst her.",
+  "Fully upgraded": "Fuldt opgraderet",
+  "Stars from every guest: {0}": "Stjerner fra hver gæst: {0}",
 };

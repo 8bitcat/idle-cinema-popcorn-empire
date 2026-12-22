@@ -358,4 +358,12 @@ export default {
   "Collect and build": "Kutip dan bina",
   "With Double Box Office: +{0} more": "Dengan Kaunter Berganda: +{0} lagi",
   "15,000 coins: {0}. Plus 50 golden tickets, a golden popcorn machine and a poster.": "15,000 syiling: {0}. Serta 50 tiket emas, mesin popcorn emas dan sebuah poster.",
+  "Plush seats": "Kerusi empuk",
+  "Surround sound": "Bunyi lebih baik",
+  "3D glasses": "Cermin mata 3D",
+  "Starry ceiling": "Siling berbintang",
+  "Golden curtains": "Tirai emas",
+  "+{0} % stars from every guest here.": "+{0} % bintang daripada setiap tetamu di sini.",
+  "Fully upgraded": "Sudah maksimum",
+  "Stars from every guest: {0}": "Bintang daripada setiap tetamu: {0}",
 };

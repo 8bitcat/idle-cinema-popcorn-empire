@@ -137,3 +137,6 @@ Mätt med `node spel/testa.cjs --snabb --lang sv|de|fi` (390×844 och 430×932, 
 - a1: Målraden står kvar på den gamla nivån tills sista stjärnan har landat. Då står «40/40», stapeln är full och blinkar i 0,6 s, och sedan byter raden till nästa nivå. Fanfaren och banderollen kommer som förut.
 - a2: Mynt och stjärnor som flyger från världen ritas under en öppen ruta. Belöningar som rutan själv delar ut (gåvan, nivån, kassaskåpet) flyger ovanpå som förut (K17).
 - p1: Nya stats8-händelser: salong_byggd (plats s2 …, niva, pris), rum_byggt (plats = rumstypen, niva, pris), kassaskap (plats hamta/bygg/kop, mynt, dubblat, timmar), premiar_besok (en gång per dag när spelaren är inne under premiären) och erbjudande_visat med plats kassaskap (från p2). Delmålen skickar delmal.
+
+## 2026-12-22 – spår C1
+- s2/m10: Varje salong har fem uppgraderingar i tur och ordning (Mjuka stolar → Bättre ljud → 3D-glasögon → Stjärntak → Guldridå, låses upp på nivå 1/2/4/6/8). De ger +5/7/9/11/14 % stjärnor per gäst i just den salongen (+46 % fullt), kostar 4 000 / 150K / 5M / 80M / 1,2 Md × 1–6 beroende på salong, syns i salongen (guldstolar, högtalare, 3D-skylt, stjärnor på vägg och tak, guldridå) och ligger i salongens ruta och Bygg → Rum. Sim (21 dagar): nivå 10 dag 14 efter 4,2 h spel, mot dag 16 / 4,8 h förut.

@@ -10,6 +10,7 @@ import * as VA from './varld.js';
 import { R } from './varld.js';
 import * as PL from './plattform.js';
 import { g, V, C, r2, fmt, text, textIk, textBredd, stycke, rader, rekt, rit, ik, ikL, biljett, papper, skylt, stapel, prick, knapp, yta, UI, A, X, nedtryckt } from './ui.js';
+import * as IN from './innehall.js';
 
 const S = () => VA.S;
 const nivaNamn = (n) => L(['Level {0}', 'Nivå {0}'], n + 1) + ' · ' + L(D.NIVAER[n].namn);
@@ -49,7 +50,8 @@ function byggRader(flik){
   if(flik === 'rum'){
     for(let i = 0; i < s.sal.length; i++){ const ss = s.sal[i], namn = L(['Screen {0}', 'Salong {0}'], i + 1);
       if(ss.rader < D.MAXRADER) ut.push({ pris: D.radPris(i, ss.rader), ik: 'stol', namn: namn + ': ' + L(['seat row {0}', 'stolsrad {0}'], ss.rader + 1), text: L(['+6 seats. More guests at every showing.', '+6 platser. Fler i publiken på varje visning.']), id: 'kop-rad-' + i, kop: () => VA.kopRad(i), efter: () => { if(guide){ A.stang(); A.visaRum(VA.salRum(i)); } } });
-      if(ss.duk < D.MAXDUK) ut.push({ pris: D.dukPris(i, ss.duk), ik: 'duk', namn: namn + ': ' + L(D.DUKNAMN[ss.duk + 1]), text: L(['Tickets ×{0} and more stars.', 'Biljetterna ×{0} och fler stjärnor.'], (D.DUKMULT[ss.duk + 1] / D.DUKMULT[ss.duk]).toFixed(1).replace('.', LANG === 'en' ? '.' : ',')), id: 'kop-duk-' + i, kop: () => VA.kopDuk(i) }); }
+      if(ss.duk < D.MAXDUK) ut.push({ pris: D.dukPris(i, ss.duk), ik: 'duk', namn: namn + ': ' + L(D.DUKNAMN[ss.duk + 1]), text: L(['Tickets ×{0} and more stars.', 'Biljetterna ×{0} och fler stjärnor.'], (D.DUKMULT[ss.duk + 1] / D.DUKMULT[ss.duk]).toFixed(1).replace('.', LANG === 'en' ? '.' : ',')), id: 'kop-duk-' + i, kop: () => VA.kopDuk(i) });
+      IN.byggRader(i, ut); }   // s2: salongens nästa uppgradering
     const ns = VA.nastaSalong(); if(ns) ut.push({ pris: ns.pris, las: s.niva < ns.niva ? ns.niva : null, ik: 'rum', namn: L(['Screen {0}', 'Salong {0}'], ns.i + 1), text: L(['A new screen room with 12 seats.', 'En ny salong med 12 platser.']), id: 'kop-sal', ny: 2, kop: () => VA.kopSalong(), efter: (r) => { A.hStat('salong_byggd', { plats: 's' + (ns.i + 1), niva: s.niva + 1, pris: ns.pris }); A.avtack(r.rum); } });   // p1
     for(const [typ, d] of Object.entries(D.RUM)) if(!VA.harRum(typ)) ut.push({ pris: d.pris, las: s.niva < d.niva ? d.niva : null, ik: d.ikon, namn: L(d.namn), text: L(d.text), id: 'kop-rum-' + typ, ny: 2, kop: () => VA.kopRum(typ), efter: (r) => { A.hStat('rum_byggt', { plats: typ, niva: s.niva + 1, pris: d.pris }); A.avtack(r.rum); } });   // p1
   } else if(flik === 'disk'){
@@ -358,7 +360,7 @@ export const RUTOR = {
       if(d.typ === 'dekor') knapp('sakLager', x + bw + 8, y + 162, bw, 46, L(['Store away', 'Till förrådet']), () => { VA.tillLager(s.u); A.spara(); A.stang(); }, { farg: 'gradde', ik: 'lada', size: 12 });
       else if(s.id === 'kassa') knapp('sakFolk', x + bw + 8, y + 162, bw, 46, L(['Hire cashier', 'Anställ']), () => A.oppna('folk'), { farg: 'petrol', ik: 'folk', size: 12 });
     } },
-  salong: { h: () => 58 + 300, titel: (m) => L(['Screen {0}', 'Salong {0}'], m.i + 1),
+  salong: { h: () => 58 + 368, titel: (m) => L(['Screen {0}', 'Salong {0}'], m.i + 1),
     rita(m, x, y, w, h){
       const i = m.i, ss = S().sal[i], r = R.sal[i], f = r.film, n = S().filmer[f.id] | 0;
       papper(x, y, w, 96); rit(G.affisch(f), x + 12, y + 16);
@@ -372,6 +374,7 @@ export const RUTOR = {
       ry += 64;
       if(ss.duk < D.MAXDUK) rad(x, ry, w, { h: 64, ik: 'duk', namn: L(D.DUKNAMN[ss.duk + 1]), text: L(['Tickets ×{0} and more stars.', 'Biljetterna ×{0} och fler stjärnor.'], (D.DUKMULT[ss.duk + 1] / D.DUKMULT[ss.duk]).toFixed(1).replace('.', LANG === 'en' ? '.' : ',')), kn: prisKnapp('kop-duk-' + i, D.dukPris(i, ss.duk), () => VA.kopDuk(i)) });
       else rad(x, ry, w, { h: 64, ik: 'duk', namn: L(D.DUKNAMN[ss.duk]), text: L(['The biggest screen there is.', 'Den största duken som finns.']) });
+      ry += 64; IN.salongRad(i, x, ry, w);   // s2
       ry += 68;
       knapp('salAlbum', x + r2(w / 2) - 110, ry, 220, 46, L(['Poster collection', 'Affischsamlingen']), () => A.oppna('film'), { farg: 'petrol', ik: 'film', size: 13 });
     } },
@@ -404,3 +407,6 @@ export const RUTOR = {
       else knapp('belonOk', x + r2(w / 2) - 100, y + 150, 200, 50, L(['Continue', 'Fortsätt']), () => A.stang(), { farg: 'gron', size: 15 });
     } },
 };
+
+// spår C1: innehall.js ritar sina rutor med samma delar
+export { lista, rad, prisKnapp, lasText, flikar };

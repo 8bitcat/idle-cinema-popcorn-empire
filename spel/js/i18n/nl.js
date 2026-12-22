@@ -358,4 +358,12 @@ export default {
   "Collect and build": "Ophalen en bouwen",
   "With Double Box Office: +{0} more": "Met Dubbele kassa: +{0} extra",
   "15,000 coins: {0}. Plus 50 golden tickets, a golden popcorn machine and a poster.": "15.000 munten: {0}. Plus 50 gouden kaartjes, een gouden popcornmachine en een poster.",
+  "Plush seats": "Zachte stoelen",
+  "Surround sound": "Beter geluid",
+  "3D glasses": "3D-brillen",
+  "Starry ceiling": "Sterrenplafond",
+  "Golden curtains": "Gouden doek",
+  "+{0} % stars from every guest here.": "+{0} % sterren van elke gast hier.",
+  "Fully upgraded": "Volledig verbeterd",
+  "Stars from every guest: {0}": "Sterren van elke gast: {0}",
 };

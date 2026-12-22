@@ -30,6 +30,8 @@ export const R = { folk: [], rum: [], sal: [], koer: new Map(), disk: new Map(),
   sitt: [], vbank: [], rep: [], mjuk: new Set(), block2: new Set(), uteN: 0 };   // bänkplatser, väggbänkar, guldrep, rutor man helst går runt, och hur många som väntar ute
 // spel.js hänger på ljud, flygande mynt och rutor här
 export const UT = { delmal(){}, ljud(){}, mynt(){}, stj(){}, prat(){}, affisch(){}, guldduk(){}, niva(){}, full(){}, damm(){}, glimt(){}, filmstart(){}, filmslut(){}, salt(){}, fullsatt(){} };
+// spår C1: innehall.js hänger på det nya innehållet här (salongsuppgraderingar m.m.)
+export const KROK = { salStj: () => 1, bot(){} };
 
 // ---------- mått ----------
 export const lobbyRader = () => 6 + (S.vanthall ? 2 : 0);
@@ -267,7 +269,7 @@ export const filmTid = (i) => R.sal[i].kort ? 8 : FILMTID;
 function slutaFilm(i){
   const r = R.sal[i], s = S.sal[i], rum = salRum(i), film = r.film; let n = 0, full = true;
   for(let a = 0; a < s.rader; a++) for(let b = 0; b < PLATSER; b++){ const g = r.plats[a][b]; if(g && g.lage === 'sitter'){ n++; gaUt(g, (s.rader - 1 - a) * 0.5 + Math.abs(b - 0) * 0.12); } else full = false; }
-  const stj = n * DUKSTJ[s.duk] * stjMult() * (s.smuts ? 0.6 : 1);
+  const stj = n * DUKSTJ[s.duk] * stjMult() * (s.smuts ? 0.6 : 1) * KROK.salStj(i);
   geStj(Math.max(1, stj), 5.5, rum.y0 - 1);
   s.dricks += Math.round(r.int * 0.15) + 1; s.smuts = Math.min(3, s.smuts + 1); r.int = 0; S.visningar++;
   S.filmer[film.id] = (S.filmer[film.id] | 0) + 1;
@@ -441,6 +443,7 @@ export function bot(o = {}){
     for(const [id, d] of Object.entries(PERSONAL)) if(S.niva >= d.niva && pers(id) < d.max) val.push([anstPris(id), () => anstall(id)]);
     for(const [id, d] of Object.entries(SAKER)){ if(d.kop || d.bilj || S.niva < d.niva) continue; if(antal(id) < (d.typ === 'disk' ? d.max(S.niva) : 2)){ const p = forstaPlats(id); if(p) val.push([sakPris(id, antal(id)) * (d.typ === 'dekor' ? 3 : 1), () => stallSak(id, p[0], p[1])]); } }
     for(const s of S.saker) if(SAKER[s.id].typ === 'disk' && s.n < 5) val.push([uppPris(s), () => uppSak(s.u)]);
+    KROK.bot(val);
     val.sort((a, b) => a[0] - b[0]);
     if(!val.length || val[0][0] > S.mynt || !val[0][1]().ok) break;
   }

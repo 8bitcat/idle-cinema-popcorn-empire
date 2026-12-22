@@ -358,4 +358,12 @@ export default {
   "Collect and build": "Topla ve inşa et",
   "With Double Box Office: +{0} more": "Çift Gişe ile: +{0} daha",
   "15,000 coins: {0}. Plus 50 golden tickets, a golden popcorn machine and a poster.": "15.000 para: {0}. Ayrıca 50 altın bilet, altın mısır makinesi ve bir afiş.",
+  "Plush seats": "Yumuşak koltuklar",
+  "Surround sound": "Daha iyi ses",
+  "3D glasses": "3D gözlük",
+  "Starry ceiling": "Yıldızlı tavan",
+  "Golden curtains": "Altın perde",
+  "+{0} % stars from every guest here.": "Buradaki her izleyiciden +{0} % yıldız.",
+  "Fully upgraded": "Tamamen geliştirildi",
+  "Stars from every guest: {0}": "Her izleyiciden yıldız: {0}",
 };
