@@ -542,6 +542,7 @@ function start(){
   // kassaskåpet: det biografen tjänat medan spelaren var borta (den enda rutan som öppnas av sig själv vid start)
   const b = VA.bortaMynt(); if(b && b.mynt > 0) A.ko('kassaskap', b);
   if(!s.guide.klar){ if(s.guide.steg === 0){ for(let i = 0; i < 3; i++) VA_slappIn(); } GUIDE[Math.min(s.guide.steg, GUIDE.length - 1)].in?.(); if(s.guide.steg >= 4) visaRum(VA.salRum(0), true); else X.cam.y = klampKam((VA.salRum(0).y0 - 2) * TS - hudH() - 8); }
+  if(s.guide.klar && s.visningar > 0) VA.forfyll();   // m9: salongerna spelar vidare när spelaren kommer tillbaka
   for(let i = 0; i < 20; i++) VA.steg(0.1);
   VA.spara();
   document.addEventListener('visibilitychange', () => { if(document.hidden) VA.spara(); else { sist = performance.now(); const b2 = VA.bortaMynt(); if(b2 && b2.mynt > 0 && !X.modal) A.ko('kassaskap', b2); VA.S.sist = Date.now(); } });

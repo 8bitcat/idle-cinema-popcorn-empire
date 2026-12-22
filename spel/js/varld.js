@@ -248,6 +248,12 @@ function slutaFilm(i){
   for(const g of R.folk) if(g.sal === i && g.show === r.visning && g.rad < 0 && g.lage === 'vantar'){ const p = ledigPlats(i); if(!p) { g.show++; r.nasta++; continue; } g.rad = p[0]; g.plats = p[1]; r.plats[p[0]][p[1]] = g; r.res++; g.t = Math.random() * 1.5; g.lage = 'vantarGa'; }
   for(const g of R.folk) if(g.sal === i && g.show === r.visning && g.rad < 0 && g.lage !== 'vantar' && g.lage !== 'ut'){ r.res++; const p = ledigPlats(i); if(p){ g.rad = p[0]; g.plats = p[1]; r.plats[p[0]][p[1]] = g; } else { r.res--; g.show++; r.nasta++; } }
 }
+// m9: när spelaren kommer tillbaka spelar salongerna redan: publik på 60–100 % av platserna och en film som har hunnit olika långt
+export function forfyll(){
+  for(let i = 0; i < S.sal.length; i++){ const r = R.sal[i]; if(r.lage !== 'in' || sittande(i)) continue; const n = Math.round(platser(i) * (0.6 + Math.random() * 0.4));
+    for(let k = 0; k < n; k++){ const p = ledigPlats(i); if(!p) break; const [x, y] = platsXY(i, p[0], p[1]), g = nyGast(x, y); g.sal = i; g.show = r.visning; g.rad = p[0]; g.plats = p[1]; g.lage = 'sitter'; g.dir = 1; r.plats[p[0]][p[1]] = g; r.res++; R.folk.push(g); }
+    r.film = arPremiar() ? kvallensPremiar() : r.film || valjFilm(i); r.lage = 'film'; r.kort = false; r.ny = false; r.tin = 0; r.t = 3.5 + Math.random() * FILMTID * 0.45 + i * 1.3; r.reak = 0.5 + Math.random() * 2; }
+}
 export function stada(i, x, y){
   const s = S.sal[i]; if(!s.smuts && !s.dricks) return false; const rum = salRum(i);
   tjana(s.dricks, x ?? 5.5, y ?? rum.y0 + 3); s.dricks = 0; s.smuts = 0; UT.glimt(i); UT.ljud('stad'); return true;
