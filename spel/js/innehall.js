@@ -131,7 +131,7 @@ function nya(dag, fro){
   const r = window.ARK.rng(strHash(fro)), pool = Object.keys(UTYP).filter(k => !UTYP[k].finns || UTYP[k].finns()), l = [];
   while(l.length < 3 && pool.length){ const k = pool.splice(Math.floor(r() * pool.length), 1)[0]; l.push({ typ: k, mal: UTYP[k].mal(), nu: 0, tagen: 0 }); }
   const n = S().niva, nv = D.NIVAER, span = n + 1 < nv.length ? nv[n + 1].stj - nv[n].stj : 20000;
-  return { dag, l, stj: Math.max(5, Math.round(span * 0.02 / 5) * 5), bonus: 0 };
+  return { dag, l, stj: Math.max(5, Math.round(span * 0.015 / 5) * 5), bonus: 0 };
 }
 export function uppd(){ const s = S(), d = VA.idag(); if(!s.uppd || s.uppd.dag !== d) s.uppd = nya(d, d); return s.uppd; }
 let simDag = 0;
