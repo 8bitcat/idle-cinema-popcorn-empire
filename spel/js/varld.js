@@ -31,7 +31,7 @@ export const R = { folk: [], rum: [], sal: [], koer: new Map(), disk: new Map(),
 // spel.js hänger på ljud, flygande mynt och rutor här
 export const UT = { delmal(){}, ljud(){}, mynt(){}, stj(){}, prat(){}, affisch(){}, guldduk(){}, niva(){}, full(){}, damm(){}, glimt(){}, filmstart(){}, filmslut(){}, salt(){}, fullsatt(){} };
 // spår C1: innehall.js hänger på det nya innehållet här (salongsuppgraderingar m.m.)
-export const KROK = { salStj: () => 1, hand(){}, vill(){}, slut(){}, steg(){}, bot(){} };
+export const KROK = { salStj: () => 1, bilj: () => 1, film: () => null, hand(){}, vill(){}, slut(){}, steg(){}, bot(){} };
 
 // ---------- mått ----------
 export const lobbyRader = () => 6 + (S.vanthall ? 2 : 0);
@@ -50,7 +50,7 @@ export function stjMult(){
 }
 const gulddukar = () => Object.keys(S.guldduk).length;
 export function biljettPris(i, kassaN = 1){
-  return Math.max(1, Math.round(BILJETT * DUKMULT[S.sal[i].duk] * NIVAMULT[S.niva] * KASSAMULT[kassaN] * (1 + 0.1 * gulddukar()) * (kopt('dubbelkassa') ? 2 : 1) * (R.premiar ? 2 : 1) * (turbo() ? 2 : 1)));
+  return Math.max(1, Math.round(BILJETT * DUKMULT[S.sal[i].duk] * NIVAMULT[S.niva] * KASSAMULT[kassaN] * (1 + 0.1 * gulddukar()) * (kopt('dubbelkassa') ? 2 : 1) * (R.premiar ? 2 : 1) * (turbo() ? 2 : 1) * KROK.bilj(i)));
 }
 export const diskPris = (s) => Math.max(1, Math.round(SAKER[s.id].sal * DISKMULT[s.n] * NIVAMULT[S.niva] * (R.premiar ? 1.5 : 1) * (turbo() ? 2 : 1)));
 export const kassaTim = () => KASSASKAP_TIM * (kopt('dubbelkassa') ? 2 : 1);
@@ -154,6 +154,7 @@ const STATAK = 3;                                   // så många får stå och 
 export const oppnaFilmer = () => FILMER.filter(f => GENRER.find(g => g.id === f.genre).niva <= S.niva);
 export function valjFilm(i){
   if(R.premiar) return kvallensPremiar();
+  const prog = KROK.film(i); if(prog) return prog;   // s5: spelarens program för salongen
   const andra = new Set(R.sal.filter((r, j) => j !== i && r.film).map(r => r.film.id));
   let l = oppnaFilmer().filter(f => !andra.has(f.id)); if(!l.length) l = oppnaFilmer();
   const kvot = (f) => (S.filmer[f.id] | 0) >= f.krav ? 1 + (S.filmer[f.id] | 0) / 1000 : (S.filmer[f.id] | 0) / f.krav;

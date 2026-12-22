@@ -391,5 +391,17 @@
  "Messy seats and no popcorn. What a pity.": "Stökiga stolar och inga popcorn. Synd.",
  "The review is in!": "Recensionen är här!",
  "Next time: tidy the screen and keep the popcorn machine running.": "Nästa gång: städa salongen och se till att popcornmaskinen går.",
- "Bonus: {0}": "Bonus: {0}"
+ "Bonus: {0}": "Bonus: {0}",
+ "Program: {0}": "Program: {0}",
+ "Program: automatic": "Program: automatiskt",
+ "Right genre: tickets ×{0}, stars ×{1}.": "Rätt genre: biljetterna ×{0}, stjärnorna ×{1}.",
+ "Today's crowd wants: {0}": "Dagens publik vill se: {0}",
+ "Choose": "Välj",
+ "Tonight's program": "Kvällens program",
+ "Tickets ×{0} and stars ×{1} in the right genre.": "Biljetterna ×{0} och stjärnorna ×{1} i rätt genre.",
+ "Automatic": "Automatiskt",
+ "Shows the film that is closest to a new poster.": "Visar filmen som är närmast en ny affisch.",
+ "Right genre!": "Rätt genre!",
+ "Poster collected": "Affischen är din",
+ "Poster: {0}": "Affisch: {0}"
 }

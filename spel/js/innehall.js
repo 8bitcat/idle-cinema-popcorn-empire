@@ -2,13 +2,13 @@
 // dagens tre uppdrag (s1).
 // Allt nytt ligger här. varld.js anropar KROK, och spel.js och rutor.js har några få anrop hit.
 // Grafiken ritas i kod i Drömgården-stilen: 1 bildpunkt = 2×2, ljus uppifrån vänster, sel-out-kontur, varma färger.
-import { L } from './i18n.js';
+import { L, LANG } from './i18n.js';
 import * as G from './grafik.js';
 import * as D from './data.js';
 import * as VA from './varld.js';
 import { R, KROK, UT } from './varld.js';
 import { g, V, C, r2, fmt, text, textIk, stycke, rit, rekt, ik, ikL, biljett, papper, stapel, prick, knapp, yta, nedtryckt, A, X } from './ui.js';
-import { rad, prisKnapp, lasText, tidLang } from './rutor.js';
+import { rad, lista, prisKnapp, lasText, tidLang } from './rutor.js';
 
 const S = () => VA.S;
 const { Pix, mix } = window.ARK, F = G.F;
@@ -56,9 +56,9 @@ export function salongRad(i, x, y, w){
   else if(S().niva < d.niva) rad(x, y, w, { h: 64, las: true, ik: 'las', namn: L(d.namn), text: lasText(d.niva) });
   else rad(x, y, w, { h: 64, ik: 'stjarna', namn: L(d.namn), text: uppText(i, d), kn: prisKnapp('upp-sal-' + i, uppPris(i), () => kopUpp(i), () => efterUpp(i)) });
 }
-KROK.salStj = (i) => uppStj(i);
+KROK.salStj = (i) => uppStj(i) * (rattGenre(i) ? PROG_STJ : 1);   // s2 och s5
 // provspelaren köper nästa nivå när den är billigast (lite dyrare räknat, så att rader och dukar kommer först)
-KROK.bot = (val) => { taAlla(); for(let i = 0; i < S().sal.length; i++){ const d = UPPG[uppNiva(i)]; if(d && S().niva >= d.niva) val.push([uppPris(i) * 1.3, () => kopUpp(i)]); } };
+KROK.bot = (val) => { taAlla(); botProgram(); for(let i = 0; i < S().sal.length; i++){ const d = UPPG[uppNiva(i)]; if(d && S().niva >= d.niva) val.push([uppPris(i) * 1.3, () => kopUpp(i)]); } };
 
 // ---------- så syns uppgraderingarna i salongen ----------
 // 1 mjuka stolar: armstöd i guld · 2 högtalare vid duken · 3 en «3D»-skylt över duken · 4 stjärnor längs väggen och i
@@ -217,7 +217,7 @@ KROK.steg = (dt) => {
   const s = S(); if(!s.guide.klar || s.niva < 1 || R.folk.some(g => g.vip)) return;
   vipT -= dt; if(vipT > 0) return;
   const g = VA.slappIn(true); if(!g){ vipT = 8; return; }
-  vipT = 300 + Math.random() * 240; const typ = Math.random() < 0.5 ? 'kritik' : 'stjarna', d = VIP[typ];
+  vipT = 360 + Math.random() * 240; const typ = Math.random() < 0.5 ? 'kritik' : 'stjarna', d = VIP[typ];
   g.vip = { typ, namn: d.namn[Math.random() * d.namn.length | 0] }; g.look = d.look;
   if(!X.snabb){ A.toast?.(L(d.kom)); A.ljud?.('pling'); }
 };
@@ -276,3 +276,63 @@ RUTOR.recension = { h: () => 58 + 290, titel: () => L(['The review is in!', 'Rec
     knapp('belonOk', x + r2(w / 2) - 100, y + 240, 200, 48, L(['Continue', 'Fortsätt']), () => A.stang(), { farg: 'gron', size: 15 });
   } };
 window.SPEL_IN.vip = (typ = 'kritik') => { vipT = 0; KROK.steg(0); const g = R.folk.find(a => a.vip); if(g){ g.vip.typ = typ; g.look = VIP[typ].look; } return !!g; };
+
+// ======================= s5: kvällens program =======================
+// Varje dag vill publiken helst se en viss genre (ur datumet, bland de genrer spelaren har öppnat). Spelaren väljer
+// film för varje salong i salongens ruta. Rätt genre ger dyrare biljetter och lite fler stjärnor. Utan val visar
+// salongen som förut den film som är närmast en ny affisch. Affischstället vid entrén visar vad Salong 1 visar.
+const PROG_BILJ = 1.25, PROG_STJ = 1.05;
+const dec = (n) => String(n).replace('.', LANG === 'en' || LANG === 'ms' ? '.' : ',');
+export function dagensGenre(){
+  const l = D.GENRER.filter(g => g.niva <= S().niva); return l[(Math.abs(strHash('genre' + VA.idag())) >>> 0) % l.length];
+}
+const progFilm = (i) => { const id = S().sal[i] && S().sal[i].prog; if(!id) return null; const f = D.filmMed(id); return f && VA.oppnaFilmer().includes(f) ? f : null; };
+export const rattGenre = (i) => { const f = R.sal[i] && R.sal[i].film; return !!f && !R.premiar && f.genre === dagensGenre().id; };
+KROK.film = (i) => progFilm(i);
+KROK.bilj = (i) => rattGenre(i) ? PROG_BILJ : 1;
+export function valjProgram(i, id){
+  const s = S().sal[i]; if(!s) return; s.prog = id || null; const r = R.sal[i];
+  if(r && r.lage === 'in' && !R.premiar) r.film = VA.valjFilm(i);
+  const f = id && D.filmMed(id); A.hStat?.('program', { plats: f ? f.genre : 'auto', ratt: f && f.genre === dagensGenre().id ? 1 : 0, niva: S().niva + 1 });
+}
+// provspelaren väljer dagens genre i varje salong (den film i genren som är närmast en ny affisch)
+function botProgram(){
+  const gen = dagensGenre().id, l = VA.oppnaFilmer().filter(f => f.genre === gen); if(!l.length) return;
+  for(let i = 0; i < S().sal.length; i++){ const p = progFilm(i); if(p && p.genre === gen) continue; const f = l.slice().sort((a, b) => ((S().filmer[a.id] | 0) - a.krav) - ((S().filmer[b.id] | 0) - b.krav))[0]; valjProgram(i, f.id); }
+}
+const genreNamn = () => L(dagensGenre().namn);
+// raden i salongens ruta
+export function progRad(i, x, y, w){
+  const f = progFilm(i), ratt = rattGenre(i);
+  rad(x, y, w, { h: 64, ik: 'film', namn: f ? L(['Program: {0}', 'Program: {0}'], L(f.namn)) : L(['Program: automatic', 'Program: automatiskt']),
+    text: ratt ? L(['Right genre: tickets ×{0}, stars ×{1}.', 'Rätt genre: biljetterna ×{0}, stjärnorna ×{1}.'], dec(PROG_BILJ), dec(PROG_STJ)) : L(['Today\'s crowd wants: {0}', 'Dagens publik vill se: {0}'], genreNamn()),
+    kn: { id: 'prog-' + i, etikett: L(['Choose', 'Välj']), fn: () => A.oppnaOver('filmval', { i }), farg: 'petrol', ik: 'film' } });
+}
+RUTOR.filmval = { h: () => 660, titel: () => L(['Tonight\'s program', 'Kvällens program']),
+  rita(m, x, y, w, h){
+    const i = m.i, gen = dagensGenre(), val = progFilm(i), l = VA.oppnaFilmer().slice().sort((a, b) => (b.genre === gen.id) - (a.genre === gen.id));
+    textIk([{ ik: 'stjarna' }, L(['Today\'s crowd wants: {0}', 'Dagens publik vill se: {0}'], L(gen.namn))], x + w / 2, y + 12, { size: 13, bold: true, farg: C.guldL, align: 'center' });
+    text(L(['Tickets ×{0} and stars ×{1} in the right genre.', 'Biljetterna ×{0} och stjärnorna ×{1} i rätt genre.'], dec(PROG_BILJ), dec(PROG_STJ)), x + w / 2, y + 32, { size: 11, farg: C.gradde, align: 'center', max: w });
+    lista(m, x, y + 48, w, h - 48, 76, l.length + 1, (n, rx, ry, rw) => {
+      if(n === 0){ rad(rx, ry, rw, { h: 72, ik: 'aterstall', vald: !val, namn: L(['Automatic', 'Automatiskt']), text: L(['Shows the film that is closest to a new poster.', 'Visar filmen som är närmast en ny affisch.']) });
+        yta('val-auto', rx, ry, rw, 72, () => { valjProgram(i, null); A.stang(); }); return; }
+      const f = l[n - 1], ratt = f.genre === gen.id, k = S().filmer[f.id] | 0, har = !!S().affischer[f.id];
+      rad(rx, ry, rw, { h: 72, bild: G.affisch(f), bildX: 0, tx: 64, vald: val === f, namn: L(f.namn), marke: ratt ? L(['Right genre!', 'Rätt genre!']) : null,
+        text: L(D.GENRER.find(g => g.id === f.genre).namn) + ' · ' + (har ? L(['Poster collected', 'Affischen är din']) : L(['Poster: {0}', 'Affisch: {0}'], Math.min(k, f.krav) + '/' + f.krav)) });
+      yta('val-' + f.id, rx, ry, rw, 72, () => { valjProgram(i, f.id); A.stang(); }); });
+  } };
+// ---------- affischstället vid entrén: en träställning på trottoaren med affischen för det Salong 1 visar ----------
+const stall = () => minns('stall', () => { const P = Pix(30, 42), T = F.tra;
+  P.rect(3, 33, 2, 8, T[3]); P.rect(25, 33, 2, 8, T[3]); P.px(2, 40, T[4]); P.px(27, 40, T[4]);   // benen
+  P.rect(1, 1, 28, 33, T[2]); P.rect(1, 1, 28, 1, T[0]); P.rect(1, 1, 1, 33, T[1]); P.rect(28, 1, 1, 33, T[4]); P.rect(1, 33, 28, 1, T[4]);
+  P.rect(3, 2, 24, 31, F.mork[2]); P.px(14, 0, F.guld[2]); P.px(15, 0, F.guld[2]);
+  P.kontur(); return P.canvas(); });
+let stallFilm = null, stallT = -9;
+export function lobby(lista, K){
+  const r = R.sal[0]; if(!r || !r.film || !S().guide.klar) return; const LR = VA.lobbyRader(), wx = 1.6, wy = LR + 2.05;
+  if(stallFilm !== r.film.id){ if(stallFilm) { stallT = R.t; UT.damm(wx, wy - 0.6, 4); } stallFilm = r.film.id; }
+  lista.push([wy, () => { const x = K.sx(wx) - 30, y = K.sy(wy) - 82, ny = R.t - stallT < 0.6;
+    rit(G.skugga(), x + 16, y + 76); rit(stall(), x, y);
+    if(!ny || (Math.floor((R.t - stallT) * 10) & 1)) rit(G.affisch(r.film, S().guldduk[r.film.genre]), x + 8, y + 6);
+    if(rattGenre(0) && (Math.floor(X.t * 2) & 1)) rit(stjarnaLiten(), x + 46, y - 2); }]);
+}

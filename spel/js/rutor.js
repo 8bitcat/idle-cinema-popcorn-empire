@@ -360,7 +360,7 @@ export const RUTOR = {
       if(d.typ === 'dekor') knapp('sakLager', x + bw + 8, y + 162, bw, 46, L(['Store away', 'Till förrådet']), () => { VA.tillLager(s.u); A.spara(); A.stang(); }, { farg: 'gradde', ik: 'lada', size: 12 });
       else if(s.id === 'kassa') knapp('sakFolk', x + bw + 8, y + 162, bw, 46, L(['Hire cashier', 'Anställ']), () => A.oppna('folk'), { farg: 'petrol', ik: 'folk', size: 12 });
     } },
-  salong: { h: () => 58 + 368, titel: (m) => L(['Screen {0}', 'Salong {0}'], m.i + 1),
+  salong: { h: () => 58 + 432, titel: (m) => L(['Screen {0}', 'Salong {0}'], m.i + 1),
     rita(m, x, y, w, h){
       const i = m.i, ss = S().sal[i], r = R.sal[i], f = r.film, n = S().filmer[f.id] | 0;
       papper(x, y, w, 96); rit(G.affisch(f), x + 12, y + 16);
@@ -375,6 +375,7 @@ export const RUTOR = {
       if(ss.duk < D.MAXDUK) rad(x, ry, w, { h: 64, ik: 'duk', namn: L(D.DUKNAMN[ss.duk + 1]), text: L(['Tickets ×{0} and more stars.', 'Biljetterna ×{0} och fler stjärnor.'], (D.DUKMULT[ss.duk + 1] / D.DUKMULT[ss.duk]).toFixed(1).replace('.', LANG === 'en' ? '.' : ',')), kn: prisKnapp('kop-duk-' + i, D.dukPris(i, ss.duk), () => VA.kopDuk(i)) });
       else rad(x, ry, w, { h: 64, ik: 'duk', namn: L(D.DUKNAMN[ss.duk]), text: L(['The biggest screen there is.', 'Den största duken som finns.']) });
       ry += 64; IN.salongRad(i, x, ry, w);   // s2
+      ry += 64; IN.progRad(i, x, ry, w);   // s5
       ry += 68;
       knapp('salAlbum', x + r2(w / 2) - 110, ry, 220, 46, L(['Poster collection', 'Affischsamlingen']), () => A.oppna('film'), { farg: 'petrol', ik: 'film', size: 13 });
     } },

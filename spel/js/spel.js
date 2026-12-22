@@ -228,7 +228,7 @@ function ritaVarld(){
     if(G.PLATT[sak.id]) rita(); else lista.push([sak.y + d.h - 0.05, rita]);
     if(sak.trasig) lista.push([sak.y + d.h, () => rit(G.pratbubbla('ut'), sx(sak.x) + 4, sy(sak.y) - 62 - Math.abs(Math.sin(X.t * 4)) * 6)]);
   }
-  SC.lobby(lista, KX);
+  SC.lobby(lista, KX); IN.lobby(lista, KX);   // s5: affischstället vid entrén
   // salongerna
   for(const rum of R.rum){ if(!syns(rum.y0 - 2, rum.y0 + rum.rader)) continue;
     if(rum.typ === 'sal'){ const i = rum.i, ss = s.sal[i], r = R.sal[i], d = G.dukMatt(ss.duk);
