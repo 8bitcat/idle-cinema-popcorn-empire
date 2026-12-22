@@ -1,9 +1,34 @@
 {
- "popcorn": ["Seau de popcorn", "40 tickets d’or"],
- "startpaket": ["Pack Première", "15 000 pièces, machine dorée, affiche"],
- "biljettsack": ["Sac de billets", "Pièces pour environ deux heures de recettes"],
- "rodamattan": ["Déco tapis rouge", "Tapis rouge, cordon, projecteur, +10% étoiles"],
- "dubbelkassa": ["Double caisse", "Recettes doublées et coffre plus grand"],
- "valv": ["Coffre du réalisateur", "Pièces pour un niveau, équipe et déco"],
- "premiar": ["Pass Palais des Premières", "Tous les packs uniques et 500 tickets d’or"]
+ "popcorn": [
+  "Seau de popcorn",
+  "40 tickets d’or"
+ ],
+ "startpaket": [
+  "Pack Première",
+  "15 000 pièces, machine dorée, affiche"
+ ],
+ "biljettsack": [
+  "Sac de billets",
+  "Pièces pour environ deux heures de recettes"
+ ],
+ "rodamattan": [
+  "Déco tapis rouge",
+  "Tapis rouge, cordon, projecteur, +10% étoiles"
+ ],
+ "dubbelkassa": [
+  "Double caisse",
+  "Recettes doublées et coffre plus grand"
+ ],
+ "valv": [
+  "Coffre du réalisateur",
+  "Pièces pour un niveau, équipe et déco"
+ ],
+ "premiar": [
+  "Pass Palais des Premières",
+  "Tous les packs uniques et 500 tickets d’or"
+ ],
+ "premiarkvall": [
+  "Soirée de première",
+  "Une heure d’étoiles doublées, quand tu veux"
+ ]
 }

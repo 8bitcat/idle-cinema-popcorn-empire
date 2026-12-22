@@ -1,9 +1,34 @@
 {
- "popcorn": ["Ember Popcorn", "40 tiket emas"],
- "startpaket": ["Paket Premier", "15.000 koin, mesin popcorn emas, poster"],
- "biljettsack": ["Karung Tiket", "Koin senilai sekitar dua jam pendapatan"],
- "rodamattan": ["Dekor Karpet Merah", "Karpet merah, tali emas, lampu, +10% bintang"],
- "dubbelkassa": ["Loket Ganda", "Pendapatan loket ganda, brankas lebih besar"],
- "valv": ["Harta Sutradara", "Koin untuk satu level, staf ekstra, dekor"],
- "premiar": ["Tiket Istana Premier", "Semua paket sekali beli dan 500 tiket emas"]
+ "popcorn": [
+  "Ember Popcorn",
+  "40 tiket emas"
+ ],
+ "startpaket": [
+  "Paket Premier",
+  "15.000 koin, mesin popcorn emas, poster"
+ ],
+ "biljettsack": [
+  "Karung Tiket",
+  "Koin senilai sekitar dua jam pendapatan"
+ ],
+ "rodamattan": [
+  "Dekor Karpet Merah",
+  "Karpet merah, tali emas, lampu, +10% bintang"
+ ],
+ "dubbelkassa": [
+  "Loket Ganda",
+  "Pendapatan loket ganda, brankas lebih besar"
+ ],
+ "valv": [
+  "Harta Sutradara",
+  "Koin untuk satu level, staf ekstra, dekor"
+ ],
+ "premiar": [
+  "Tiket Istana Premier",
+  "Semua paket sekali beli dan 500 tiket emas"
+ ],
+ "premiarkvall": [
+  "Malam Premiere",
+  "Satu jam bintang ganda, kapan saja"
+ ]
 }
