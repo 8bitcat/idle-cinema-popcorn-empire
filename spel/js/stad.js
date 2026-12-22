@@ -50,8 +50,8 @@ export const kan = () => S().niva >= 9 && S().guide.klar;
 // ---------- färgerna i varje stad: grafik.js frågar krok ----------
 const GAMMAL = {
   sten: F.sten, gron: F.gron, asfalt: [0x6a6470, 0x5a5460, 0x4a444e, 0x403a46, 0x3a3440, 0x2e2832],
-  tapet: [0x5c9cae, F.petrol[2], 0x44869a, 0x3a7888, F.petrol[4]],
-  fasad: [F.mork[0], ARK.mix(F.mork[1], F.mork[0], 0.35), F.mork[1], F.mork[2]],
+  tapet: [F.petrol[1], 0x4c98a8, F.petrol[2], F.petrol[3], F.petrol[4]],
+  fasad: F.tegel,
   markis: [F.sammet[1], F.sammet[3], F.gradde[1], F.gradde[0]],
 };
 let forhand = -1;                                                  // rutan ritar nästa stad i förväg
@@ -68,14 +68,14 @@ function farga(P, x0, y0, w, h, fran, till, utom){
 }
 G.krok.nyckel = () => { const u = visad(); return u.id === 'hem' ? '' : ':' + u.id; };
 G.krok.gata = (P, dx) => { const u = visad(); if(!u.sten) return;
-  const mattan = (x, y) => y < 47 && x >= dx - 8 && x < dx + 26;   // mattan och repen vid dörren behåller sina färger
+  const mattan = (x, y) => y < 47 && x >= dx - 2 && x < dx + 18;   // mattan och repen vid dörren behåller sina färger
   farga(P, 0, 0, 192, 8, GAMMAL.fasad, u.fasad, (x) => x >= dx - 4 && x < dx + 20);
   farga(P, 0, 8, 192, 39, [...GAMMAL.sten, ...GAMMAL.gron], [...u.sten, ...u.gron], mattan);
   farga(P, 0, 47, 192, 25, GAMMAL.asfalt, u.asfalt);
 };
 G.krok.rum = (P, typ) => { const u = visad(); if(!u.sten) return;
-  farga(P, 0, 0, 16, P.h, GAMMAL.fasad, u.fasad); farga(P, 176, 0, 16, P.h, GAMMAL.fasad, u.fasad);
-  if(typ === 'lobby') farga(P, 16, 0, 144, 32, GAMMAL.tapet, u.tapet, (x, y) => x >= 74 && x < 102 && y >= 6 && y < 18);
+  farga(P, 0, 0, 16, P.h, GAMMAL.fasad, u.fasad, typ === 'sal' ? (x, y) => y >= P.h - 28 && x > 0 : null); farga(P, 176, 0, 16, P.h, GAMMAL.fasad, u.fasad);
+  if(typ === 'lobby') farga(P, 16, 0, 144, 32, GAMMAL.tapet, u.tapet, (x, y) => x >= 71 && x < 105 && y >= 4 && y < 19);
 };
 G.krok.entre = (P) => { const u = visad(); if(u.markis) farga(P, 0, 0, 64, 10, GAMMAL.markis, u.markis); };
 
@@ -108,20 +108,23 @@ export function steg(dt){
 // ---------- ritning: skylten på gatan och knappen vid kanten ----------
 // gatuskylten sitter på husväggen längst till höger, så att gatan är fri och premiärens strålkastare inte skymmer den
 function skylt(){ return G.minns('stad:skylt:' + utseende().id, () => { const P = ARK.Pix(46, 13), u = utseende(), gu = F.guld;
-  G.lada(P, 1, 1, 44, 11, [gu[1], gu[2], gu[4]]); P.rect(3, 3, 40, 7, u.markis[0]); P.rect(3, 3, 40, 1, u.markis[2]); P.rect(3, 9, 40, 1, u.markis[1]);
+  G.rund(P, 1, 1, 44, 11, [gu[0], gu[2], gu[4]]); P.rect(3, 3, 40, 7, u.markis[0]); P.rect(3, 3, 40, 1, G.ljusa(u.markis[0], 0.4)); P.rect(3, 9, 40, 1, u.markis[1]); P.rect(3, 3, 1, 7, u.markis[1]);
+  for(const [x, y] of [[2, 2], [43, 2], [2, 10], [43, 10]]) P.px(x, y, F.gradde[0]);
   P.kontur(); return P.canvas(); }); }
 // en sak per stad: parasoll vid kusten, gaslykta i gamla stan, neonpalm i neonstaden och en snögran i bergsbyn
 function sak(){ return G.minns('stad:sak:' + utseende().id, () => { const P = ARK.Pix(24, 40), u = utseende();
-  if(u.id === 'kust'){ P.skugga(12, 37, 8, 2); P.rect(11, 8, 2, 30, F.gradde[3]); P.rect(11, 8, 1, 30, F.gradde[1]);
-    for(let i = 0; i < 11; i++){ const c = (i >> 1) & 1 ? F.gradde[0] : u.markis[0]; P.rect(1 + i * 2, 9 - Math.round(Math.sin(i / 10 * Math.PI) * 6), 2, 2 + Math.round(Math.sin(i / 10 * Math.PI) * 6), c); }
-    P.rect(1, 9, 22, 1, u.markis[1]); P.ellips(5, 35, 2, 1, F.gradde[0]); P.px(18, 36, F.rosa[1]); }
-  else if(u.id === 'gamla'){ P.skugga(12, 37, 6, 2); P.rect(11, 12, 2, 26, F.mork[2]); P.rect(11, 12, 1, 26, F.mork[0]); P.rect(9, 35, 6, 3, F.mork[1]);
-    G.lada(P, 7, 2, 10, 10, [F.mork[0], F.mork[1], F.mork[3]]); P.rect(9, 4, 6, 6, F.guld[0]); P.rect(9, 4, 6, 1, F.gradde[0]); P.rect(11, 0, 2, 2, F.mork[1]); }
-  else if(u.id === 'neon'){ P.skugga(12, 37, 6, 2); P.rect(11, 14, 2, 24, u.markis[1]); P.rect(11, 14, 1, 24, u.markis[2]);
-    G.bm(P, 5, 2, ['...y.....y...', '..y.y...y.y..', '.y...y.y...y.', 'y.....y.....y', '.....yyy.....', '....y.y.y....', '...y..y..y...', '......y......', '......y......', '......y......', '......y......', '......y......'], { y: u.markis[2] }); }
-  else { P.skugga(12, 37, 9, 2); P.rect(11, 32, 3, 6, F.tra[3]);
-    for(let i = 0; i < 4; i++){ const w = 3 + i * 3, y = 2 + i * 8; P.rect(12 - w, y + 6, w * 2 + 1, 3, F.gron[3]); P.rect(12 - w + 2, y + 3, w * 2 - 3, 3, F.gron[2]); P.rect(12 - w + 1, y + 6, w * 2 - 1, 1, F.gradde[0]); P.rect(12 - w + 3, y + 3, w * 2 - 5, 1, F.gradde[0]); }
-    P.rect(11, 0, 3, 3, F.guld[1]); P.px(12, 1, F.guld[0]); }
+  const gu = F.guld, mo = F.mork;
+  if(u.id === 'kust'){ P.skugga(12, 37, 9, 2); P.rect(11, 6, 2, 31, F.gradde[2]); P.rect(11, 6, 1, 31, F.gradde[0]); P.rect(12, 12, 1, 25, F.gradde[3]);            // parasollet
+    for(let x = 1; x < 23; x++){ const h = Math.round(Math.sqrt(1 - ((x - 11.5) / 11.5) ** 2) * 9), n = Math.floor((x - 1) / 22 * 7), v = n & 1, l = x < 9 ? 0 : x < 16 ? 1 : 2, r = v ? [F.gradde[0], F.gradde[1], F.gradde[2]] : [G.ljusa(u.markis[0], 0.35), u.markis[0], u.markis[1]]; P.rect(x, 12 - h, 1, h, r[l]); P.px(x, 12, v ? F.gradde[3] : u.markis[1]); if((x % 3) !== 0) P.px(x, 13, r[Math.min(2, l + 1)]); }
+    P.rect(11, 1, 2, 2, gu[1]); P.px(11, 1, gu[0]); P.ellips(12, 36, 5, 1, 0xd8c098); P.rect(9, 35, 4, 1, 0xfff1d6);
+    G.bm(P, 1, 31, ['.ww.', 'wrrw', 'wwrr', '.xx.'], { ...G.BP, r: 0xe8604c }); G.bm(P, 17, 33, ['.p.p.', 'ppOpp', '.pPp.', 'p...p'], G.BP); }                                           // badboll och sjöstjärna
+  else if(u.id === 'gamla'){ P.skugga(12, 37, 6, 2); G.cyl(P, 11, 13, 3, 23, [mo[0], mo[1], mo[2], mo[3]]); P.rect(9, 35, 7, 3, mo[1]); P.rect(9, 35, 7, 1, mo[0]); P.rect(10, 32, 5, 1, mo[0]); P.rect(10, 20, 5, 2, mo[1]); P.rect(10, 20, 5, 1, mo[0]); P.rect(7, 14, 11, 1, mo[1]); P.px(7, 13, mo[0]); P.px(17, 13, mo[1]);
+    G.bm(P, 6, 0, ['......D......', '.....DdK.....', '...DDddKKK...', '..DDdddddKK..', '...wyyyyYg...', '...wwyyyYg...', '...wyywyYg...', '...yywwyYg...', '...yyyyYYg...', '....yyYYg....', '....DddKK....', '.....DdK.....', '.....DdK.....'], G.BP); }           // gaslyktan
+  else if(u.id === 'neon'){ P.skugga(12, 37, 6, 2); P.rect(9, 35, 7, 3, F.natt[1]); P.rect(9, 35, 7, 1, F.natt[0]); const r = 0xff9ac8, l = 0xffe0f0, c = 0x8cf0e8;
+    G.bm(P, 1, 1, ['....pp.....pp...', '..ppwwp...pwwpp.', '.pw...wp.pw...wp', 'pw..pp.wpw.pp..w', 'p.ppwwppwppwwpp.', '.pw..pwwwwp..wp.', 'pw..pw.cc.wp..wp', 'p..pw..cw..wp..p', '...p...cw...p...', '.......cc.......', '.......wc.......', '......cw........', '......cc........', '......cw........', '......wc........', '......cc........', '......cw........', '.......cc.......', '.......wc.......', '.......cw.......', '.......cc.......', '.......wc.......', '......cw........', '......cc........', '......wc........', '......cw........', '......cc........', '......cw........', '.......wc.......', '.......cc.......', '.......cw.......', '.......wc.......', '.......cc.......', '.......cw.......'].map(q => '...' + q), { p: r, w: l, c }); }   // neonpalmen
+  else { const gr = F.gron, sn = [0xffffff, 0xf0ecf0, 0xd8d8e4, 0xb8bccc]; P.skugga(12, 37, 9, 2); P.rect(11, 32, 3, 5, F.tra[3]); P.rect(11, 32, 1, 5, F.tra[1]);                                     // snögranen
+    for(let i = 3; i >= 0; i--){ const w = 4 + i * 2.4, y = 3 + i * 7; for(let j = 0; j < 10; j++){ const ww = Math.max(1, Math.round(w * (j + 1) / 10)); for(let x = -ww; x <= ww; x++){ const t = x < -ww * 0.4 ? 1 : x < ww * 0.35 ? 2 : 3; P.px(12 + x, y + j, j > 8 && (x & 1) ? gr[4] || gr[3] : gr[t]); } } for(let x = -Math.round(w * 0.8); x <= Math.round(w * 0.8); x++) if(((x + i) % 4) !== 0) P.rect(12 + x, y + 5 + (Math.abs(x) >> 1), 1, 2, sn[x < 0 ? 0 : x < 3 ? 1 : 2]); }
+    P.ellips(12, 36, 9, 1, sn[1]); P.rect(6, 35, 6, 1, sn[0]); G.bm(P, 10, 0, ['..y..', '.yYg.', 'yYYgg', '.YgG.', '.g.G.'], G.BP); }
   P.kontur(); return P.canvas(); }); }
 export function lobby(lista, K){
   if(!(S().stad | 0)) return; const { sx, sy } = K, LR = VA.lobbyRader();
