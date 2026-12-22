@@ -285,7 +285,7 @@ async function c2(b, port, tot, W = 390, H = 844){
   // recensionerna till spelaren: guldbiljetter en gång, sedan inget nytt
   const BE = './js/besok.js', bj1 = await ev(() => { const s = window.SPEL.S(); if(s.besok) s.besok.sedan = 0; window.SPEL.X().ko.length = 0; return s.bilj; });   // spelets egen runda kan redan ha hämtat den
   await ev(async (m) => { const be = await import(m); await be.hamtaRecensioner(true); }, BE); await p.waitForTimeout(300);
-  if(!(await ev((b) => window.SPEL.S().bilj === b + 5 && window.SPEL.X().ko.some(k => k.typ === 'belon'), bj1))) fel.push('recensionen från kompisen gav inga guldbiljetter');
+  if(!(await ev((b) => window.SPEL.S().bilj === b + 5 && (window.SPEL.X().modal?.typ === 'belon' || window.SPEL.X().ko.some(k => k.typ === 'belon')), bj1))) fel.push('recensionen från kompisen gav inga guldbiljetter: ' + JSON.stringify(await ev((b) => ({ fore: b, nu: window.SPEL.S().bilj, ko: window.SPEL.X().ko.map(k => k.typ), ruta: window.SPEL.X().modal?.typ, sedan: window.SPEL.S().besok?.sedan }), bj1)));
   await ev(() => { const x = window.SPEL.X(); const k = x.ko.find(k => k.typ === 'belon'); x.ko.length = 0; if(k) window.SPEL.oppna(k.typ, k.data); }); await p.waitForTimeout(450); await bild('ruta-recension-fick'); await stang();
   await ev(async (m) => { const be = await import(m); await be.hamtaRecensioner(true); }, BE);
   if(!(await ev((b) => window.SPEL.S().bilj === b + 5, bj1))) fel.push('samma recension gav guldbiljetter två gånger');
