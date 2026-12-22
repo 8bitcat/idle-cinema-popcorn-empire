@@ -7,13 +7,16 @@ const fs = require('fs'), path = require('path'), http = require('http');
 const { chromium } = require('D:/Qisy/QISYFrontend/QISYFrontend-1/node_modules/playwright');
 const ROT = __dirname, UT = path.join(ROT, 'bilder');
 const arg = (n) => { const i = process.argv.indexOf(n); return i > 0 ? process.argv[i + 1] : null; };
-const LANG = arg('--lang') || 'sv', SNABB = process.argv.includes('--snabb');
+const LANG = arg('--lang') || 'sv', SNABB = process.argv.includes('--snabb'), BARA = arg('--bara');   // --bara c2: bara spår C2-proven
 const TYP = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.png': 'image/png', '.json': 'application/json', '.m4a': 'audio/mp4', '.ttf': 'font/ttf' };
 setTimeout(() => { console.error('tidsgräns'); process.exit(2); }, 420000);
 const VARLD = /^(kassa-|sak-|sal-|duk-)/;       // saker i världen följer kameran och får ligga under listerna
+// ingen trafik mot den riktiga servern: cinema.8bitcat.io svarar 500 i proven (spelet ska klara det och säga «Ingen kontakt»)
+const SERVER = /cinema\.8bitcat\.io/;
+const blockera = (p, svar) => p.route(SERVER, (r) => { const v = svar && svar(r.request()); return v ? r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(v) }) : r.fulfill({ status: 500, body: 'fel' }); });
 
 async function kor(b, port, W, H, tot){
-  const p = await b.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: SNABB ? 1 : 2 }), fel = [], tagg = LANG + '-' + W;
+  const p = await b.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: SNABB ? 1 : 2 }), fel = [], tagg = LANG + '-' + W; await blockera(p);
   p.on('pageerror', e => fel.push(String(e.stack || e).slice(0, 400))); p.on('console', m => { if(m.type() === 'error' && !/Failed to load resource|ERR_NAME|net::/.test(m.text())) fel.push(m.text().slice(0, 300)); });
   const adr = `http://127.0.0.1:${port}/index.html?lang=${LANG}&testkop=1&testnotis=1&notch=1`;
   await p.goto(adr); const t0 = Date.now();   // varje sida har ett eget tomt minne = ny spelare
@@ -115,7 +118,7 @@ async function kor(b, port, W, H, tot){
 
 // «Hoppa över» är en riktig knapp, och guiden går att öppna igen från menyn
 async function hoppa(b, port, tot){
-  const p = await b.newPage({ viewport: { width: 390, height: 844 } }), fel = [];
+  const p = await b.newPage({ viewport: { width: 390, height: 844 } }), fel = []; await blockera(p);
   p.on('pageerror', e => fel.push(String(e.stack || e).slice(0, 400)));
   await p.goto(`http://127.0.0.1:${port}/index.html?lang=${LANG}&testkop=1&testnotis=1&notch=1`); await p.waitForFunction(() => window.SPEL, null, { timeout: 60000 }); await p.waitForTimeout(700);
   const tryck = async (re) => { const k = (await p.evaluate(() => window.SPEL.kn())).filter(k => re.test(k.id || '')).sort((a, c) => (c.lager || 0) - (a.lager || 0))[0]; if(!k){ fel.push('hittar ingen tryckyta ' + re); return; } await p.mouse.click(k.x + k.w / 2, k.y + k.h / 2); await p.waitForTimeout(500); };
@@ -128,12 +131,62 @@ async function hoppa(b, port, tot){
   console.log(`\n== Hoppa över och Guide i menyn ==\nfel: ${fel.length}${fel.length ? '\n  ' + fel.join('\n  ') : ''}`); tot.push({ fel, k1: [], k2: [] });
 }
 
+// ---- spår C2: festivalen, festivalpasset, nya städer, säsongspremiärerna och besöket hos en vän ----
+// Datum och klocka låses med Playwrights klocka, så att helgen, julen och premiärkvällen går att prova vilken dag som helst.
+async function c2(b, port, tot, W = 390, H = 844){
+  const p = await b.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: SNABB ? 1 : 2 }), fel = [], tagg = LANG + '-' + W + '-c2'; let n = 0;
+  const k1 = new Map(), k2 = new Map();
+  p.on('pageerror', e => fel.push(String(e.stack || e).slice(0, 400))); p.on('console', m => { if(m.type() === 'error' && !/Failed to load resource|ERR_NAME|net::/.test(m.text())) fel.push(m.text().slice(0, 300)); });
+  const svar = {}; await blockera(p, (q) => { const u = new URL(q.url()); const f = svar[u.pathname]; return f ? f(q) : null; });
+  const kn = () => p.evaluate(() => window.SPEL.kn());
+  const mat = async (namn) => { const [ytor, V] = await p.evaluate(() => [window.SPEL.kn(), window.SPEL.V()]); const topp = Math.max(...ytor.map(k => k.lager || 0));
+    for(const k of ytor){ if(!k.fn || /-bg$/.test(k.id) || (k.lager || 0) < topp && topp >= 2) continue;
+      if(k.w < 44 || k.h < 44) k1.set(k.id, `${namn}: ${k.id} ${k.w}×${k.h}`);
+      if(!VARLD.test(k.id) && (k.x < 0 || k.x + k.w > V.W || k.y < V.ST || k.y + k.h > V.H - V.SB)) k2.set(k.id, `${namn}: ${k.id} x${k.x} y${k.y} ${k.w}×${k.h}`); } };
+  const bild = async (namn) => { n++; await p.waitForTimeout(350); await mat(namn); await p.screenshot({ path: path.join(UT, tagg + '-' + String(n).padStart(2, '0') + '-' + namn + '.png') }); };
+  const tryck = async (re, vant = 300) => { const alla = await kn(), k = alla.filter(k => re.test(k.id || '')).sort((a, c) => (c.lager || 0) - (a.lager || 0))[0];
+    if(!k){ fel.push(`hittar ingen tryckyta ${re} (finns: ${alla.filter(k => (k.lager || 0) >= 1).map(k => k.id).join(', ')})`); return false; } await p.mouse.click(k.x + k.w / 2, k.y + k.h / 2); await p.waitForTimeout(vant); return true; };
+  const ev = (f, a) => p.evaluate(f, a);
+  const stang = () => ev(() => { window.SPEL.X().ko.length = 0; window.SPEL.X().fira = null; window.SPEL.stang(); });
+  const oppna = async (typ, data, namn) => { await ev(([t, d]) => { window.SPEL.X().ko.length = 0; window.SPEL.oppna(t, d); }, [typ, data || {}]); await p.waitForTimeout(450); await bild('ruta-' + (namn || typ)); };
+  const tid = async (t) => { await p.clock.setFixedTime(new Date(t)); };
+  const spela = async (varv, o = { tryck: true }) => { for(let i = 0; i < varv; i++){ await ev(() => window.SPEL.spola(3)); await ev((o) => window.SPEL.bot(o), o); } };
+  const lobbyn = async () => { await stang(); await ev(() => { window.SPEL.X().cam.y = 99999; }); await p.waitForTimeout(500); };
+
+  // en spelare på nivå 3 en lördag eftermiddag (julveckan): guiden överhoppad och andra passet
+  await tid('2026-12-26T15:00:00');
+  await p.goto(`http://127.0.0.1:${port}/index.html?lang=${LANG}&testkop=1&testnotis=1&notch=1`); await p.waitForFunction(() => window.SPEL, null, { timeout: 60000 }); await p.waitForTimeout(600);
+  await ev(() => { window.SPEL.guideHoppa(); window.SPEL.X().forstaPass = false; window.SPEL.ge(30000, 40, 320); }); await stang(); await spela(10); await stang();
+
+  // ---- s3: festivalen ----
+  if(!(await kn()).some(k => k.id === 'festival')) fel.push('knappen Festival syns inte en lördag');
+  await bild('fest-knapp');
+  await tryck(/^festival$/, 500); await bild('fest-inbjudan');
+  await tryck(/^festGa$/, 600); if(!(await ev(() => window.SPEL.S().fest.med))) fel.push('Gå med i festivalen gick inte');
+  await stang(); await spela(40);
+  const fest = await ev(() => ({ ...window.SPEL.S().fest, film: window.SPEL.R().sal.map(r => r.film && r.film.genre) }));
+  if(!(fest.p > 0)) fel.push('juryn gav inga poäng: ' + JSON.stringify(fest));
+  if(!fest.film.includes('festival')) fel.push('salongerna visar inga tävlingsfilmer: ' + JSON.stringify(fest.film));
+  await lobbyn(); await bild('fest-juryn');
+  await oppna('festival', {}, 'festival-poang');
+  // guld: palmen hamnar i förrådet
+  await ev(() => { const f = window.SPEL.S().fest; f.p = 9999; }); await stang(); await spela(6); await stang();
+  if(!(await ev(() => window.SPEL.S().lager.festpalm > 0))) fel.push('guld gav ingen Festivalpalm');
+  await oppna('festival', {}, 'festival-guld');
+  await ev(() => { window.SPEL.X().ko.length = 0; window.SPEL.stang(); });
+
+  await p.close();
+  console.log(`\n== Spår C2 ${W}×${H} ==\nbilder: ${n}\nK1 under 44 pt: ${k1.size}${k1.size ? '\n  ' + [...k1.values()].join('\n  ') : ''}\nK2 utanför säker yta: ${k2.size}${k2.size ? '\n  ' + [...k2.values()].join('\n  ') : ''}\nfel: ${fel.length}${fel.length ? '\n  ' + fel.join('\n  ') : ''}`);
+  tot.push({ fel, k1: [...k1.values()], k2: [...k2.values()] });
+}
+
 const srv = http.createServer((q, s) => { const f = path.join(ROT, decodeURIComponent(q.url.split('?')[0])); if(!f.startsWith(ROT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()){ s.writeHead(404); return s.end(); }
   s.writeHead(200, { 'Content-Type': TYP[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(s); }).listen(0, '127.0.0.1', async () => {
   fs.mkdirSync(UT, { recursive: true }); for(const f of fs.readdirSync(UT)) if(f.startsWith(LANG + '-')) fs.unlinkSync(path.join(UT, f));
   const b = await chromium.launch({ channel: 'msedge' }), tot = [];
-  for(const [W, H] of [[390, 844], [430, 932]]){ try { await kor(b, srv.address().port, W, H, tot); } catch(e){ console.log('KRASCH', W, String(e.stack || e).slice(0, 600)); tot.push({ fel: ['krasch'], k1: [], k2: [] }); } }
-  try { await hoppa(b, srv.address().port, tot); } catch(e){ console.log('KRASCH hoppa', String(e.stack || e).slice(0, 400)); tot.push({ fel: ['krasch'], k1: [], k2: [] }); }
+  if(BARA !== 'c2') for(const [W, H] of [[390, 844], [430, 932]]){ try { await kor(b, srv.address().port, W, H, tot); } catch(e){ console.log('KRASCH', W, String(e.stack || e).slice(0, 600)); tot.push({ fel: ['krasch'], k1: [], k2: [] }); } }
+  if(BARA !== 'c2') try { await hoppa(b, srv.address().port, tot); } catch(e){ console.log('KRASCH hoppa', String(e.stack || e).slice(0, 400)); tot.push({ fel: ['krasch'], k1: [], k2: [] }); }
+  for(const [W, H] of [[390, 844], [430, 932]]){ try { await c2(b, srv.address().port, tot, W, H); } catch(e){ console.log('KRASCH c2', W, String(e.stack || e).slice(0, 600)); tot.push({ fel: ['krasch c2'], k1: [], k2: [] }); } }
   await Promise.race([b.close(), new Promise(r => setTimeout(r, 5000))]); srv.close();   // Edge kan ta minuter på sig att stänga
   const s = tot.reduce((a, r) => ({ fel: a.fel + r.fel.length, k1: a.k1 + r.k1.length, k2: a.k2 + r.k2.length }), { fel: 0, k1: 0, k2: 0 });
   console.log(`\nSUMMA: fel ${s.fel} · K1 ${s.k1} · K2 ${s.k2}`); process.exit(s.fel + s.k1 + s.k2 ? 1 : 0);

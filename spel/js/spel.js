@@ -12,6 +12,7 @@ import * as PL from './plattform.js';
 import { cv, g, V, C, Q, r2, storlek, fmt, text, textBredd, stycke, rekt, rit, ik, biljett, skylt, stapel, prick, knapp, yta, KN, UI, A, X, nedtryckt, textIk, ikL } from './ui.js';
 import { RUTOR, nastaSteg, oppnaSteg, tidLang, kanBygga } from './rutor.js';
 import * as SC from './scen.js';
+import * as FE from './festival.js';   // s3/p7: veckans filmfestival och festivalpasset
 
 const S = () => VA.S;
 const TS = 32;
@@ -226,7 +227,7 @@ function ritaVarld(){
     if(G.PLATT[sak.id]) rita(); else lista.push([sak.y + d.h - 0.05, rita]);
     if(sak.trasig) lista.push([sak.y + d.h, () => rit(G.pratbubbla('ut'), sx(sak.x) + 4, sy(sak.y) - 62 - Math.abs(Math.sin(X.t * 4)) * 6)]);
   }
-  SC.lobby(lista, KX);
+  SC.lobby(lista, KX); FE.lobby(lista, KX);
   // salongerna
   for(const rum of R.rum){ if(!syns(rum.y0 - 2, rum.y0 + rum.rader)) continue;
     if(rum.typ === 'sal'){ const i = rum.i, ss = s.sal[i], r = R.sal[i], d = G.dukMatt(ss.duk);
@@ -507,7 +508,7 @@ function uppdatera(dt){
   X.t += dt;
   const pausad = X.modal && RUTOR[X.modal.typ].paus;
   if(!pausad){ let kvar = dt; while(kvar > 0){ const d = Math.min(0.05, kvar); VA.steg(d); kvar -= d; } }
-  guideSteg(); tipsKoll(dt); zoomSteg(dt); X.guideT = (X.guideT || 0) + dt; SC.steg(dt);
+  guideSteg(); tipsKoll(dt); zoomSteg(dt); X.guideT = (X.guideT || 0) + dt; SC.steg(dt); FE.steg(dt);
   if(X.delBlink > 0) X.delBlink -= dt;
   if(R.premiar && S().premBesok !== VA.idag()){ S().premBesok = VA.idag(); hStat('premiar_besok', { plats: 'n' + (S().niva + 1) }); }   // p1: spelaren är inne under kvällens premiär (en gång per dag)
   // a1: när sista stjärnan har landat står stapeln full och blinkar i 0,6 s, och sedan byter raden till nästa nivå
@@ -538,7 +539,7 @@ function rita(dt){
   ritaVarld();
   if(zl){ g.restore(); for(let i = kn0; i < KN.length; i++){ const k = KN[i]; k.x = zl.cx + (k.x - zl.px) * zl.k; k.y = zl.cy + (k.y - zl.py) * zl.k; k.w *= zl.k; k.h *= zl.k; } }
   for(const k of X.konf) rekt(k.x, k.y, k.s, k.s, k.c);   // K5: konfettin ligger över biografen men under räknarna och rutorna
-  UI.lager = 1; ritaHud(); ritaTips(); ritaDragTips(); ritaPlacering();
+  UI.lager = 1; ritaHud(); if(!guideAktiv()) FE.sidknapp(hudH()); ritaTips(); ritaDragTips(); ritaPlacering();
   ritaFlyg(true); ritaRuta(dt); ritaGuide(); ritaOverst(dt); ritaRubrik();
 }
 function bild(nu){ const dt = Math.min(0.1, (nu - sist) / 1000); sist = nu; uppdatera(dt); rita(dt); requestAnimationFrame(bild); }

@@ -522,15 +522,17 @@ const GENREFARG = {
   skrack:  [[0x52307c, 0x2a1c1e, 0x8c2636], [0x364e68, 0x1e1a30, 0x386c2e]],
   premiar: [[0x8a3b2e, 0x4a1c1c, 0xe8b04a], [0x4a8fa0, 0x24505e, 0xe8b04a]],
 };
+// en film kan ha egna färger (festivalen, säsongspremiärerna); en okänd genre får premiärens
+const genreFarg = (film) => film.farg || GENREFARG[film.genre] || GENREFARG.premiar;
 const motivPal = (genre) => genre === 'stum' ? { k: 0x2a1c1e, w: 0xfff8ec, r: 0x645e58, y: 0xf0e4cc, g: 0xb0a898, G: 0x8a8278, b: 0x645e58, t: 0x8a8278, T: 0x645e58, c: 0xd8d0c0, e: 0xb0a898, o: 0xd8d0c0 }
   : { k: 0x2a1c1e, w: 0xfff8ec, r: 0xe8604c, o: 0xff9a84, y: 0xfff0a0, g: 0xe8b04a, G: 0xc08a30, b: 0xa46a3a, t: 0x6aaab6, T: 0x356e80, c: 0x9ad0d4, e: 0xb0a898 };
 // affischen (20×28 + kontur): motivet på en färgplatta, med «titelrader» under
 export function affisch(film, guld){
-  return minns('aff:' + film.id + (guld ? 'g' : ''), () => { const P = Pix(22, 30), fa = GENREFARG[film.genre][film.nr & 1];
+  return minns('aff:' + film.id + (guld ? 'g' : ''), () => { const P = Pix(22, 30), fa = genreFarg(film)[film.nr & 1];
     P.rect(1, 1, 20, 28, F.gradde[1]); P.rect(2, 2, 18, 17, fa[0]); P.rect(2, 13, 18, 6, fa[1]); if(film.nr & 2) for(let i = 0; i < 18; i += 3) P.px(2 + i, 3 + (i % 5), mix(fa[0], 0xffffff, 0.4));
     bm(P, 5, 4, MOTIV[film.motiv] || MOTIV.stjarna, motivPal(film.genre));
     P.rect(4, 21, 14, 2, fa[2]); P.rect(6, 24, 10, 1, F.gradde[4]); P.rect(8, 26, 6, 1, F.gradde[3]);
-    if(guld || film.genre === 'premiar'){ P.ram(1, 1, 20, 28, F.guld[2]); P.rect(1, 1, 20, 1, F.guld[0]); P.rect(1, 1, 1, 28, F.guld[0]); }
+    if(guld || film.genre === 'premiar' || film.ram){ P.ram(1, 1, 20, 28, F.guld[2]); P.rect(1, 1, 20, 1, F.guld[0]); P.rect(1, 1, 1, 28, F.guld[0]); }
     P.kontur(); return P.canvas(); });
 }
 export function affischTom(){ return minns('afftom', () => { const P = Pix(22, 30); P.rect(1, 1, 20, 28, 0xcdb688); P.rect(2, 2, 18, 26, 0xdcc89c); bm(P, 7, 9, ['..kkkk..', '.kk..kk.', '.....kk.', '....kk..', '...kk...', '...kk...', '........', '...kk...'], { k: 0xb89c68 }); P.kontur(); return P.canvas(); }); }
@@ -538,7 +540,7 @@ const SIFFRA = { 3: ['www', '..w', 'www', '..w', 'www'], 2: ['www', '..w', 'www'
 // En filmruta på duken. fas: -3,-2,-1 = nedräkningen, annars scen × 2 + bild: varje film har sex scener i genrens
 // färger (anslaget, resan, mötet, faran, natten och slutet) och varje scen två bilder som växlar.
 const HUVUD = ['.kkkk.', 'kkkkkk', 'kkkkkk', '.kkkk.', '..kk..', '.kkkk.', 'kkkkkk', 'kkkkkk'];
-const scenFarg = (film, sc) => GENREFARG[film.genre][(film.nr + (sc >= 3 ? 1 : 0)) & 1];
+const scenFarg = (film, sc) => genreFarg(film)[(film.nr + (sc >= 3 ? 1 : 0)) & 1];
 // färgen som duken lyser med i en scen (skenet på publiken)
 export const filmfarg = (film, sc) => { const fa = scenFarg(film, sc); return sc === 3 ? fa[2] : sc === 5 ? mix(fa[0], fa[1], 0.5) : fa[0]; };
 export function filmruta(film, dukNiva, fas){
@@ -624,3 +626,8 @@ export function appikon(){
     for(let y = 10; y < 60; y++) for(let x = 14; x < 50; x++){ /* lämnas: bakgrunden täcker hela ikonen, ingen alfa */ }
     return P.canvas(); });
 }
+
+// ---------- för nya moduler (festival.js, stad.js, sasong.js): ritverktygen och nya motiv och saker ----------
+export { bm, BP, lada, minns };
+export const nyaMotiv = (m) => Object.assign(MOTIV, m);
+export function nySak(id, h, rita, platt){ SAKRIT[id] = rita; SAKH[id] = h; if(platt) PLATT[id] = 1; }
