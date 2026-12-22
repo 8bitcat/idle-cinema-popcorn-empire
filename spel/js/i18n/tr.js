@@ -343,4 +343,5 @@ export default {
   "Go to": "Aç",
   "Double stars, double ticket prices and a poster you can only get that evening.": "Çift yıldız, çift bilet fiyatı ve yalnızca o akşam alınabilen bir afiş.",
   "The audience is coming: {0}/{1}": "Seyirci geliyor: {0}/{1}",
+  "The film is rolling! Watch the audience.": "Film oynuyor! Seyirciye bak.",
 };

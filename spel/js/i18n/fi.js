@@ -343,4 +343,5 @@ export default {
   "Go to": "Avaa",
   "Double stars, double ticket prices and a poster you can only get that evening.": "Tuplatähdet, tuplahintaiset liput ja juliste, jonka saa vain sinä iltana.",
   "The audience is coming: {0}/{1}": "Yleisö saapuu: {0}/{1}",
+  "The film is rolling! Watch the audience.": "Elokuva pyörii! Katso yleisöä.",
 };

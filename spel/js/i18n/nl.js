@@ -343,4 +343,5 @@ export default {
   "Go to": "Open",
   "Double stars, double ticket prices and a poster you can only get that evening.": "Dubbele sterren, dubbele kaartjesprijs en een poster die je alleen die avond krijgt.",
   "The audience is coming: {0}/{1}": "Het publiek komt eraan: {0}/{1}",
+  "The film is rolling! Watch the audience.": "De film draait! Kijk naar het publiek.",
 };

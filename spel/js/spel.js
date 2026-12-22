@@ -86,6 +86,19 @@ function ritaTips(){
   g.globalAlpha = 1;
 }
 
+// ---------- m2: första filmen nära. Kameran går in till dubbel storlek på duken och publiken första gången en film visas ----------
+// X.zoom = { sal, e }: e går 0 → 1 på 0,4 s. Världen ritas förstorad kring salongen, och tryckytorna i världen flyttas med.
+function zoomLage(){
+  const z = X.zoom; if(!z || z.e <= 0) return null; const rum = VA.salRum(z.sal); if(!rum) return null;
+  const e = z.e * z.e * (3 - 2 * z.e), px = sx(5.5), py = Math.round(sy(rum.y0 + 1.25)), tx = V.W / 2, ty = (hudH() + V.H - barH() - (guideAktiv() ? 140 : 0)) / 2;
+  return { k: 1 + e, px, py, cx: Math.round(px + (tx - px) * e), cy: Math.round(py + (ty - py) * e) };
+}
+const Z = (x, y) => { const z = zoomLage(); return z ? [z.cx + (x - z.px) * z.k, z.cy + (y - z.py) * z.k] : [x, y]; };
+function zoomSteg(dt){
+  const z = X.zoom; if(!z) return; const r = R.sal[z.sal], inne = !!r && r.lage === 'film' && VA.filmTid(z.sal) - r.t > 0.7 && !X.modal && !X.place;
+  z.e = Math.max(0, Math.min(1, z.e + (inne ? dt : -dt) / 0.4)); if(!inne && z.e <= 0) X.zoom = null;
+}
+
 // ---------- effekter: det som flyger, dammar och firar ----------
 const malPos = { mynt: () => [78, V.ST + 31], bilj: () => [208, V.ST + 31], stj: () => [V.W - 40, V.ST + 82] };
 // n mynt/stjärnor/biljetter flyger i en båge från (x, y) på skärmen till sin räknare
@@ -101,13 +114,14 @@ A.konfetti = konfetti;
 const fx = (o) => { if(!X.snabb && X.fx.length < 60) X.fx.push({ t: 0, ...o }); };
 let sistMyntLjud = 0;
 UT.ljud = (n) => { if(!X.snabb) ljud(n); };
-UT.mynt = (wx, wy, n, tyst) => { if(X.snabb) return; const x = sx(wx), y = sy(wy); if(y < hudH() - 20 || y > V.H - barH()){ return; } fx({ typ: 'tal', wx, wy, s: '+' + fmt(n), c: C.guldL }); flyg('mynt', x, y, n, 1); if(!tyst && X.t - sistMyntLjud > 0.12){ sistMyntLjud = X.t; ljud('kassa'); } };
-UT.stj = (wx, wy, n) => { if(X.snabb) return; const y = Math.max(hudH() + 30, Math.min(V.H - barH() - 30, sy(wy))); fx({ typ: 'tal', wx, wy: (y + X.cam.y) / TS, s: '+' + fmt(n), c: C.guldL, stor: 1, stj: 1 }); flyg('stj', sx(wx), y, n, Math.min(10, Math.max(3, n))); };
+UT.mynt = (wx, wy, n, tyst) => { if(X.snabb) return; const [x, y] = Z(sx(wx), sy(wy)); if(y < hudH() - 20 || y > V.H - barH()){ return; } fx({ typ: 'tal', wx, wy, s: '+' + fmt(n), c: C.guldL }); flyg('mynt', x, y, n, 1); if(!tyst && X.t - sistMyntLjud > 0.12){ sistMyntLjud = X.t; ljud('kassa'); } };
+UT.stj = (wx, wy, n) => { if(X.snabb) return; const y = Math.max(hudH() + 30, Math.min(V.H - barH() - 30, sy(wy))); fx({ typ: 'tal', wx, wy: (y + X.cam.y) / TS, s: '+' + fmt(n), c: C.guldL, stor: 1, stj: 1 }); const [zx, zy] = Z(sx(wx), y); flyg('stj', zx, zy, n, Math.min(10, Math.max(3, n))); };
 UT.prat = (gast, tecken) => { if(!X.snabb && X.prat.length < 10) X.prat.push({ g: gast, tecken, t: 1.3 }); };
 UT.damm = (wx, wy, n = 5) => { for(let i = 0; i < n; i++) fx({ typ: 'damm', wx: wx + (Math.random() - 0.5) * (n > 6 ? 8 : 1.6), wy: wy + (Math.random() - 0.5) * (n > 6 ? 4 : 0.8), t: -Math.random() * 0.3 }); UT.ljud('bygg'); };
 UT.glimt = (i) => { const rum = VA.salRum(i); for(let n = 0; n < 8; n++) fx({ typ: 'glimt', wx: 2 + Math.random() * 6, wy: rum.y0 + 1 + Math.random() * 4, t: -Math.random() * 0.4 }); };
 UT.salt = (q, manuell) => { q.skak = 0.18; if(manuell) UT.ljud('biljett'); };
-UT.filmstart = () => { UT.ljud('gong'); setTimeout(() => UT.ljud('projektor'), 700); };
+UT.filmstart = (i) => { if(!X.snabb && S().visningar === 0 && !S().tips.zoom){ S().tips.zoom = 1; X.zoom = { sal: i, e: 0 }; visaRum(VA.salRum(i)); }
+  UT.ljud('gong'); setTimeout(() => UT.ljud('projektor'), 700); };
 UT.filmslut = (i, n, full) => { if(n >= 6) UT.ljud('jubel'); };
 UT.full = (i) => { if(S().fullSal === 1) hStat('full_salong'); if(S().guide.klar) gladtOgonblick('fullt'); };
 UT.affisch = (film) => { S().nytt.film = 1; A.ko('affisch', { film: film.id }); };
@@ -143,7 +157,7 @@ const GUIDE = [
   { mal: () => 'flik-bygg', text: () => L(['Twelve creaky seats are not enough. Tap Build.', 'Tolv knarrande stolar räcker inte. Tryck på Bygg.']), klar: () => X.modal?.typ === 'bygg' },
   { mal: () => 'kop-rad-0', text: () => L(['Buy one more row of seats. Here are the coins for it.', 'Köp en stolsrad till. Här får du mynten till den.']), klar: () => S().sal[0].rader >= 3, in: () => { const p = D.radPris(0, S().sal[0].rader); if(S().mynt < p){ const n = p - S().mynt; S().mynt += n; flyg('mynt', V.W / 2, V.H / 2, n, 6); } } },
   { mal: () => sittande0() ? 'duk-0' : null, fri: () => !sittande0(), text: () => sittande0() ? L(['The guests are seated. Tap the screen to start the film!', 'Publiken har satt sig. Tryck på duken och starta filmen!']) : L(['The guests are finding their seats. Sell more tickets meanwhile.', 'Publiken letar upp sina platser. Sälj fler biljetter så länge.']), klar: () => R.sal[0].lage === 'film' || S().visningar > 0, in: () => visaRum(VA.salRum(0)) },
-  { mal: () => R.sal[0].lage !== 'film' && S().sal[0].dricks ? 'sal-0' : null, fri: () => !(R.sal[0].lage !== 'film' && S().sal[0].dricks), text: () => R.sal[0].lage === 'film' ? L(['The film is rolling! Keep selling tickets for the next showing.', 'Filmen rullar! Sälj fler biljetter till nästa visning.']) : L(['The film is over. Tap the screen room to tidy up and collect the tips.', 'Filmen är slut. Tryck på salongen, städa och hämta dricksen.']), klar: () => S().visningar > 0 && !S().sal[0].dricks && !S().sal[0].smuts },
+  { mal: () => R.sal[0].lage !== 'film' && S().sal[0].dricks ? 'sal-0' : null, fri: () => !(R.sal[0].lage !== 'film' && S().sal[0].dricks), text: () => R.sal[0].lage === 'film' ? (X.zoom ? L(['The film is rolling! Watch the audience.', 'Filmen rullar! Titta på publiken.']) : L(['The film is rolling! Keep selling tickets for the next showing.', 'Filmen rullar! Sälj fler biljetter till nästa visning.'])) : L(['The film is over. Tap the screen room to tidy up and collect the tips.', 'Filmen är slut. Tryck på salongen, städa och hämta dricksen.']), klar: () => S().visningar > 0 && !S().sal[0].dricks && !S().sal[0].smuts },
 ];
 const sittande0 = () => R.sal[0].plats.some(r => r.some(a => a && a.lage === 'sitter'));
 const guideAktiv = () => !S().guide.klar;
@@ -474,7 +488,7 @@ function uppdatera(dt){
   X.t += dt;
   const pausad = X.modal && RUTOR[X.modal.typ].paus;
   if(!pausad){ let kvar = dt; while(kvar > 0){ const d = Math.min(0.05, kvar); VA.steg(d); kvar -= d; } }
-  guideSteg(); tipsKoll(dt); X.guideT = (X.guideT || 0) + dt;
+  guideSteg(); tipsKoll(dt); zoomSteg(dt); X.guideT = (X.guideT || 0) + dt;
   { const mal = nastaVal() ? 1 : 0, a = X.nastaA || 0; X.nastaA = mal > a ? Math.min(1, a + dt / 0.25) : Math.max(0, a - dt / 0.25); }   // K16: raden «Nästa» glider in
   // effekterna
   for(let i = X.flyg.length - 1; i >= 0; i--){ const f = X.flyg[i]; f.t += dt; if(f.t >= f.dur){ X.flyg.splice(i, 1); X.studs[f.typ] = 0.25; if(f.typ === 'mynt' && X.t - sistMyntLjud > 0.09){ sistMyntLjud = X.t; ljud('mynt'); } else if(f.typ === 'stj') ljud('pling'); } }
@@ -496,7 +510,11 @@ const fullForr = UT.full; UT.full = (i) => { fullForr(i); X.fullNu = true; };
 function rita(dt){
   g.setTransform(V.DPR, 0, 0, V.DPR, 0, 0); g.imageSmoothingEnabled = false; KN.length = 0; UI.lager = 0; UI.klipp = null;
   X.cam.y = klampKam(X.cam.y);
-  ritaVarld(); for(const k of X.konf) rekt(k.x, k.y, k.s, k.s, k.c);   // K5: konfettin ligger över biografen men under räknarna och rutorna
+  const zl = zoomLage(), kn0 = KN.length;
+  if(zl){ rekt(0, 0, V.W, V.H, '#241a22'); g.save(); g.translate(zl.cx, zl.cy); g.scale(zl.k, zl.k); g.translate(-zl.px, -zl.py); }
+  ritaVarld();
+  if(zl){ g.restore(); for(let i = kn0; i < KN.length; i++){ const k = KN[i]; k.x = zl.cx + (k.x - zl.px) * zl.k; k.y = zl.cy + (k.y - zl.py) * zl.k; k.w *= zl.k; k.h *= zl.k; } }
+  for(const k of X.konf) rekt(k.x, k.y, k.s, k.s, k.c);   // K5: konfettin ligger över biografen men under räknarna och rutorna
   UI.lager = 1; ritaHud(); ritaTips(); ritaDragTips(); ritaPlacering();
   ritaRuta(dt); ritaGuide(); ritaOverst(dt); ritaRubrik();
 }
