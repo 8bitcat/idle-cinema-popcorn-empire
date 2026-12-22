@@ -169,11 +169,34 @@ async function c2(b, port, tot, W = 390, H = 844){
   if(!fest.film.includes('festival')) fel.push('salongerna visar inga tävlingsfilmer: ' + JSON.stringify(fest.film));
   await lobbyn(); await bild('fest-juryn');
   await oppna('festival', {}, 'festival-poang');
+  // ---- p7: stegarna med de poäng juryn gett hittills ----
+  await tryck(/^festFlik-stege$/, 400); await bild('stegar-poang');
   // guld: palmen hamnar i förrådet
   await ev(() => { const f = window.SPEL.S().fest; f.p = 9999; }); await stang(); await spela(6); await stang();
   if(!(await ev(() => window.SPEL.S().lager.festpalm > 0))) fel.push('guld gav ingen Festivalpalm');
   await oppna('festival', {}, 'festival-guld');
   await ev(() => { window.SPEL.X().ko.length = 0; window.SPEL.stang(); });
+
+  // ---- p7: Festivalstegen och Festivalpasset ----
+  await oppna('festival', { flik: 'stege' }, 'stegar-alla');
+  const b0 = await ev(() => window.SPEL.S().bilj);
+  await tryck(/^festFri0$/, 400); if(!(await ev((b0) => window.SPEL.S().bilj > b0 && window.SPEL.S().fest.stege & 1, b0))) fel.push('första steget på Festivalstegen gav inga guldbiljetter');
+  if((await kn()).some(k => /^festPass/.test(k.id))) fel.push('passtegen går att hämta utan Festivalpasset');
+  if(!(await kn()).some(k => k.id === 'kop-festivalpass')) fel.push('köpknappen för Festivalpasset syns inte (testkop)');
+  await tryck(/^kop-festivalpass$/, 700); await bild('pass-tack');
+  if(!(await ev(() => window.SPEL.VA.kopt('festivalpass')))) fel.push('köpet av Festivalpasset gick inte igenom');
+  await stang(); await oppna('festival', { flik: 'stege' }, 'stegar-med-pass');
+  if((await kn()).some(k => k.id === 'kop-festivalpass')) fel.push('köpknappen syns fast passet redan ägs');
+  await tryck(/^festPass0$/, 600); await bild('pass-affisch');
+  if(!(await ev(() => Object.keys(window.SPEL.S().affischer).some(k => /^pass-/.test(k))))) fel.push('passets affisch kom inte');
+  await ev(() => window.SPEL.stang()); await oppna('festival', { flik: 'stege' }, 'stegar-efter-affisch');
+  for(const i of [1, 2, 3, 4]) await tryck(new RegExp('^festPass' + i + '$'), 300);
+  const pl = await ev(() => ({ s: window.SPEL.S().lager.festskylt | 0, m: window.SPEL.S().lager.festmatta | 0, pass: window.SPEL.S().fest.pass }));
+  if(!(pl.s > 0 && pl.m > 0 && pl.pass === 31)) fel.push('passtegen gav inte skylten och mattan: ' + JSON.stringify(pl));
+  await bild('stegar-hamtade');
+  // dekoren från passet i lobbyn
+  await ev(() => { const VA = window.SPEL.VA; for(const id of ['festmatta', 'festskylt', 'festpalm']){ const pt = VA.forstaPlats(id); if(pt) VA.stallSak(id, pt[0], pt[1]); } });
+  await lobbyn(); await bild('pass-dekor-lobbyn');
 
   await p.close();
   console.log(`\n== Spår C2 ${W}×${H} ==\nbilder: ${n}\nK1 under 44 pt: ${k1.size}${k1.size ? '\n  ' + [...k1.values()].join('\n  ') : ''}\nK2 utanför säker yta: ${k2.size}${k2.size ? '\n  ' + [...k2.values()].join('\n  ') : ''}\nfel: ${fel.length}${fel.length ? '\n  ' + fel.join('\n  ') : ''}`);

@@ -120,7 +120,7 @@ function byggRad(r, x, y, w){
 }
 
 // ---------- Butiken ----------
-const KOPIKON = { popcorn: 'biljett', startpaket: 'gava', biljettsack: 'mynt', rodamattan: 'premiar', dubbelkassa: 'kassa', valv: 'kassaskap', premiar: 'stjarna' };
+const KOPIKON = { popcorn: 'biljett', startpaket: 'gava', biljettsack: 'mynt', rodamattan: 'premiar', dubbelkassa: 'kassa', valv: 'kassaskap', premiar: 'stjarna', festivalpass: 'premiar' };
 function butikRader(){ const s = S(), l = [];
   if(A.erbjAktivt()) l.push('startpaket');
   // u3: erbjudandet först, sedan det populäraste, myntköpen med vad de räcker till, och allt-köpet sist

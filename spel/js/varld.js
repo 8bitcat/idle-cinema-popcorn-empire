@@ -410,6 +410,7 @@ export function geKop(k){
     case 'dubbelkassa': break;
     case 'valv': valv(); break;
     case 'premiar': if(S.kop.premiar) return false; roda(); valv(); S.bilj += 500; break;
+    case 'festivalpass': break;   // p7: passtegen på varje festival (festival.js)
     default: return false;
   }
   if(k !== 'popcorn' && k !== 'biljettsack') S.kop[k] = 1;

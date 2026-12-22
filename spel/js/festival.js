@@ -4,13 +4,15 @@
 // Poängen räknas mot spelarens egna mål, brons, silver och guld, helt utan server. Guld ger Festivalpalmen, en dekor
 // till lobbyn. Juryn sitter vid ett bord på trottoaren under festivalen, med palmen på bordet.
 // spel.js anropar steg(), lobby() och sidknapp(); varld.js frågar UT.valjFilm() och berättar UT.jury().
+// p7: samma poäng klättrar också på två stegar, Festivalstegen för alla och Festivalpasset (engångsköpet festivalpass).
 import { L } from './i18n.js';
 import * as G from './grafik.js';
 import * as D from './data.js';
 import * as VA from './varld.js';
 import { R, UT } from './varld.js';
 import { RUTOR, tidLang } from './rutor.js';
-import { V, C, r2, fmt, text, stycke, rekt, rit, ik, biljett, papper, stapel, knapp, yta, A, X, nedtryckt } from './ui.js';
+import { V, C, r2, fmt, text, stycke, rekt, rit, ik, biljett, papper, stapel, knapp, yta, prick, A, X, nedtryckt } from './ui.js';
+import * as PL from './plattform.js';
 
 const ARK = window.ARK, F = G.F, DAG = 864e5;
 const S = () => VA.S;
@@ -18,18 +20,21 @@ const S = () => VA.S;
 // ---------- teman och tävlingsfilmer ----------
 // farg = affischens och dukens färger (två par), som genrerna i grafik.js. krav = visningar till affischen.
 const TEMAN = [
-  { id: 'skrack', namn: ['Horror Week', 'Skräckveckan'], farg: [[0x52307c, 0x2a1c1e, 0xe8b04a], [0x364e68, 0x1e1a30, 0xe8b04a]],
+  { id: 'skrack', namn: ['Horror Week', 'Skräckveckan'], pass: ['The Midnight Palm', 'Midnattspalmen'], farg: [[0x52307c, 0x2a1c1e, 0xe8b04a], [0x364e68, 0x1e1a30, 0xe8b04a]],
     filmer: [['mask', ['The Silent Mask', 'Den tysta masken']], ['spoke', ['Ghost in the Projector', 'Spöket i projektorn']], ['fladder', ['Night of the Ushers', 'Biovärdarnas natt']]] },
-  { id: 'rymd', namn: ['Space Week', 'Rymdveckan'], farg: [[0x284a88, 0x1e1a30, 0xe8b04a], [0x3c3c68, 0x1e1a30, 0xe8b04a]],
+  { id: 'rymd', namn: ['Space Week', 'Rymdveckan'], pass: ['Stars on the Carpet', 'Stjärnor på mattan'], farg: [[0x284a88, 0x1e1a30, 0xe8b04a], [0x3c3c68, 0x1e1a30, 0xe8b04a]],
     filmer: [['kamera', ['The Moon Camera', 'Månkameran']], ['planet', ['The Ninth Moon', 'Den nionde månen']], ['raket', ['Rocket Matinee', 'Raketmatiné']]] },
-  { id: 'komedi', namn: ['Comedy Week', 'Komediveckan'], farg: [[0xf6d050, 0xe8604c, 0x8a3b2e], [0x9ad0d4, 0xf49aa0, 0x8a3b2e]],
+  { id: 'komedi', namn: ['Comedy Week', 'Komediveckan'], pass: ['The Laughing Palm', 'Den skrattande palmen'], farg: [[0xf6d050, 0xe8604c, 0x8a3b2e], [0x9ad0d4, 0xf49aa0, 0x8a3b2e]],
     filmer: [['palmblad', ['The Golden Banana', 'Den gyllene bananen']], ['tarta', ['Cake for the Jury', 'Tårta åt juryn']], ['hund', ['The Dog Who Won', 'Hunden som vann']]] },
 ];
-for(const t of TEMAN) t.film = t.filmer.map(([motiv, namn], nr) => ({ id: 'fest-' + t.id + nr, genre: 'festival', nr, motiv, namn, krav: 3, ram: 1, farg: t.farg }));
-D.ALLAFILMER.push(...TEMAN.flatMap(t => t.film));   // så att affischerna hittas på lobbyns vägg och i rutan «Ny affisch»
+for(const t of TEMAN){ t.film = t.filmer.map(([motiv, namn], nr) => ({ id: 'fest-' + t.id + nr, genre: 'festival', nr, motiv, namn, krav: 3, ram: 1, farg: t.farg }));
+  // p7: passets egen affisch, en guldstatyett på temats färg. Den visas aldrig i salongerna, den finns bara på passtegen.
+  const fa = [t.farg[0][1], t.farg[0][0], F.guld[1]]; t.passFilm = { id: 'pass-' + t.id, genre: 'festival', nr: 0, motiv: 'statyett', namn: t.pass, krav: 99, ram: 1, farg: [fa, fa] }; }
+D.ALLAFILMER.push(...TEMAN.flatMap(t => [...t.film, t.passFilm]));   // så att affischerna hittas på lobbyns vägg och i rutan «Ny affisch»
 G.nyaMotiv({
   mask: ['............', '..gggggggg..', '.gyyyyyyyyG.', '.gykkyykkyG.', '.gyyyyyyyyG.', '.gyyyyyyyyG.', '.gykyyyykyG.', '..gykkkkyG..', '...gyyyyG...', '....gggg....', '.....rr.....', '....r..r....'],
   kamera: ['..kkk..kkk..', '.kwwwk.kwwwk', '.kwkwk.kwkwk', '.kwwwk.kwwwk', '..kkk..kkk..', '.kkkkkkkkk..', '.keeeeeeek..', '.keeeeeeekk.', '.keeeeeeekkk', '.keeeeeeekk.', '.kkkkkkkkk..', '..k.....k...'],
+  statyett: ['.....yy.....', '..y..yg..y..', '...g.yg.g...', '.gg.gyggg.g.', '....gyggg...', '.....yg.....', '.....yg.....', '....gggg....', '....yggG....', '...gggggG...', '..GGGGGGGG..', '............'],
   palmblad: ['.....yy.....', '..y..yg..y..', '...g.yg.g...', 'y...gyggg..y', '.gg..ygg.gg.', '...g.yg.g...', '....gyggg...', '.....yg.....', '.....yg.....', '....GGGG....', '...GggggG...', '...GGGGGG...'],
 });
 
@@ -43,10 +48,11 @@ export function festival(t = Date.now()){
   return { id: datum(lor), slut, tema: TEMAN[((vecka % TEMAN.length) + TEMAN.length) % TEMAN.length] };
 }
 // spelarens festival: { id, med (gått med), sal (salonger när spelaren gick med), p (poäng), n (visningar), tagit (medaljer 0–3),
-// sist ([publik, städning, popcorn] för senaste visningen), visad (id för festivalen vars inbjudan visats), palmer }
+// sist ([publik, städning, popcorn] för senaste visningen), visad (id för festivalen vars inbjudan visats), palmer,
+// stege och pass (p7: hämtade steg som bitar) }
 export function lage(){
   const s = S(); if(!s.fest) s.fest = { id: '', med: 0, sal: 1, p: 0, n: 0, tagit: 0, sist: null, visad: '', palmer: 0 };
-  const f = festival(); if(f && s.fest.id !== f.id) Object.assign(s.fest, { id: f.id, med: 0, sal: 1, p: 0, n: 0, tagit: 0, sist: null });
+  const f = festival(); if(f && s.fest.id !== f.id) Object.assign(s.fest, { id: f.id, med: 0, sal: 1, p: 0, n: 0, tagit: 0, sist: null, stege: 0, pass: 0 });
   return s.fest;
 }
 // festivalen syns för den som är klar med guiden och har nått nivå 2
@@ -142,7 +148,7 @@ export function sidknapp(y0){
   biljett(x, y, w, h, 'guld', { ner: !!ner }); rit(ikonPalm(), x + 11, y + 4 + ner);
   text(L(['Festival', 'Festival']), x + w / 2, y + 40 + ner, { size: 10, bold: true, farg: C.text, align: 'center', max: w - 8 });
   for(let n = 0; n < 3; n++){ const c = MEDFARG[n]; rekt(x + 9 + n * 12, y + 49 + ner, 8, 6, C.mork); rekt(x + 11 + n * 12, y + 49 + ner, 4, 6, st.tagit > n ? '#' + c[1].toString(16).padStart(6, '0') : C.mork3); }
-  if(!st.med){ rekt(x + w - 12, y - 4, 12, 12, C.mork); rekt(x + w - 10, y - 2, 8, 8, C.rod); }
+  if(!st.med || kanHamta()){ rekt(x + w - 12, y - 4, 12, 12, C.mork); rekt(x + w - 10, y - 2, 8, 8, C.rod); }
   yta('festival', x - 2, y, w + 4, h, () => A.oppna('festival'));
   return h + 8;
 }
@@ -150,10 +156,11 @@ export function sidknapp(y0){
 // ---------- rutan ----------
 const KAT = [['Audience', 'Publik'], ['Cleaning', 'Städning'], ['Popcorn', 'Popcorn']], KATIK = ['folk', 'kvast', 'popcorn'];
 Object.assign(RUTOR, {
-  festival: { h: () => 58 + 564, titel: () => L(['Film Festival', 'Filmfestival']), paus: true,
-    oppnad(){ const st = lage(); st.visad = st.id; },   // inbjudan visas inte igen för den som redan öppnat rutan
+  festival: { h: () => 58 + 616, titel: () => L(['Film Festival', 'Filmfestival']), paus: true,
+    oppnad(m){ const st = lage(); st.visad = st.id; m.flik = m.flik || 'jury'; },   // inbjudan visas inte igen för den som redan öppnat rutan
     rita(m, x, y, w, h){
-      const f = festival(); if(!f){ stycke(L(['The festival is over. A new one starts on Saturday.', 'Festivalen är slut. En ny börjar på lördag.']), x + w / 2, y + 60, w - 20, { size: 14, bold: true, farg: C.gradde, align: 'center', mitt: true }); knapp('festOk', x + r2(w / 2) - 100, y + h - 56, 200, 50, L(['Continue', 'Fortsätt']), () => A.stang(), { farg: 'gron', size: 15 }); return; }
+      const f = festival(); if(f){ flikar(m, x, y, w); y += 52; h -= 52; if(m.flik === 'stege') return stegVy(m, x, y, w, h); }
+      if(!f){ stycke(L(['The festival is over. A new one starts on Saturday.', 'Festivalen är slut. En ny börjar på lördag.']), x + w / 2, y + 60, w - 20, { size: 14, bold: true, farg: C.gradde, align: 'center', mitt: true }); knapp('festOk', x + r2(w / 2) - 100, y + h - 56, 200, 50, L(['Continue', 'Fortsätt']), () => A.stang(), { farg: 'gron', size: 15 }); return; }
       const st = lage(), s = S();
       text(L(f.tema.namn), x + w / 2, y + 10, { size: 18, bold: true, farg: C.guldL, align: 'center', max: w });
       text(L(['Ends in {0}', 'Slutar om {0}'], tidLang((f.slut - Date.now()) / 1000)), x + w / 2, y + 32, { size: 12, farg: C.gradde, align: 'center', max: w });
@@ -185,3 +192,101 @@ Object.assign(RUTOR, {
       else knapp('festOk', x + r2(w / 2) - 100, y + h - 54, 200, 50, L(['Continue', 'Fortsätt']), () => A.stang(), { farg: 'gron', size: 15 });
     } },
 });
+
+// ---------- p7: Festivalstegen och Festivalpasset ----------
+// Fem steg på varje stege, på samma poäng som juryn ger. Festivalstegen är för alla. Festivalpasset (engångsköpet
+// festivalpass, säljs bara här) öppnar passtegen på varje festival: temats egen affisch, Festivalskylten,
+// Festivalmattan och guldbiljetter. Stegarna börjar om på varje festival, köpet gäller för alltid.
+const STEG = [10, 40, 80, 130, 180];                               // poäng per salong, som medaljerna
+export const stegMal = (i) => STEG[i] * Math.max(1, lage().sal);
+const FRI = [{ bilj: 5 }, { min: 10 }, { bilj: 10 }, { min: 20 }, { bilj: 15 }];
+const PASS = [{ aff: 1 }, { bilj: 20 }, { sak: 'festskylt' }, { bilj: 30 }, { sak: 'festmatta' }];
+export const harPass = () => VA.kopt('festivalpass');
+const myntFor = (min) => Math.max(100, Math.round(VA.ipsKop() * 60 * min / 10) * 10);   // min minuters intäkt
+const passFilm = () => festival()?.tema.passFilm;
+// hur många steg som går att hämta just nu (pricken på knappen och fliken)
+export function kanHamta(){
+  if(!oppen()) return 0; const st = lage(), pass = harPass(); let n = 0;
+  for(let i = 0; i < STEG.length; i++) if(st.p >= stegMal(i)){ if(!((st.stege | 0) >> i & 1)) n++; if(pass && !((st.pass | 0) >> i & 1)) n++; }
+  return n;
+}
+function hamta(betald, i){
+  const st = lage(), s = S(), bit = 1 << i, b = (betald ? PASS : FRI)[i];
+  if(st.p < stegMal(i) || ((betald ? st.pass : st.stege) & bit) || (betald && !harPass())) return;
+  if(betald) st.pass = (st.pass | 0) | bit; else st.stege = (st.stege | 0) | bit;
+  A.hStat?.('festival_steg', { plats: (betald ? 'pass' : 'fri') + (i + 1) });
+  const fx = V.W / 2, fy = V.H / 2;
+  if(b.aff && !s.affischer[passFilm().id]){ s.affischer[passFilm().id] = 1; A.spara(); A.oppnaOver('affisch', { film: passFilm().id }); return; }
+  if(b.aff || b.bilj){ const n = b.bilj || 15; s.bilj += n; A.flyg('bilj', fx, fy, n, 5); }
+  else if(b.min){ const n = myntFor(b.min); s.mynt += n; A.flyg('mynt', fx, fy, n, 6); }
+  else if(b.sak){ s.lager[b.sak] = (s.lager[b.sak] | 0) + 1; A.toast(L(D.SAKER[b.sak].namn) + ' · ' + L(['In storage: {0}', 'I förrådet: {0}'], s.lager[b.sak])); }
+  A.ljud?.('pling'); A.spara();
+}
+// → [ikon, etikett] för ett steg
+function vad(b){
+  const biljIk = 'biljett';
+  if(b.aff) return S().affischer[passFilm().id] && !(lage().pass & 1) ? [biljIk, '+15'] : ['film', L(['Poster', 'Affisch'])];
+  if(b.bilj) return [biljIk, '+' + b.bilj];
+  if(b.min) return ['mynt', '+' + fmt(myntFor(b.min))];
+  return ['dekor', L(D.SAKER[b.sak].namn)];
+}
+
+// ---------- dekoren i passet: Festivalskylten och Festivalmattan ----------
+D.SAKER.festskylt = { typ: 'dekor', w: 1, h: 1, pris: 0, niva: 0, triv: 6, kop: 'festivalpass', ikon: 'premiar', namn: ['Festival Sign', 'Festivalskylt'] };
+D.SAKER.festmatta = { typ: 'dekor', w: 2, h: 2, pris: 0, niva: 0, triv: 6, gar: 1, kop: 'festivalpass', ikon: 'premiar', namn: ['Festival Carpet', 'Festivalmatta'] };
+const STATY = ['.....yy.....', '..y..yg..y..', '...g.yg.g...', '.gg.gyggg.g.', '....gyggg...', '.....yg.....', '.....yg.....', '....gggg....', '....yggG....', '...gggggG...', '..GGGGGGGG..'];
+G.nySak('festskylt', 34, (P) => { const gu = F.guld, pe = F.petrol, tr = F.tra;
+  P.skugga(8, 32, 7, 2);
+  P.rect(3, 20, 2, 12, tr[2]); P.rect(3, 20, 1, 12, tr[1]); P.rect(11, 20, 2, 12, tr[3]); P.rect(7, 22, 2, 10, tr[3]);   // stafflibenen
+  G.lada(P, 1, 3, 14, 19, [gu[1], gu[2], gu[4]]); P.rect(3, 5, 10, 15, pe[3]); P.rect(3, 5, 10, 1, pe[2]); P.rect(3, 5, 1, 15, pe[2]);
+  G.bm(P, 4, 6, ['...yy...', '.y.yg.y.', '..gygg..', '.g.yg.g.', '...yg...', '...yg...', '..gggG..', '.GGGGGG.'], { y: gu[0], g: gu[2], G: gu[3] });
+  P.rect(4, 16, 8, 1, F.gradde[1]); P.rect(5, 18, 6, 1, F.gradde[3]);
+  P.rect(5, 0, 6, 3, F.sammet[1]); P.rect(5, 0, 6, 1, F.sammet[0]); P.px(8, 1, gu[1]); });
+G.nySak('festmatta', 32, (P) => { const pe = F.petrol, gu = F.guld;
+  G.lada(P, 0, 0, 32, 32, [pe[2], pe[3], pe[4]]);
+  P.rect(1, 1, 30, 4, F.mork[2]); P.rect(1, 27, 30, 4, F.mork[2]);                              // filmremsan upptill och nertill
+  for(let i = 3; i < 30; i += 4){ P.rect(i, 2, 2, 2, F.gradde[2]); P.rect(i, 28, 2, 2, F.gradde[3]); }
+  P.rect(1, 5, 30, 1, gu[1]); P.rect(1, 26, 30, 1, gu[3]);
+  for(let j = 8; j < 25; j += 4) for(let i = 3; i < 30; i += 6) P.px(i + ((j >> 2) & 1) * 3, j, pe[2]);
+  G.bm(P, 10, 10, STATY, { y: gu[0], g: gu[2], G: gu[3] }); });
+
+// ---------- rutan: flikarna och stegarna ----------
+function flikar(m, x, y, w){
+  const bw = r2((w - 6) / 2), kan = kanHamta();
+  [['jury', L(['Jury', 'Juryn']), 'stjarna'], ['stege', L(['Ladders', 'Stegar']), 'uppgr']].forEach(([id, namn, ikon], i) => { const bx = x + i * (bw + 6);
+    knapp('festFlik-' + id, bx, y, bw, 44, namn, () => { m.flik = id; }, { farg: m.flik === id ? 'guld' : 'mork', ik: ikon, size: 13 });
+    if(id === 'stege' && kan && m.flik !== 'stege') prick(bx + bw - 12, y - 4); });
+}
+function cell(id, cx, cy, cw, ch, b, i, betald){
+  const st = lage(), tagen = ((betald ? st.pass : st.stege) | 0) >> i & 1, last = betald && !harPass(), [ikn, etikett] = vad(b);
+  if(!tagen && !last && st.p >= stegMal(i)){ knapp(id, cx, cy, cw, ch, etikett, () => hamta(betald, i), { farg: betald ? 'guld' : 'gron', ik: ikn, size: 12 }); return; }
+  papper(cx, cy, cw, ch, { vald: !!tagen }); ik(ikn, cx + 6, cy + r2((ch - 28) / 2));
+  text(etikett, cx + 38, cy + ch / 2, { size: 12, bold: true, farg: tagen ? C.text2 : C.text, max: cw - 72 });
+  if(tagen) rit(G.ikonLiten('bock'), cx + cw - 24, cy + r2(ch / 2) - 9);
+  else if(last) ik('las', cx + cw - 30, cy + r2((ch - 28) / 2));
+}
+function stegVy(m, x, y, w, h){
+  const st = lage(), pass = harPass(), visaPass = pass || PL.laddad('festivalpass'), mw = 58, rh = 62;
+  const cw = visaPass ? r2((w - mw - 12) / 2) : w - mw - 6, mx = x + cw + 6;
+  text(L(['Points: {0}', 'Poäng: {0}'], fmt(st.p)), x + 2, y + 8, { size: 14, bold: true, farg: C.gradde, max: w / 2 });
+  text(L(['Same points as the jury', 'Samma poäng som juryn']), x + w - 2, y + 8, { size: 11, farg: C.papper3, align: 'right', max: w / 2 });
+  text(L(['Festival Ladder', 'Festivalstegen']), x + cw / 2, y + 34, { size: 13, bold: true, farg: C.gradde, align: 'center', max: cw });
+  if(visaPass) text(L(['Festival Pass', 'Festivalpasset']), x + w - cw / 2, y + 34, { size: 13, bold: true, farg: C.guldL, align: 'center', max: cw });
+  const ry0 = y + 50;
+  rekt(mx + mw / 2 - 3, ry0 + 20, 6, (STEG.length - 1) * rh, C.mork);                                   // stegens stång
+  const nadda = STEG.filter((v, i) => st.p >= stegMal(i)).length; if(nadda > 1) rekt(mx + mw / 2 - 1, ry0 + 20, 2, (nadda - 1) * rh, C.guldL);
+  for(let i = 0; i < STEG.length; i++){ const ry = ry0 + i * rh, natt = st.p >= stegMal(i);
+    cell('festFri' + i, x, ry, cw, rh - 6, FRI[i], i, false);
+    papper(mx, ry + 8, mw, rh - 22, { vald: natt }); text(fmt(stegMal(i)), mx + mw / 2, ry + rh / 2 - 3, { size: 12, bold: true, farg: natt ? C.sammet : C.text2, align: 'center', max: mw - 6 });
+    if(visaPass) cell('festPass' + i, x + w - cw, ry, cw, rh - 6, PASS[i], i, true); }
+  // vad passet ger, och köpet (bara när App Store har svarat med produkten)
+  let by = ry0 + STEG.length * rh + 4;
+  if(!visaPass) return;
+  const f = passFilm(); papper(x, by, w, 80); const bx = x + r2(w / 2) - 104;
+  rit(G.affisch(f), bx, by + 10); rit(G.sak('festskylt', 1, 1, 1, 0).c, bx + 70, by + 4); rit(G.sak('festmatta', 2, 2, 1, 0).c, bx + 128, by + 6);
+  text(L(f.namn), bx + 22, by + 74, { size: 10, bold: true, farg: C.text2, align: 'center', max: 100 });
+  by += 88;
+  stycke(pass ? L(['Your Festival Pass works at every festival.', 'Ditt festivalpass gäller på varje festival.']) : L(['Opens the pass ladder at every festival, not just this one.', 'Öppnar passtegen på varje festival, inte bara den här.']), x + w / 2, by + 6, w - 8, { size: 12, farg: C.gradde, align: 'center', maxRader: 2, lh: 14 });
+  if(!pass) knapp('kop-festivalpass', x + r2(w / 2) - 130, y + h - 54, 260, 50, L(['Festival Pass · {0}', 'Festivalpasset · {0}'], PL.prisText('festivalpass')),
+    async () => { const r = await A.kop('festivalpass', 'festival'); if(r === 'ok') A.ko('festival', { flik: 'stege' }); }, { farg: 'rod', size: 15 });
+}
