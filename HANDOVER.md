@@ -18,7 +18,8 @@
    - p4 och p7 är nya köp och kräver bygge 1.0.1 + inskick. p6 väntar på READY_FOR_SALE. p8 hoppas över (strider mot «inga annonser»).
    - Framsteg: `node D:/GamesProjects/kontrolltorn/app/tools/framsteg.mjs --rapport idle-cinema-popcorn-empire --klar <id>`.
 3. Självuppdatering: `node tools/slapp.mjs 1.0.1 "Vad som är nytt"` (finns sedan 22 dec, paketet testkört). **Kör den inte förrän 1.0 är READY_FOR_SALE.**
-4. Valfritt: 6,5-tumsbilder (Apple skalar ner 6,9-tum, inget krav).
+4. Efter 01:00 svensk tid 23 dec (Cloudflares gräns nollställd), nästa gång sessionen ändå är väckt: kolla EN gång att POST /reg och /dag svarar 200 mot cinema.8bitcat.io (en testinstallation, städa med /bort). Ingen vänteloop. Servern skriver sedan 22 dec bara vid ändring (506b854).
+5. Valfritt: 6,5-tumsbilder (Apple skalar ner 6,9-tum, inget krav).
 
 ## Verktyg i repot
 - Spelet: `spel/` (index.html, js/spel.js, varld.js, rutor.js, ui.js, data.js, grafik.js, plattform.js, i18n/ med 13 språk + en/sv i koden).
