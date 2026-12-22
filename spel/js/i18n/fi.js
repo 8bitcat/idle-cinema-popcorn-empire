@@ -342,4 +342,5 @@ export default {
   "The staff works faster with every level.": "Henkilökunta nopeutuu joka tasolla.",
   "Go to": "Avaa",
   "Double stars, double ticket prices and a poster you can only get that evening.": "Tuplatähdet, tuplahintaiset liput ja juliste, jonka saa vain sinä iltana.",
+  "The audience is coming: {0}/{1}": "Yleisö saapuu: {0}/{1}",
 };

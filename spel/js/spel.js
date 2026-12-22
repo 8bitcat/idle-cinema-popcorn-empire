@@ -238,6 +238,9 @@ function ritaVarld(){
       // tryckytor: hela salongen (ruta eller städa) och duken (starta filmen)
       yta('sal-' + i, sx(1), yv + 64, 9 * TS, 6 * TS, () => { if(ss.dricks || ss.smuts){ VA.stada(i); VA.spara(); } else if(!guideAktiv()) A.oppna('salong', { i }); }, { lager: 0 });
       if(ss.dricks > 0 && r.lage !== 'film'){ const by = sy(rum.y0 + 3) - 20 - Math.abs(Math.sin(X.t * 3.2)) * 8; skylt(sx(5.5) - 44, by, 88, 34, { fyll: C.sammet }); ik('kvast', sx(5.5) - 40, by + 3); ik('mynt', sx(5.5) - 12, by + 3); text(fmt(ss.dricks), sx(5.5) + 16, by + 17, { size: 12, bold: true, farg: C.gradde, max: 26 }); }
+      // m1: medan publiken letar upp sina platser i guiden säger en skylt hur många som har satt sig
+      if(guideAktiv() && i === 0 && r.lage === 'in' && r.res > n){ const t = L(['The audience is coming: {0}/{1}', 'Publiken kommer: {0}/{1}'], n, r.res), sw = r2(Math.min(9 * TS - 16, textBredd(t, 12, true) + 28)), by = n > 0 ? yv + 96 : yv + 18;
+        skylt(sx(5.5) - sw / 2, by, sw, 28, { fyll: C.sammet }); text(t, sx(5.5), by + 14, { size: 12, bold: true, farg: C.gradde, align: 'center', max: sw - 14 }); }
       if(r.lage === 'in' && n > 0){ const bw = 108, bx = sx(5.5) - bw / 2, by = yv + 14; knapp('duk-' + i, bx, by, bw, 36, L(['Start film', 'Starta filmen']), () => { VA.startaFilm(i, true); }, { farg: 'guld', size: 13, lager: 0 }); }
     } else if(rum.typ !== 'lobby'){ const d = D.RUM[rum.typ]; rekt(sx(1), sy(rum.y0) + 2, 9 * TS, 24, 'rgba(42,28,30,.82)'); text(L(d.namn), sx(1) + 6, sy(rum.y0) + 14, { size: 12, bold: true, farg: C.gradde, kant: C.mork });
       const per = d.ink * D.NIVAMULT[s.niva]; text('+' + fmt(per * 60) + ' / min', sx(10) - 6, sy(rum.y0) + 14, { size: 12, bold: true, farg: C.guldL, kant: C.mork, align: 'right' }); }
@@ -245,6 +248,8 @@ function ritaVarld(){
   // tryckytor i lobbyn: sakerna
   if(!X.place) for(const sak of s.saker){ const d = D.SAKER[sak.id], b = G.sak(sak.id, d.w, d.h, sak.n, 0), w = Math.max(44, d.w * TS), h = Math.max(44, b.c.height * 2);
     if(sak.id === 'kassa'){ const q = R.koer.get(sak.u); yta('kassa-' + sak.u, sx(sak.x) - 6, sy(sak.y) - b.oy * 2 - 4, d.w * TS + 12, h + 24, () => tryckKassa(q, sak), { lager: 0 });
+      // m1: i guidens väntan pekar en pil på kassan, så att spelaren säljer fler biljetter under tiden
+      if(q && q.folk.length && !q.folk[0].vag.length && guideAktiv() && S().guide.steg >= 4 && X.guideFri){ const hy = sy(sak.y) - b.oy * 2 - 36 - Math.abs(Math.sin(X.t * 5)) * 8; g.save(); g.translate(0, hy * 2 + 28); g.scale(1, -1); rit(G.ikon('pil'), sx(sak.x + 1) - 14, hy); g.restore(); }
       if(q && q.folk.length && !VA.pers('kassa') && !q.folk[0].vag.length && !guideAktiv()){ const by = sy(sak.y) - b.oy * 2 - 30 - Math.abs(Math.sin(X.t * 4)) * 6; rit(G.ikon('biljett'), sx(sak.x + 1) - 14, by); } }
     else yta('sak-' + sak.u, sx(sak.x + d.w / 2) - w / 2, sy(sak.y + d.h) - h, w, h, () => { if(sak.trasig){ VA.laga(sak.u); VA.spara(); } else A.oppna('sak', { u: sak.u }); }, { lager: 0 }); }
   // effekter i världen

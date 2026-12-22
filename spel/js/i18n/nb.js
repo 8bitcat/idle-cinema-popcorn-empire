@@ -342,4 +342,5 @@ export default {
   "The staff works faster with every level.": "Personalet blir raskere for hvert nivå.",
   "Go to": "Gå til",
   "Double stars, double ticket prices and a poster you can only get that evening.": "Doble stjerner, doble billettpriser og en plakat du bare kan få den kvelden.",
+  "The audience is coming: {0}/{1}": "Publikum kommer: {0}/{1}",
 };

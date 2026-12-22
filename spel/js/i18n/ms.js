@@ -342,4 +342,5 @@ export default {
   "The staff works faster with every level.": "Staf makin pantas pada setiap tahap.",
   "Go to": "Buka",
   "Double stars, double ticket prices and a poster you can only get that evening.": "Bintang berganda, harga tiket berganda dan poster yang hanya boleh didapati malam itu.",
+  "The audience is coming: {0}/{1}": "Penonton datang: {0}/{1}",
 };

@@ -342,4 +342,5 @@ export default {
   "The staff works faster with every level.": "El personal es más rápido con cada nivel.",
   "Go to": "Abrir",
   "Double stars, double ticket prices and a poster you can only get that evening.": "Estrellas dobles, entradas al doble y un cartel que solo se consigue esa noche.",
+  "The audience is coming: {0}/{1}": "Llega el público: {0}/{1}",
 };
