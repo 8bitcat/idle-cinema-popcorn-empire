@@ -75,17 +75,17 @@ function hogtalare(puls){ return minns('hogt:' + puls, () => { const P = Pix(10,
   P.kontur(); return P.canvas(); }); }
 // «3D»-skylten (15×9): en mörk platta med guldkant, 3 i rött och D i petrol som i gamla 3D-glasögon. tand = lyser
 function skylt3d(tand){ return minns('3d:' + tand, () => { const P = Pix(17, 11), r = tand ? 0xff9a84 : 0xe8604c, c = tand ? F.petrol[0] : F.petrol[1];
-  P.rect(1, 1, 15, 9, F.guld[3]); P.rect(1, 1, 15, 1, F.guld[1]); P.rect(2, 2, 13, 7, F.mork[2]);
+  P.rect(1, 1, 15, 9, F.guld[2]); P.rect(1, 1, 15, 1, F.guld[0]); P.rect(1, 1, 1, 9, F.guld[0]); P.rect(1, 9, 15, 1, F.guld[4]); P.rect(15, 2, 1, 8, F.guld[3]); P.rect(2, 2, 13, 7, F.mork[2]);
   bm(P, 4, 3, ['xxx', '..x', '.xx', '..x', 'xxx'], { x: r }); bm(P, 9, 3, ['xx.', 'x.x', 'x.x', 'x.x', 'xx.'], { x: c });
   if(tand){ P.px(3, 3, mix(r, 0xfff8ec, 0.4)); P.px(8, 3, mix(c, 0xfff8ec, 0.4)); }
   P.kontur(); return P.canvas(); }); }
 const stjarnaLiten = () => minns('stjl', () => { const P = Pix(5, 5); bm(P, 1, 1, ['.y.', 'yGy', '.y.'], { y: F.guld[1], G: F.guld[0] }); return P.canvas(); });
 // ridån i guld (samma form som den röda i grafik.js, b bildpunkter bred)
-const VECK = [1, 0, 1, 2, 2, 3, 4, 3];
+const VECK = [1, 0, 0, 1, 2, 3, 4, 3];
 function guldRida(b, h){ return minns('grida:' + b + ':' + h, () => { const P = Pix(b, h), r = F.guld;
-  for(let x = 0; x < b; x++){ const t = VECK[x & 7]; for(let y = 0; y < h; y++) P.px(x, y, r[y === 0 ? Math.min(4, t + 1) : t]); if((x & 7) === 4) P.px(x, (h >> 1) + (x & 3), r[3]); }
+  for(let x = 0; x < b; x++){ const t = VECK[x & 7]; for(let y = 0; y < h; y++) P.px(x, y, r[y < 2 || y > h - 6 ? Math.min(4, t + 1) : t]); }
   P.rect(b - 1, 0, 1, h, r[4]); if(b > 2) P.rect(b - 2, 0, 1, h, r[3]);
-  for(let x = 0; x < b; x++){ P.px(x, h - 2, x & 1 ? F.sammet[1] : F.sammet[2]); P.px(x, h - 1, F.sammet[4]); }
+  for(let x = 0; x < b; x++){ P.px(x, h - 3, F.sammet[(x & 7) < 4 ? 0 : 1]); P.px(x, h - 2, x & 1 ? F.sammet[1] : F.sammet[2]); P.px(x, h - 1, x & 1 ? F.sammet[4] : F.sammet[3]); }
   return P.canvas(); }); }
 const NEDR = 3;
 const oppning = (r) => r.lage === 'film' ? mjuk(r.t / 0.8) : r.visning > 1 ? 1 - mjuk(r.t / 0.7) : 0;
@@ -238,28 +238,29 @@ KROK.slut = (i, r, s) => {
 };
 // ---------- så ser de ut: en vanlig figur med hatt, glasögon och block (kritikern) eller solglasögon och boa (stjärnan)
 // Pyntet ritas ovanpå figuren med samma mått (16×24 bildpunkter, huvudet överst) och följer hur figuren står.
-function pynt(typ, dir, y0, yb){ return minns('vip:' + typ + dir + ':' + y0 + ':' + yb, () => { const P = Pix(16, 24), M = F.mork[2];
+function pynt(typ, dir, y0, yb){ return minns('vip:' + typ + dir + ':' + y0 + ':' + yb, () => { const P = Pix(20, 30), M = F.mork[2];
   if(typ === 'kritik'){
-    P.rect(4, y0 - 1, 8, 2, F.petrol[3]); P.rect(5, y0 - 2, 6, 1, F.petrol[2]); P.px(8, y0 - 3, F.petrol[3]); P.px(5, y0 - 2, F.petrol[1]);   // baskern
-    if(dir === 0){ P.px(5, y0 + 4, M); P.px(7, y0 + 4, M); P.px(8, y0 + 4, M); P.px(10, y0 + 4, M); P.px(6, y0 + 3, M); P.px(9, y0 + 3, M); }   // runda glasögon
-    else if(dir === 2){ P.px(9, y0 + 3, M); P.px(11, y0 + 4, M); P.px(9, y0 + 5, M); }
-    if(dir !== 1){ const x = dir === 2 ? 9 : 11; P.rect(x, yb + 2, 3, 4, F.gradde[0]); P.rect(x, yb + 2, 3, 1, F.sammet[1]); P.px(x + 1, yb + 4, F.gradde[2]); }   // anteckningsblocket
+    const t = F.petrol; P.rect(5, y0 - 2, 10, 4, t[3]); P.rect(4, y0 - 1, 12, 2, t[3]); P.rect(5, y0 - 2, 7, 1, t[1]); P.rect(4, y0 - 1, 4, 1, t[2]); P.rect(9, y0 - 3, 2, 1, t[3]); P.rect(5, y0 + 2, 10, 1, t[4]);   // baskern
+    if(dir !== 1){ const x = dir === 2 ? 12 : 13; P.rect(x, yb + 2, 5, 5, F.gradde[0]); P.rect(x, yb + 2, 5, 1, F.sammet[1]); P.rect(x + 1, yb + 4, 3, 1, F.gradde[3]); P.rect(x + 1, yb + 6, 2, 1, F.gradde[3]); }   // anteckningsblocket
   } else {
-    if(dir === 0){ P.rect(5, y0 + 4, 2, 2, M); P.rect(9, y0 + 4, 2, 2, M); P.rect(7, y0 + 4, 2, 1, M); P.px(5, y0 + 4, F.lila[1]); P.px(9, y0 + 4, F.lila[1]); }   // solglasögonen
-    else if(dir === 2){ P.rect(9, y0 + 4, 3, 2, M); P.px(9, y0 + 4, F.lila[1]); }
-    P.rect(4, yb, 8, 1, F.guld[1]); P.rect(4, yb + 1, 2, 1, F.guld[2]); P.rect(10, yb + 1, 2, 1, F.guld[3]); P.px(5, yb, F.guld[0]); P.px(8, yb, F.guld[0]);   // boan i guld
+    for(let i = 0; i < 10; i++){ P.px(5 + i, yb - (i & 1 ? 1 : 0), F.guld[0]); P.px(5 + i, yb + 1 - (i & 1 ? 1 : 0), F.guld[1]); P.px(5 + i, yb + 2 - (i & 1 ? 1 : 0), F.guld[2]); } if(dir !== 1){ P.rect(12, yb + 2, 2, 4, F.guld[1]); P.rect(13, yb + 2, 1, 4, F.guld[3]); }   // boan i guld
   }
-  P.kontur(); return P.canvas(); }); }
+  P.kontur();
+  // glasögonen läggs sist, så att de inte får någon egen kontur över ögonen
+  const gl = typ === 'kritik' ? { g: F.guld[3], i: 0xe4faf4, K: M } : { g: M, i: F.lila[2], K: M };
+  if(dir === 0) G.bm(P, 5, y0 + 4, ['.ggg..ggg.', '.giKggKig.', '.giK..Kig.', '.ggg..ggg.'], gl);
+  else if(dir === 2) G.bm(P, 8, y0 + 4, ['...ggg', 'ggggKi', '...gKi', '...ggg'], gl);
+  return P.canvas(); }); }
 // anropas från spel.js direkt efter att figuren ritats (samma ordning i djupet)
 export function vipPynt(a, K){
   if(!a.vip || a.ute) return;
   const sitter = a.lage === 'sitter', sitt = !sitter && VA.sitter(a), dir0 = sitter ? 1 : sitt ? a.sdir : a.dir, dir = dir0 === 3 ? 2 : dir0, gar = !sitter && a.gar, f = gar ? Math.floor(a.gt) % 4 : 0;
   const jubel = sitter && a.jubel > 0, lyft = sitter && a.hopp > 0 ? Math.round(Math.sin(a.hopp * Math.PI) * 4) * 2 : 0;
   const andas = !gar && !jubel && !lyft && (Math.floor(X.t * 1.6 + a.x * 2.3 + a.y * 1.1) & 3) === 0;
-  const s2 = sitt ? 3 : 0, y0 = 2 + s2 + ((!sitt && (f === 1 || f === 3)) || andas ? 1 : 0) - (jubel ? 1 : 0), yb = y0 + 8;
-  const x = K.sx(a.x) - 16, y = K.sy(a.y) - 44 - lyft; rit(pynt(a.vip.typ, dir, y0, yb), x, y, dir0 === 3);
+  const [y0, yb] = G.figY(f, { sitt, andas, jubel });
+  const x = K.sx(a.x) - 20, y = K.sy(a.y) - 54 - lyft; rit(pynt(a.vip.typ, dir, y0, yb), x, y, dir0 === 3);
   // en guldstjärna svävar över huvudet så att gästen syns i vimlet. Stjärnan har också små glimtar runt sig.
-  const bob = Math.round(Math.sin(X.t * 3 + a.x) * 2) * 2; ikL('stjarna', x + 7, y - 26 + y0 * 2 + bob);
+  const bob = Math.round(Math.sin(X.t * 3 + a.x) * 2) * 2; ikL('stjarna', x + 11, y - 28 + y0 * 2 + bob);
   if(a.vip.typ === 'stjarna' && (Math.floor(X.t * 3 + a.x) % 3) === 0) rit(G.glimt(), x + (Math.floor(X.t * 3) & 1 ? -4 : 22), y + 6 + y0 * 2);
 }
 
@@ -324,9 +325,9 @@ RUTOR.filmval = { h: () => 660, titel: () => L(['Tonight\'s program', 'Kvällens
   } };
 // ---------- affischstället vid entrén: en träställning på trottoaren med affischen för det Salong 1 visar ----------
 const stall = () => minns('stall', () => { const P = Pix(30, 42), T = F.tra;
-  P.rect(3, 33, 2, 8, T[3]); P.rect(25, 33, 2, 8, T[3]); P.px(2, 40, T[4]); P.px(27, 40, T[4]);   // benen
-  P.rect(1, 1, 28, 33, T[2]); P.rect(1, 1, 28, 1, T[0]); P.rect(1, 1, 1, 33, T[1]); P.rect(28, 1, 1, 33, T[4]); P.rect(1, 33, 28, 1, T[4]);
-  P.rect(3, 2, 24, 31, F.mork[2]); P.px(14, 0, F.guld[2]); P.px(15, 0, F.guld[2]);
+  for(const x of [3, 25]){ P.rect(x, 33, 2, 8, T[2]); P.rect(x, 33, 1, 8, T[0]); P.px(x + 1, 40, T[4]); } P.rect(5, 37, 20, 1, T[3]);   // benen
+  P.rect(1, 1, 28, 33, T[2]); P.rect(1, 1, 28, 1, T[0]); P.rect(1, 1, 1, 33, T[0]); P.rect(28, 1, 1, 33, T[4]); P.rect(1, 33, 28, 1, T[4]); for(const x of [6, 19]) P.rect(x, 1, 1, 1, T[3]); P.rect(2, 12, 1, 6, T[3]); P.rect(27, 20, 1, 6, T[3]);
+  P.ram(2, 2, 26, 31, F.guld[3]); P.rect(2, 2, 26, 1, F.guld[1]); P.rect(3, 3, 24, 29, F.mork[2]); for(const [x, y] of [[1, 1], [28, 1], [1, 33], [28, 33]]) P.px(x, y, F.guld[0]); G.bm(P, 12, 0, ['.yYYg.', 'YggggG'], G.BP);
   P.kontur(); return P.canvas(); });
 let stallFilm = null, stallT = -9;
 export function lobby(lista, K){
@@ -371,7 +372,7 @@ RUTOR.trailer = { h: () => 58 + 322, titel: () => L(['Trailer', 'Trailer']), pau
     rit(G.filmruta(f, 4, fas), dx, dy);
     const rb = 12, rida = G.rida(rb, d.h + 8); rit(rida, dx - rb * 2 - 4, dy - 8); rit(rida, dx + sw + 4, dy - 8, true);
     const sr = G.stolsrad(false, 2), sx0 = r2(x + (w - sr.width * 2) / 2), sy0 = y + ph - 34;
-    for(const [n, l] of PUBLIK.entries()) if(l) rit(G.figur(l, 1, 0, { jubel: klar && ((Math.floor(X.t * 4) + n) & 1) }), sx0 + n * 32, sy0 - 14);   // publiken bakifrån
+    for(const [n, l] of PUBLIK.entries()) if(l) rit(G.figur(l, 1, 0, { jubel: klar && ((Math.floor(X.t * 4) + n) & 1) }), sx0 + n * 32 - 4, sy0 - 26);   // publiken bakifrån
     rit(sr, sx0, sy0);
     const rub = t < TR_NEDR ? L(['Coming soon', 'Snart på bio']) : klar ? L(['Thanks for watching!', 'Tack för att du tittade!']) : L(f.namn);
     text(rub, x + w / 2, dy + sh + 26, { size: 16, bold: true, farg: C.guldL, align: 'center', max: w - 16 });

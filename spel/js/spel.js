@@ -9,7 +9,7 @@ import * as D from './data.js';
 import * as VA from './varld.js';
 import { R, UT, DORR, KORR } from './varld.js';
 import * as PL from './plattform.js';
-import { cv, g, V, C, Q, r2, storlek, fmt, text, textBredd, stycke, rekt, rit, ik, biljett, skylt, stapel, prick, knapp, yta, KN, UI, A, X, nedtryckt, textIk, ikL } from './ui.js';
+import { tyg, list, lampor, cv, g, V, C, Q, r2, storlek, fmt, text, textBredd, stycke, rekt, rit, ik, biljett, skylt, stapel, prick, knapp, yta, KN, UI, A, X, nedtryckt, textIk, ikL } from './ui.js';
 import { RUTOR, nastaSteg, oppnaSteg, tidLang, kanBygga } from './rutor.js';
 import * as SC from './scen.js';
 import * as FE from './festival.js';
@@ -194,7 +194,7 @@ A.guideIgen = () => { const s = S(); s.guide = { steg: 0, klar: false, salda: 0 
 function ritaFigur(l, wx, wy, dir, gt, gar, o = {}){
   const f = gar ? Math.floor(gt) % 4 : 0;
   if(!gar && !o.jubel && !o.lyft) o.andas = (Math.floor(X.t * 1.6 + wx * 2.3 + wy * 1.1) & 3) === 0;   // K19: den som står still andas, var och en i egen takt
-  const c = G.figur(l, dir === 3 ? 2 : dir, f, o), x = sx(wx) - 16, y = sy(wy) - 44 - (o.lyft || 0);
+  const c = G.figur(l, dir === 3 ? 2 : dir, f, o), x = sx(wx) - G.FIG.cx * 2, y = sy(wy) - G.FIG.fot * 2 - (o.lyft || 0);
   if(!o.utanSkugga && !o.sitt) rit(G.skugga(), sx(wx) - 14, sy(wy) - 8);
   rit(c, x, y, dir === 3);
 }
@@ -287,7 +287,7 @@ function ritaVarld(){
     else if(e.typ === 'glimt'){ if(Math.floor(e.t * 10) % 2 === 0) rit(G.glimt(), x - 7, y - 7); }
     else if(e.typ === 'tal'){ g.globalAlpha = Math.max(0, Math.min(1, 2 - e.t * 2.2)); text(e.s, x, e.nk ? y - 16 - (e.t < 0.34 ? 4 : 0) : y - e.t * 40, { size: e.stor ? 16 : 13, bold: true, farg: e.c, kant: C.mork, align: 'center' }); if(e.stj) ikL('stjarna', x + textBredd(e.s, 16, true) / 2 + 2, y - e.t * 40 - 10); g.globalAlpha = 1; } }
   // publikens bubblor hålls under salongens namnrad
-  for(const p of X.prat){ const a = p.g, rum = a.sal >= 0 ? VA.salRum(a.sal) : null; let by = sy(a.y) - 62 - (1.3 - p.t) * 10; if(rum) by = Math.max(by, sy(rum.y0) + 30); rit(G.pratbubbla(p.tecken), sx(a.x) - 4, by); }
+  for(const p of X.prat){ const a = p.g, rum = a.sal >= 0 ? VA.salRum(a.sal) : null; let by = sy(a.y) - 74 - (1.3 - p.t) * 10; if(rum) by = Math.max(by, sy(rum.y0) + 30); rit(G.pratbubbla(p.tecken), sx(a.x) - 4, by); }
 }
 const PERS = [{ hud: 1, har: 3, fris: 1, troja: 0, byxa: 0 }, { hud: 3, har: 1, fris: 0, troja: 0, byxa: 0 }, { hud: 0, har: 4, fris: 0, troja: 0, byxa: 0 }];
 const RUMLOOK = [{ hud: 0, har: 2, fris: 1, troja: 4, byxa: 0 }, { hud: 2, har: 1, fris: 2, troja: 1, byxa: 3 }, { hud: 4, har: 1, fris: 0, troja: 6, byxa: 1 }, { hud: 1, har: 3, fris: 3, troja: 3, byxa: 2 }, { hud: 3, har: 0, fris: 1, troja: 2, byxa: 0 }];
@@ -306,8 +306,7 @@ const DEC = LANG === 'en' || LANG === 'ms' ? '.' : ',';   // decimaltecknet i sp
 function ritaHud(){
   const s = S(), y0 = V.ST + 4; UI.lager = 1;
   // skyltband överst med lampor
-  rekt(0, 0, V.W, hudH() - 2, C.mork); rekt(0, hudH() - 4, V.W, 2, C.guldD); rekt(0, hudH() - 2, V.W, 2, C.mork);
-  for(let x = 6; x < V.W; x += 14) rekt(x, hudH() - 10, 4, 4, ((x / 14 | 0) + Math.floor(X.t * 2)) & 1 ? C.guldL : C.guldDD);
+  const hh = r2(hudH()); tyg(0, 0, V.W, hh - 12, 'natt'); lampor(0, hh - 12, V.W, Math.floor(X.t * 2)); rekt(0, hh - 4, V.W, 2, C.guldM); rekt(0, hh - 2, V.W, 2, C.mork);
   yta('hud-bg', 0, 0, V.W, hudH(), null);
   // meny (paus) uppe till vänster
   biljett(6, y0, 50, 52, 'mork', { ner: nedtryckt('meny') }); ik('meny', 17, y0 + 4); text(L(['Menu', 'Meny']), 31, y0 + 40, { size: 11, bold: true, farg: C.gradde, align: 'center', max: 44 });
@@ -360,7 +359,7 @@ function ritaHud(){
   text(ptxt, 36, py + 11, { size: 11, bold: R.premiar, farg: R.premiar ? C.guldL : C.papper3, max: V.W - 58 - pw });
 
   // flikarna nertill: fyra biljetter
-  const by = V.H - barH(); rekt(0, by, V.W, barH(), C.mork); rekt(0, by, V.W, 2, C.guld); rekt(0, by + 2, V.W, 2, C.guldDD);
+  const by = r2(V.H - barH()); tyg(0, by, V.W, barH() + 2, 'natt'); rekt(0, by - 2, V.W, 2, C.mork); list(0, by, V.W, 6); rekt(0, by + 6, V.W, 2, C.mork);
   yta('bar-bg', 0, by, V.W, barH(), null);
   const fl = [['bygg', 'bygg', L(['Build', 'Bygg']), 'guld', s.nytt.bygg && (nastaVal(), byggC)], ['film', 'film', L(['Films', 'Film']), 'petrol', s.nytt.film], ['folk', 'folk', L(['Staff', 'Folk']), 'gradde', 0], ['butik', 'butik', L(['Shop', 'Butik']), 'rod', erbjAktivt()]];
   const bw = r2((V.W - 12 - 18) / 4);
@@ -371,7 +370,7 @@ function ritaHud(){
   if(X.toast){ const w = Math.min(V.W - 24, textBredd(X.toast.s, 13, true) + 28), ty = by - 46; g.globalAlpha = Math.min(1, X.toast.t * 3, (2.6 - X.toast.t) * 6); skylt((V.W - w) / 2, ty, w, 34, { fyll: C.sammet }); text(X.toast.s, V.W / 2, ty + 17, { size: 13, bold: true, farg: C.gradde, align: 'center', max: w - 16 }); g.globalAlpha = 1; }
 }
 // K3: det gröna pluset på mynt och guldbiljetter visar att ett tryck köper fler (öppnar butiken)
-function plus(x, y){ rekt(x + 2, y, 14, 18, C.mork); rekt(x, y + 2, 18, 14, C.mork); rekt(x + 2, y + 2, 14, 14, '#78b446'); rekt(x + 2, y + 2, 14, 2, '#c2e07a'); rekt(x + 8, y + 4, 2, 10, C.gradde); rekt(x + 4, y + 8, 10, 2, C.gradde); }
+function plus(x, y){ rekt(x + 2, y, 14, 18, C.mork); rekt(x, y + 2, 18, 14, C.mork); rekt(x + 2, y + 2, 14, 14, '#7cba48'); rekt(x + 2, y + 2, 14, 2, '#c8e884'); rekt(x + 2, y + 14, 14, 2, '#386c2e'); rekt(x + 8, y + 4, 2, 10, C.gradde); rekt(x + 4, y + 8, 10, 2, C.gradde); }
 const erbjAktivt = () => { const e = S().erbj.start; return !!e && !S().kop.startpaket && !VA.kopt('premiar') && Date.now() - e < 72 * 3600e3; };
 A.erbjAktivt = erbjAktivt;
 
@@ -431,7 +430,7 @@ function ritaGuide(){
   // bubblan: biografägaren berättar, med «Hoppa över» som riktig knapp i hörnet
   const bx = 8, bw = V.W - 16, bh = 128;
   ui_papperBubbla(bx, bubY, bw, bh); yta('guide-bg', bx, bubY, bw, bh, null, { lager: 3 });
-  rit(G.figur(PERS[1], 0, 0, { pers: 1 }), bx + 10, bubY + 14); text(L(['Step {0} of {1}', 'Steg {0} av {1}'], gd.steg + 1, GUIDE.length), bx + 52, bubY + 20, { size: 11, bold: true, farg: C.text2 });
+  rit(G.figur(PERS[1], 0, 0, { pers: 1 }), bx + 8, bubY + 8); text(L(['Step {0} of {1}', 'Steg {0} av {1}'], gd.steg + 1, GUIDE.length), bx + 52, bubY + 20, { size: 11, bold: true, farg: C.text2 });
   stycke(st.text(), bx + 52, bubY + 40, bw - 66, { size: 14, bold: true, maxRader: 3, lh: 17 });
   knapp('guideHoppa', bx + bw - 124, bubY + bh - 50, 114, 40, L(['Skip', 'Hoppa över']), () => A.guideHoppa(), { farg: 'gradde', size: 12, lager: 3 });
   g.globalAlpha = 1;
