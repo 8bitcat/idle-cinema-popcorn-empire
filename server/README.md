@@ -26,6 +26,10 @@ JSON in och ut. CORS släpper in `capacitor://localhost`, `https://cinema.8bitca
 | `POST /tack` (oanvänd) | `{ id, kod, guld, klass, namn }` | `{ ok }` eller `{ ok:false, fel }` |
 | `POST /tack/hamta` (oanvänd) | `{ id }` | `{ guld, fran:[{ namn, klass, guld, hjalte, t }] }` |
 | `POST /bort` | `{ id }` | `{ ok }` – tar bort allt om installationen |
+| `POST /bild` | `{ id, bild:{ niva, stad, sal, rum, vh, dekor, aff } }` | `{ ok, skrev:0\|1 }` eller `{ ok:false, fel }` – s8 |
+| `GET /bild?id=&kod=` | | `{ ok, namn, bild, t }` eller `{ ok:false, fel:'id'\|'kod'\|'van'\|'ingen' }` – s8 |
+| `POST /recension` | `{ id, kod, fras }` | `{ ok, dag }` eller `{ ok:false, fel }` – s8 |
+| `GET /recensioner?id=&sedan=` | | `{ ok, recensioner:[{ kod, namn, fras, t }] }` – s8 |
 | `GET /v/<kod>` | | landningssida med «Open Idle Cinema» → `idlecinema://v/<kod>` + App Store-länk (id 6850369907) |
 | `GET /handelse` | | `{ "id":"none", "start":"2099-12-30", "end":"2099-12-31" }` – ingen händelse i 1.0 (datumen ligger långt fram, så den är aldrig aktiv) |
 | `GET /` | | 200, en rad text |
@@ -70,6 +74,23 @@ JSON in och ut. CORS släpper in `capacitor://localhost`, `https://cinema.8bitca
   `HANDELSE_ID`, `HANDELSE_START` och `HANDELSE_END` (`YYYY-MM-DD`, t.ex. i `[vars]` i `wrangler.toml` och
   `bash tools/server-deploy.sh`). Ogiltiga värden ignoreras; blir `start` senare än `end` gäller standardvärdena.
 
+- **Besök hos en vän (s8)** – spelaren ser en kompis bio och lämnar en recension ur färdiga fraser, och båda får
+  guldbiljetter (spelet delar ut dem, servern räknar inga biljetter). Cloudflares gräns för skrivna rader delas av alla
+  8bitcat-servrar, så vägarna skriver så lite som möjligt:
+  - **`POST /bild`** – ögonblicksbilden av spelarens bio: `niva` (1–99), `stad` (0–99), `sal` = högst 8 × `[rader, duk]`,
+    `rum` = högst 12 rumsnamn, `vh` = vänthall 0/1, `dekor` = högst 60 × `[id, x, y]`, `aff` = högst 4 affisch-id.
+    Allt annat tas bort, och bilden får vara högst 2 400 tecken (i praktiken 150–1 600). Utan salonger → `fel:'bild'`.
+    **Skriver 1 rad när bilden har ändrats och 0 rader när den är densamma** (`skrev` säger vilket). Klienten skickar
+    högst en gång per 10 minuter och bara när bilden har ändrats sedan förra lyckade sändningen. Noterar inte «senast sedd».
+  - **`GET /bild`** – en kompis bild. Bara för den som är kompis med `kod` (`fel:'van'`); `fel:'ingen'` = kompisen har
+    ingen bild än. **Läser, skriver aldrig.**
+  - **`POST /recension`** – `fras` är ett index 0–5 i spelets lista med färdiga fraser; fritext finns inte (`fel:'fras'`).
+    **En recension per vän och dygn** (besökarens kalenderdag i besökarens tidszon): `fel:'grans'`. Övriga fel som
+    `/tack` (`'kod'`, `'egen'`, `'van'`, `'id'`). **Skriver 1 rad.** Ingen push.
+  - **`GET /recensioner`** – recensionerna till spelaren med `t > sedan` (ms), äldst först, högst 50. Servern bokför inte
+    vad som är hämtat: klienten sparar `t` för den senaste den har sett och skickar den som `sedan`. **Läser, skriver aldrig.**
+  - `POST /test/skrivna { nyckel }` → `{ skrivna }` = rader som besöksvägarna har skrivit sedan hubben startade (för testet).
+
 ## Push
 
 Titel «Idle Cinema», texten på mottagarens språk (15 språk, se `TEXT` i koden). Pushens data:
@@ -95,7 +116,9 @@ sålda biljetter, tips, ledtrådar, tid), när appen senast hördes av och bokf�
 koder). (Utlånad hjälte och tackrader lagras bara om /lana och /tack används, vilket 1.0 inte gör.) Inget annat: ingen e-post, inget riktigt namn, ingen IP-adress, ingen plats.
 
 En installation som varit tyst i 180 dagar tas bort helt. Hämtade tack tas bort efter två dygn.
-`POST /bort { id }` tar bort allt direkt (även tackraderna åt båda håll).
+Ögonblicksbilden (s8, en rad per bio: nivå, stad, salonger, rum och dekorens plats) och recensionerna (besökarens kod,
+dag, frasens nummer och tid) sparas också. Recensioner äldre än 14 dagar tas bort av larmet.
+`POST /bort { id }` tar bort allt direkt (även tackraderna, bilden och recensionerna åt båda håll).
 
 **App Privacy** (publicerad 2026-12-20 med `asc/apple-privacy.rb satt` + stats-serverns `privacy-statistik.rb`):
 User ID (installations-id, kompiskod) och Gameplay Content (dagens incheckningar, stjärnor, streak) för appens funktion, Device ID

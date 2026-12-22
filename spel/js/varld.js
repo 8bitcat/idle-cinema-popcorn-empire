@@ -29,7 +29,8 @@ export const R = { folk: [], rum: [], sal: [], koer: new Map(), disk: new Map(),
   stadare: null, pott: {}, nid: 1, premiar: false, premT: 0,
   sitt: [], vbank: [], rep: [], mjuk: new Set(), block2: new Set(), uteN: 0 };   // bänkplatser, väggbänkar, guldrep, rutor man helst går runt, och hur många som väntar ute
 // spel.js hänger på ljud, flygande mynt och rutor här
-export const UT = { delmal(){}, ljud(){}, mynt(){}, stj(){}, prat(){}, affisch(){}, guldduk(){}, niva(){}, full(){}, damm(){}, glimt(){}, filmstart(){}, filmslut(){}, salt(){}, fullsatt(){} };
+export const UT = { delmal(){}, ljud(){}, mynt(){}, stj(){}, prat(){}, affisch(){}, guldduk(){}, niva(){}, full(){}, damm(){}, glimt(){}, filmstart(){}, filmslut(){}, salt(){}, fullsatt(){},
+  valjFilm(){ return null; }, jury(){} };   // valjFilm och jury: festivalen (festival.js)
 // spår C1: innehall.js hänger på det nya innehållet här (salongsuppgraderingar m.m.)
 export const KROK = { salStj: () => 1, stj: () => 1, bilj: () => 1, film: () => null, hand(){}, vill(){}, slut(){}, steg(){}, bot(){} };
 
@@ -46,7 +47,9 @@ export const turbo = () => S.turbo > Date.now();
 export function trivsel(){ let t = 0; for(const s of S.saker) t += SAKER[s.id].triv || 0; return Math.min(60, t); }
 export function stjMult(){
   let m = 1 + trivsel() / 100; for(const r of S.rum) if(RUM[r]) m += RUM[r].stj / 100; if(S.vanthall) m += RUM.vanthall.stj / 100;
-  m *= 1 + PERSONAL.vakt.stj[pers('vakt')] / 100; if(kopt('rodamattan')) m *= 1.1; if(R.premiar) m *= S.niva >= 9 ? 3 : 2; return m * KROK.stj();   // spår C1: Premiärkväll (p4)
+  m *= 1 + PERSONAL.vakt.stj[pers('vakt')] / 100; if(kopt('rodamattan')) m *= 1.1; if(R.premiar) m *= S.niva >= 9 ? 3 : 2;
+  if(S.stad) m *= 1 + 0.5 * S.stad;   // s6: varje ny stad ger ×1,5, ×2 … för alltid (stad.js)
+  return m * KROK.stj();   // spår C1: Premiärkväll (p4)
 }
 const gulddukar = () => Object.keys(S.guldduk).length;
 export function biljettPris(i, kassaN = 1){
@@ -154,6 +157,7 @@ const STATAK = 3;                                   // så många får stå och 
 export const oppnaFilmer = () => FILMER.filter(f => GENRER.find(g => g.id === f.genre).niva <= S.niva);
 export function valjFilm(i){
   if(R.premiar) return kvallensPremiar();
+  const fest = UT.valjFilm(i); if(fest) return fest;   // s3: festivalens tävlingsfilmer
   const prog = KROK.film(i); if(prog) return prog;   // s5: spelarens program för salongen
   const andra = new Set(R.sal.filter((r, j) => j !== i && r.film).map(r => r.film.id));
   let l = oppnaFilmer().filter(f => !andra.has(f.id)); if(!l.length) l = oppnaFilmer();
@@ -270,15 +274,16 @@ export function startaFilm(i, manuell){
 export const filmTid = (i) => R.sal[i].kort ? 8 : FILMTID;
 function slutaFilm(i){
   const r = R.sal[i], s = S.sal[i], rum = salRum(i), film = r.film; let n = 0, full = true;
-  for(let a = 0; a < s.rader; a++) for(let b = 0; b < PLATSER; b++){ const g = r.plats[a][b]; if(g && g.lage === 'sitter'){ n++; gaUt(g, (s.rader - 1 - a) * 0.5 + Math.abs(b - 0) * 0.12); } else full = false; }
+  let pop = 0; const smuts0 = s.smuts;   // s3: juryn räknar publiken, städningen och popcornen
+  for(let a = 0; a < s.rader; a++) for(let b = 0; b < PLATSER; b++){ const g = r.plats[a][b]; if(g && g.lage === 'sitter'){ n++; if(g.bar) pop++; gaUt(g, (s.rader - 1 - a) * 0.5 + Math.abs(b - 0) * 0.12); } else full = false; }
   const stj = n * DUKSTJ[s.duk] * stjMult() * (s.smuts ? 0.6 : 1) * KROK.salStj(i);
   geStj(Math.max(1, stj), 5.5, rum.y0 - 1); KROK.slut(i, r, s);
   s.dricks += Math.round(r.int * 0.15) + 1; s.smuts = Math.min(3, s.smuts + 1); r.int = 0; S.visningar++;
   S.filmer[film.id] = (S.filmer[film.id] | 0) + 1;
   if(!S.affischer[film.id] && S.filmer[film.id] >= film.krav){ S.affischer[film.id] = 1; UT.affisch(film);
-    if(film.genre !== 'premiar' && genreKlar(film.genre) && !S.guldduk[film.genre]){ S.guldduk[film.genre] = 1; UT.guldduk(film.genre); } }
+    if(film.genre !== 'premiar' && GENRER.some(g => g.id === film.genre) && genreKlar(film.genre) && !S.guldduk[film.genre]){ S.guldduk[film.genre] = 1; UT.guldduk(film.genre); } }
   KROK.hand('film'); if(full){ S.fullSal++; KROK.hand('full'); UT.full(i); }
-  UT.filmslut(i, n, full);
+  UT.filmslut(i, n, full); UT.jury(i, film, n, platser(i), smuts0, pop);
   // nästa visning: de som kom för sent och de som väntar får platser
   r.visning++; r.lage = 'in'; r.t = 0; r.tin = 0; r.res = 0; r.nasta = 0; r.kort = false;
   const sena = []; for(let a = 0; a < r.plats.length; a++) for(let b = 0; b < PLATSER; b++){ const g = r.plats[a][b]; if(g && g.lage !== 'ut' && g.lage !== 'sitter') sena.push(g); r.plats[a][b] = null; }
@@ -411,6 +416,7 @@ export function geKop(k){
     case 'dubbelkassa': break;
     case 'valv': valv(); break;
     case 'premiar': if(S.kop.premiar) return false; roda(); valv(); S.bilj += 500; break;
+    case 'festivalpass': break;   // p7: passtegen på varje festival (festival.js)
     default: return false;
   }
   if(k !== 'popcorn' && k !== 'biljettsack') S.kop[k] = 1;

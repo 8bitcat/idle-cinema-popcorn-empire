@@ -29,6 +29,8 @@ export const PRODUKTER = {
   popcorn: { usd: '$0.99', kr: 10, namn: ['Popcorn Bucket', 'Popcornhink'], text: ['40 golden tickets for decor and for swapping into coins.', '40 guldbiljetter till dekor och till att växla mot mynt.'] },
   // p4 (spår C1): förbrukningsköp som sparas och startas när spelaren vill. Visas bara när App Store har svarat med priset (eller ?testkop=1)
   premiarkvall: { usd: '$1.99', kr: 19, namn: ['Premiere Night', 'Premiärkväll'], text: ['One hour of double stars. Start it whenever you like.', 'En timme med dubbla stjärnor. Starta den när du vill.'] },
+  // p7: engångsköp som öppnar passtegen på varje festival (festival.js). Säljs bara i festivalrutan.
+  festivalpass: { usd: '$4.99', kr: 49, once: true, namn: ['Festival Pass', 'Festivalpasset'], text: ['The pass ladder at every festival: exclusive decor and posters.', 'Passtegen på varje festival: exklusiv dekor och affischer.'] },
 };
 const PFX = BUNDLE + '.';
 const TESTKOP = Q.has('testkop');
@@ -36,7 +38,8 @@ const NP = () => plug('NativePurchases');
 export const kanKopa = () => !!NP() || TESTKOP;
 const priser = {};
 export const prisText = (k) => priser[k] || PRODUKTER[k].usd;
-export const laddad = (k) => !!priser[k] || TESTKOP;   // spår C1: nya köp visas först när App Store har svarat
+// p7: ett köp visas bara när App Store har svarat med produkten (eller i proven med ?testkop=1)
+export const laddad = (k) => !!priser[k] || TESTKOP;
 let ge = () => false, harTx = () => false, sparaTx = () => {}, agt = () => false;
 // spel.js talar om hur ett köp ges, vilka transaktioner som redan bokförts och vilka engångsköp spelaren äger
 export function kopKopplingar(o){ ge = o.ge; harTx = o.harTx; sparaTx = o.sparaTx; agt = o.agt; }

@@ -160,3 +160,5 @@ export const vanner = {
     return m ? (m[2] ? m[1] + m[2] : m[1]) : null;
   },
 };
+// s8 (besok.js): samma anrop för besöksvägarna, med samma tidsgräns och utan att kasta
+export const anropa = (metod, vag, body) => anrop(metod, vag, body);

@@ -330,7 +330,7 @@ const stall = () => minns('stall', () => { const P = Pix(30, 42), T = F.tra;
   P.kontur(); return P.canvas(); });
 let stallFilm = null, stallT = -9;
 export function lobby(lista, K){
-  const r = R.sal[0]; if(!r || !r.film || !S().guide.klar) return; const LR = VA.lobbyRader(), wx = 1.6, wy = LR + 2.05;
+  const r = R.sal[0]; if(!r || !r.film || !S().guide.klar) return; const LR = VA.lobbyRader(), wx = 8.4, wy = LR + 2.05;   // höger om entrén: till vänster står festivalens jury och säsongens pynt (spår C2)
   if(stallFilm !== r.film.id){ if(stallFilm) { stallT = R.t; UT.damm(wx, wy - 0.6, 4); } stallFilm = r.film.id; }
   lista.push([wy, () => { const x = K.sx(wx) - 30, y = K.sy(wy) - 82, ny = R.t - stallT < 0.6;
     rit(G.skugga(), x + 16, y + 76); rit(stall(), x, y);

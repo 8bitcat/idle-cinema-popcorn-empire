@@ -12,11 +12,13 @@
 ## Nästa steg
 1. Vänta på Apples beslut (tornet meddelar). Vid avslag: läs skälet, rätta, nytt bygge via BYGGKO (gör det i en git-worktree om någon annan ändrar i spel/), `node asc/asc-app.mjs bygge` + `skicka`.
 2. 1.0-rapporten är klar (22 dec): https://kingensdator.taildec823.ts.net/rapport/idle-cinema-popcorn-empire/. Carl valde alla 38 förslag 22 dec (planen står i BESLUT.md under «Carls val»).
-   - Spår A (worktree `C:\GamesProjects\idle-cinema-sparA`, gren `sparA`): u1 u2 u3 u5 m7 m1 m2 m3 m5 p2 p5 m6 m9 a1 a2 p1.
+   - Spår A klart och mergat 22 dec (3e3ec56): u1 u2 u3 u5 m7 m1 m2 m3 m5 p2 p5 m6 m9 a1 a2 p1.
    - Spår B klart och mergat 22 dec (8d62b99): u4+a4 u6 a3 a6 a7 a8+m8 a9. Filmskript `spel/filmab.mjs`.
-   - Sedan: merga sparA och sparB till master, kör `testa.cjs` + `i18n-koll`, ta bort worktrees. Spår C: s1–s8, m10 och p8 som «Titta på en trailer» utan reklam (gräns per dag) (s8 kräver serverändring).
+   - Spår C1 (worktree `C:\GamesProjects\idle-cinema-sparC1`, gren `sparC1`): s2+m10 s1 s4 s5 p8 («Titta på en trailer», utan reklam) och p4 i koden.
+   - Spår C2 klart och mergat 22 dec (0508f40): s3 p7 s6 s7 s8. Servern deployad (df0f48af). p7 skapad i ASC (6850625901).
+   - Sedan: merga sparC1 och sparC2, testa, ta bort worktrees. Nytt bygge 1.0.1 med p4 och p7, inskick när 1.0 är godkänd. Resten går ut som självuppdatering (`tools/slapp.mjs`) efter READY_FOR_SALE.
    - p4 och p7 är nya köp och kräver bygge 1.0.1 + inskick. p4 «premiarkvall» ($1.99) är skapad i ASC 22 dec (READY_TO_SUBMIT, id 6850510774) med butiksbilden som granskningsbild: byt till en bild av köpet (`asc-iap.mjs bild <fil> premiarkvall`) när koden finns, och lägg det i Review Notes. p6 väntar på READY_FOR_SALE. p8 byggs utan reklam i spår C.
-   - **Läge 22 dec:** inga delar klara än (p6 väntar på READY_FOR_SALE). Klart på master: självuppdateringsverktyget (4efe62a) och serverfixen «skriv bara vid ändring» (506b854, deployad). Stängs fönstret medan spåren pågår: ocommittat arbete ligger kvar i worktree-mapparna, så kolla `git -C <worktree> status` och `log master..<gren>` och fortsätt därifrån.
+   - **Läge 22 dec 10:00:** 26 av 38 klara (A och B mergade, tester gröna på sv/de/fr, sim nivå 10 dag 16). p6 väntar på READY_FOR_SALE. Stängs fönstret medan C1/C2 pågår: ocommittat arbete ligger kvar i worktree-mapparna, så kolla `git -C <worktree> status` och `log master..<gren>`.
    - Framsteg: `node D:/GamesProjects/kontrolltorn/app/tools/framsteg.mjs --rapport idle-cinema-popcorn-empire --klar <id>`.
 3. Självuppdatering: `node tools/slapp.mjs 1.0.1 "Vad som är nytt"` (finns sedan 22 dec, paketet testkört). **Kör den inte förrän 1.0 är READY_FOR_SALE.**
 4. Efter 01:00 svensk tid 23 dec (Cloudflares gräns nollställd), nästa gång sessionen ändå är väckt: kolla EN gång att POST /reg och /dag svarar 200 mot cinema.8bitcat.io (en testinstallation, städa med /bort). Ingen vänteloop. Servern skriver sedan 22 dec bara vid ändring (506b854).
