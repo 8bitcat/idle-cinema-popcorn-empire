@@ -31,7 +31,7 @@ const ev = (f, a) => q.evaluate(f, a);
 // hoppa förbi guiden och ge en biograf som kommit en bit
 await ev(() => { const SP = window.SPEL; SP.guideHoppa(); SP.X().ko.length = 0; SP.stang(); Object.assign(SP.S().tips, { kassa: 1, stad: 1, drag: 1 }); SP.S().notisFragad = true; SP.S().premVisad = ''; });
 const kam = (rum) => ev((i) => { const SP = window.SPEL, r = i < 0 ? null : SP.VA.salRum(i); SP.X().cam.y = r ? (r.y0 - 2) * 32 - SP.V().hud - 8 : 99999; }, rum);
-if(scen === 'film'){
+if(scen === "film"){
   await ev(() => { const SP = window.SPEL; SP.S().sal[0].rader = 3; SP.S().personal.kassa = 4; SP.VA.layout(); SP.spola(14); SP.X().ko.length = 0; SP.stang(); }); await kam(0);
   for(let i = 0; i < 30 * 40; i++){ const s = await ev(() => { const r = window.SPEL.R().sal[0]; return { lage: r.lage, vis: r.visning, t: r.t }; }); if(s.vis >= 3 && s.lage === 'in' && s.t > 1.5) break; if(s.lage === 'in') await tryck(/^duk-0$/); await shoot(1, 2); }
 } else if(scen === 'salong'){

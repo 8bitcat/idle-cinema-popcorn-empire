@@ -588,6 +588,14 @@ export function projektor(lyser){ return minns('proj:' + (lyser | 0), () => { co
   P.px(13, 11, lyser ? 0x86c04a : F.sammet[1]); P.px(8, 11, F.guld[2]); P.px(9, 11, F.guld[3]);
   P.kontur(); return P.canvas(); }); }
 
+// det stora låset som sitter på en nybyggd salong tills den avtäcks (a7), 26×30
+export function storLas(){ return minns('storlas', () => { const P = Pix(26, 30), gu = F.guld, st = F.sten;
+  for(let y = 1; y < 14; y++) for(let x = 5; x < 21; x++){ const dx = x - 12.5, dy = y - 9, d = Math.hypot(dx, dy * 0.95); if(y < 9 ? d <= 8 && d > 4.2 : (x < 9 || x > 16)) P.px(x, y, x < 8 ? st[0] : x > 17 ? st[3] : y < 3 ? st[0] : st[1]); }
+  lada(P, 2, 13, 22, 16, [gu[0], gu[2], gu[4]]); P.rect(3, 14, 20, 1, gu[1]); P.rect(3, 15, 1, 13, gu[1]); P.rect(4, 26, 19, 1, gu[3]); P.rect(22, 15, 1, 12, gu[3]);
+  for(const [x, y] of [[4, 15], [21, 15], [4, 26], [21, 26]]){ P.px(x, y, gu[0]); P.px(x, y + 1, gu[4]); }
+  P.ellips(13, 19, 2, 2, K); P.rect(12, 20, 2, 5, K); P.px(12, 18, F.mork[0]); P.rect(6, 17, 1, 6, gu[0]); P.px(7, 17, gu[0]);
+  P.kontur(); return P.canvas(); }); }
+
 // ---------- effekter ----------
 export function damm(f){ return minns('damm:' + f, () => { const P = Pix(20, 16), r = 2 + f * 2; for(const [x, y, s] of [[6, 10, r], [13, 9, r - 1], [10, 5, Math.max(1, r - 2)]]){ P.ellips(x + (f - 1) * (x < 10 ? -1 : 1), y - f, s, s, F.gradde[2]); P.ellips(x + (f - 1) * (x < 10 ? -1 : 1) - 1, y - f - 1, Math.max(1, s - 1), Math.max(1, s - 1), F.gradde[0]); } return P.canvas(); }); }
 export function skrap(n){ return minns('skrap:' + n, () => { const P = Pix(16, 12); bm(P, 0, 0, [['....ww......', '...wwy..r...', '...ww..rr...', '.........w..', '..y.....wwy.', '.........w..'], ['..rr........', '.rwwr....y..', '.rwwr.......', '..rr....ww..', '.......wyw..', '....y...w...'], ['.....t......', '....ttT.....', '....ttT..w..', '.w...T..wyw.', 'wyw......w..', '.w....y.....']][n % 3], BP); P.kontur(); return P.canvas(); }); }

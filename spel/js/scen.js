@@ -5,7 +5,7 @@ import { L } from './i18n.js';
 import * as G from './grafik.js';
 import * as VA from './varld.js';
 import { R } from './varld.js';
-import { g, C, X, r2, rit, rekt, text, textBredd, ikL } from './ui.js';
+import { g, C, X, A, r2, rit, rekt, text, textBredd, ikL } from './ui.js';
 
 // ---------- ett tal per disk åt gången (u4/a4) ----------
 // Säljer samma disk igen medan talet syns räknas summan ihop i samma tal, i stället för att talen staplas på varandra.
@@ -58,6 +58,30 @@ export function morker(rum, K){
       for(let k = 0; k < n; k++){ const u = 1 - k / n, w = r2(10 + (d.w * 2 - 10) * u); rekt(px - w / 2, py + 2 - (n - k) * 4 + 4, w, 4, rgba(0xfff8ec, a)); if((k & 3) === (Math.floor(X.t * 8) & 3)) rekt(px - w / 2, py + 2 - (n - k) * 4 + 4, w, 2, rgba(0xfff8ec, a * 0.6)); } }
   }
   rit(G.projektor(film && r.t >= NEDR), px - 18, py);
+  avtackning(rum, K);
+}
+
+// ---------- ny salong: låset faller, ridån går upp och stolarna fälls ner en rad i taget (a7, K18) ----------
+const LAS_T = 0.9, RIDA_T = 1.4, RAD_T = 2.2, RAD_STEG = 0.3;
+const puff = (wx, wy, n = 3) => { if(X.snabb) return; for(let k = 0; k < n; k++) X.fx.push({ typ: 'damm', wx: wx + (k - (n - 1) / 2) * 2.6, wy, t: -k * 0.04 }); };
+// hur långt ryggstöden på rad a är uppfällda: 0 nere, 1 halvvägs, 2 uppe
+export function radFas(i, a){
+  const r = R.sal[i];
+  if(r.nyT != null){ const u = R.t - r.nyT - RAD_T - a * RAD_STEG; if(u >= 0 && r.nyRad !== a && (r.nyRad == null || a > r.nyRad)){ r.nyRad = a; A.ljud('bygg'); puff(5.5, VA.salRum(i).y0 + 1.9 + a); } return u < 0 ? 0 : u < 0.12 ? 1 : 2; }
+  if(r.radT != null && a === r.radNy){ const u = R.t - r.radT; if(u > 0.6) r.radT = null; return u < 0.12 ? 0 : u < 0.26 ? 1 : 2; }
+  return 2;
+}
+function avtackning(rum, K){
+  const i = rum.i, r = R.sal[i]; if(r.nyT == null) return;
+  const u = R.t - r.nyT, x = K.sx(1), y = K.sy(rum.y0), W = 9 * TS, H = 6 * TS;
+  if(u > RAD_T + VA.S.sal[i].rader * RAD_STEG + 0.4){ r.nyT = null; r.nyRad = null; r.nyLas = 0; return; }
+  // ridån framför hela salongen: hänger still, och dras sedan upp bakom väggen
+  if(u < RIDA_T + 0.8){ const e = Math.max(0, (u - RIDA_T) / 0.8), upp = r2(e * e * (3 - 2 * e) * H), c = G.rida(72, 96);
+    g.save(); g.beginPath(); g.rect(x, y, W, H); g.clip(); rit(c, x, y - upp); rit(c, x + W / 2, y - upp, true); rekt(x, y, W, 6, 'rgba(30,26,20,.3)'); g.restore(); }
+  // låset: skakar, lossnar och faller
+  if(u < LAS_T + 0.7){ const c = G.storLas(), f = Math.max(0, u - LAS_T), sk = u > 0.45 && u < LAS_T ? (Math.floor(X.t * 30) & 1 ? 4 : -4) : 0;
+    if(f > 0 && !r.nyLas){ r.nyLas = 1; A.ljud('pling'); puff(5.5, rum.y0 + 3, 4); }
+    g.globalAlpha = Math.max(0, Math.min(1, u / 0.15, 1 - (f - 0.4) / 0.3)); rit(c, K.sx(5.5) - 26 + sk, K.sy(rum.y0 + 2.2) + f * f * 520); g.globalAlpha = 1; }
 }
 
 // ---------- det som ligger över publiken ----------

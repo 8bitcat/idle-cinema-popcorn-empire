@@ -190,7 +190,7 @@ function ritaVarld(){
       SC.duk(rum, KX);
       if(ss.rader < D.MAXRADER) rit(G.radTom(), sx(2), sy(rum.y0 + 1 + ss.rader));
       for(let n = 0; n < ss.smuts * 4; n++){ const hx = Math.abs(Math.sin(i * 7 + n * 13.7)) * 7.4 + 1, hy = Math.abs(Math.cos(i * 3 + n * 9.1)) * 4.6 + 0.2; rit(G.skrap(n), sx(hx), sy(rum.y0 + hy) + 6); }
-      for(let a = 0; a < ss.rader; a++) lista.push([rum.y0 + 1 + a + 0.95, () => rit(G.stolsrad(false), sx(2) - 2, sy(rum.y0 + 1 + a))]);
+      for(let a = 0; a < ss.rader; a++) lista.push([rum.y0 + 1 + a + 0.95, () => rit(G.stolsrad(false, SC.radFas(i, a)), sx(2) - 2, sy(rum.y0 + 1 + a))]);
       if(VA.pers('maskin') && i === 0) lista.push([rum.y0 + 0.7, () => ritaFigur(PERS[2], 9.5, rum.y0 + 0.7, 0, 0, false, { pers: 1 })]);
     } else if(D.RUMFOLK[rum.typ]){ D.RUMFOLK[rum.typ].forEach(([x, y, dir], n) => lista.push([rum.y0 + y, () => ritaFigur(RUMLOOK[(n * 3 + rum.rader) % RUMLOOK.length], x + 0.5, rum.y0 + y, dir, 0, false, { jubel: rum.typ !== 'vip' && Math.floor(X.t * 1.5 + n * 0.7) % 5 === 0 })])); }
   }

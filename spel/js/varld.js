@@ -341,11 +341,11 @@ function reaktion(i){
 // ---------- bygga, köpa, anställa ----------
 // varje funktion svarar { ok } eller { ok:false, saknas: mynt som fattas } eller { ok:false, las: nivå }
 const nej = (pris) => ({ ok: false, saknas: Math.ceil(pris - S.mynt), pris });
-export function kopRad(i){ const s = S.sal[i]; if(s.rader >= MAXRADER) return { ok: false }; const pris = radPris(i, s.rader); if(!betala(pris)) return nej(pris); s.rader++; layout(); const rum = salRum(i); UT.damm(5.5, rum.y0 + s.rader + 0.5, 6); return { ok: true }; }
+export function kopRad(i){ const s = S.sal[i]; if(s.rader >= MAXRADER) return { ok: false }; const pris = radPris(i, s.rader); if(!betala(pris)) return nej(pris); s.rader++; layout(); R.sal[i].radT = R.t; R.sal[i].radNy = s.rader - 1; const rum = salRum(i); UT.damm(5.5, rum.y0 + s.rader + 0.5, 6); return { ok: true }; }
 export function kopDuk(i){ const s = S.sal[i]; if(s.duk >= MAXDUK) return { ok: false }; const pris = dukPris(i, s.duk); if(!betala(pris)) return nej(pris); s.duk++; UT.damm(5.5, salRum(i).y0 - 0.5, 6); return { ok: true }; }
 export const nastaSalong = () => S.sal.length < SAL_NIVA.length ? { i: S.sal.length, niva: SAL_NIVA[S.sal.length], pris: SAL_PRIS[S.sal.length] } : null;
 export function kopSalong(){ const n = nastaSalong(); if(!n) return { ok: false }; if(S.niva < n.niva) return { ok: false, las: n.niva }; if(!betala(n.pris)) return nej(n.pris);
-  S.sal.push({ rader: 2, duk: 0, smuts: 0, dricks: 0 }); S.rum.push('sal'); layout(); const rum = salRum(n.i); UT.damm(5.5, rum.y0 + 2.5, 10); return { ok: true, rum }; }
+  S.sal.push({ rader: 2, duk: 0, smuts: 0, dricks: 0 }); S.rum.push('sal'); layout(); R.sal[n.i].nyT = R.t; const rum = salRum(n.i); UT.damm(5.5, rum.y0 + 2.5, 10); return { ok: true, rum }; }
 export const harRum = (typ) => typ === 'vanthall' ? !!S.vanthall : S.rum.includes(typ);
 export function kopRum(typ){ const d = RUM[typ]; if(harRum(typ)) return { ok: false }; if(S.niva < d.niva) return { ok: false, las: d.niva }; if(!betala(d.pris)) return nej(d.pris);
   if(typ === 'vanthall'){ S.vanthall = 1; for(const g of R.folk) if(g.y > 5.9 && g.lage === 'in'){ g.y += 2; g.vag = g.vag.map(([x, y]) => [x, y > 5.9 ? y + 2 : y]); } layout(); UT.damm(5.5, 7, 10); return { ok: true, rum: R.rum[0] }; }
