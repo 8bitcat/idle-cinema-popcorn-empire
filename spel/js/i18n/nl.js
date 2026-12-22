@@ -344,4 +344,9 @@ export default {
   "Double stars, double ticket prices and a poster you can only get that evening.": "Dubbele sterren, dubbele kaartjesprijs en een poster die je alleen die avond krijgt.",
   "The audience is coming: {0}/{1}": "Het publiek komt eraan: {0}/{1}",
   "The film is rolling! Watch the audience.": "De film draait! Kijk naar het publiek.",
+  "Show films: {0}/{1}": "Films draaien: {0}/{1}",
+  "Sell tickets: {0}/{1}": "Kaartjes verkopen: {0}/{1}",
+  "Full houses: {0}/{1}": "Volle zalen: {0}/{1}",
+  "Small goal: reach it for a reward.": "Klein doel: haal het voor een beloning.",
+  "Goal reached! +{0} coins": "Doel gehaald! +{0} munten",
 };

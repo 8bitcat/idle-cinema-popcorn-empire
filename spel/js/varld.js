@@ -4,7 +4,7 @@
 // genom alla rum. Lobbyn ligger på y = 0 … och rummen byggs uppåt (negativa y). Gatan ligger nedanför lobbyn.
 import { NIVAER, NIVAMULT, NIVAIPS, nivaAv, SAL_NIVA, SAL_PRIS, MAXRADER, PLATSER, MAXDUK, radPris, dukPris, DUKMULT, DUKSTJ, BILJETT, RUM, SAKER, MAXDEKOR, DISKMULT,
   sakPris, diskUppPris, kassaUppPris, KASSAMULT, PERSONAL, personalPris, GENRER, FILMER, FORSTA, kvallensPremiar, arPremiar, DAGKORT, FILMTID, INSLAPP, KASSASKAP_TIM,
-  BORTA_ANDEL, GANGFART, FOLKTAK, NAMN_A, NAMN_B } from './data.js';
+  BORTA_ANDEL, GANGFART, FOLKTAK, NAMN_A, NAMN_B, DELMAL, DELMAL_SEK } from './data.js';
 
 export const KEY = 'idlecinema.spel';
 export const DORR = 5, KORR = 10;
@@ -28,7 +28,7 @@ export function nollstall(){ try { localStorage.removeItem(KEY); } catch { /* ok
 export const R = { folk: [], rum: [], sal: [], koer: new Map(), disk: new Map(), block: new Set(), topp: -10, spawn: 0.3, t: 0, inkAcc: 0, inkT: 0,
   stadare: null, pott: {}, nid: 1, premiar: false, premT: 0 };
 // spel.js hänger på ljud, flygande mynt och rutor här
-export const UT = { ljud(){}, mynt(){}, stj(){}, prat(){}, affisch(){}, guldduk(){}, niva(){}, full(){}, damm(){}, glimt(){}, filmstart(){}, filmslut(){}, salt(){} };
+export const UT = { delmal(){}, ljud(){}, mynt(){}, stj(){}, prat(){}, affisch(){}, guldduk(){}, niva(){}, full(){}, damm(){}, glimt(){}, filmstart(){}, filmslut(){}, salt(){} };
 
 // ---------- mått ----------
 export const lobbyRader = () => 6 + (S.vanthall ? 2 : 0);
@@ -141,6 +141,15 @@ export function geStj(n, x, y){
 }
 export const har = (pris) => S.mynt >= pris;
 function betala(pris){ if(S.mynt < pris) return false; S.mynt -= pris; return true; }
+
+// ---------- m3: små mål mellan nivåerna. Ett i taget, räknat från när det började. Belöningen delas ut av sig själv. ----------
+const delDef = (nr) => DELMAL[nr < DELMAL.length ? nr : DELMAL.length - 3 + (nr - DELMAL.length) % 3];
+const delVarde = (typ) => typ === 'film' ? S.visningar : typ === 'bilj' ? S.salda : S.fullSal;
+export function delmal(){
+  if(!S.guide.klar) return null; if(!S.del) S.del = { nr: 0, bas: delVarde(delDef(0).typ) };
+  const d = delDef(S.del.nr); return { typ: d.typ, mal: d.n, nu: Math.max(0, Math.min(d.n, delVarde(d.typ) - S.del.bas)), mynt: Math.max(15, Math.round(ipsNu() * DELMAL_SEK / 5) * 5) };
+}
+function delKoll(){ const d = delmal(); if(!d || d.nu < d.mal) return; S.mynt += d.mynt; S.tjanat += d.mynt; S.del = { nr: S.del.nr + 1, bas: delVarde(delDef(S.del.nr + 1).typ) }; UT.delmal(d); }
 
 // ---------- publiken ----------
 function nyGast(x, y){ const r = Math.random; return { id: R.nid++, x, y, dir: 0, gt: r() * 4, lage: 'in', vag: [], look: { hud: r() * 5 | 0, har: r() * 6 | 0, fris: r() * 4 | 0, troja: r() * 8 | 0, byxa: r() * 4 | 0 }, sal: -1, rad: -1, plats: -1, show: 0, vill: [], bar: 0, t: 0, hopp: 0, jubel: 0 }; }
@@ -293,6 +302,7 @@ export function steg(dt){
   // rummen som tjänar själva
   for(const typ of S.rum){ const d = RUM[typ]; if(!d || !d.ink) continue; const per = d.ink * NIVAMULT[S.niva] * (turbo() ? 2 : 1); R.pott[typ] = (R.pott[typ] || 0) + per * dt;
     if(R.pott[typ] >= per * 20){ const rum = R.rum.find(r => r.typ === typ); tjana(R.pott[typ], 3 + Math.random() * 5, rum.y0 + 2, true); R.pott[typ] = 0; } }
+  delKoll();
   // intäkten per sekund (för kassaskåpet)
   R.inkT += dt; if(R.inkT >= 10){ const takt = R.inkAcc / R.inkT; S.ips = S.ips ? S.ips * 0.75 + takt * 0.25 : takt; R.inkAcc = 0; R.inkT = 0; }
 }

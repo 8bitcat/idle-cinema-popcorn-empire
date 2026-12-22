@@ -126,6 +126,12 @@ export const arPremiar = (t = Date.now()) => { const h = new Date(t).getHours();
 // mynt = minuter av biografens intäkt, bilj = guldbiljetter
 export const DAGKORT = [{ mynt: 4 }, { mynt: 6 }, { bilj: 5 }, { mynt: 10 }, { bilj: 12 }, { mynt: 15 }, { mynt: 30, bilj: 25 }];
 
+// ---------- m3: små mål mellan nivåerna ----------
+// typ (film = visningar, bilj = sålda biljetter, full = fullsatta visningar) och antal. Efter listan går de tre sista runt.
+export const DELMAL = [{ typ: 'film', n: 3 }, { typ: 'bilj', n: 20 }, { typ: 'film', n: 5 }, { typ: 'bilj', n: 40 }, { typ: 'full', n: 1 }, { typ: 'film', n: 8 }, { typ: 'bilj', n: 80 }, { typ: 'full', n: 2 }];
+export const DELTEXT = { film: ['Show films: {0}/{1}', 'Visa filmer: {0}/{1}'], bilj: ['Sell tickets: {0}/{1}', 'Sälj biljetter: {0}/{1}'], full: ['Full houses: {0}/{1}', 'Fullsatta visningar: {0}/{1}'] };
+export const DELMAL_SEK = 20;                                   // belöningen: så många sekunders intäkt (minst 15 mynt)
+
 // ---------- tider ----------
 export const FILMTID = 20, INSLAPP = 14, KASSASKAP_TIM = 8, BORTA_ANDEL = 0.4, GANGFART = 2.7, FOLKTAK = 34;
 export const NAMN_A = ['Velvet', 'Golden', 'Midnight', 'Starry', 'Happy', 'Grand', 'Royal', 'Sunny', 'Lucky', 'Cosy'], NAMN_B = ['Reel', 'Popcorn', 'Matinee', 'Curtain', 'Ticket', 'Projector', 'Balcony', 'Premiere', 'Marquee', 'Usher'];

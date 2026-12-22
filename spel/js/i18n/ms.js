@@ -344,4 +344,9 @@ export default {
   "Double stars, double ticket prices and a poster you can only get that evening.": "Bintang berganda, harga tiket berganda dan poster yang hanya boleh didapati malam itu.",
   "The audience is coming: {0}/{1}": "Penonton datang: {0}/{1}",
   "The film is rolling! Watch the audience.": "Filem sedang ditayangkan! Lihat penonton.",
+  "Show films: {0}/{1}": "Tayangkan filem: {0}/{1}",
+  "Sell tickets: {0}/{1}": "Jual tiket: {0}/{1}",
+  "Full houses: {0}/{1}": "Dewan penuh: {0}/{1}",
+  "Small goal: reach it for a reward.": "Sasaran kecil: capai untuk dapat ganjaran.",
+  "Goal reached! +{0} coins": "Sasaran tercapai! +{0} syiling",
 };

@@ -344,4 +344,9 @@ export default {
   "Double stars, double ticket prices and a poster you can only get that evening.": "Étoiles doublées, billets au double et une affiche à gagner ce soir-là seulement.",
   "The audience is coming: {0}/{1}": "Le public arrive : {0}/{1}",
   "The film is rolling! Watch the audience.": "Le film tourne ! Regarde le public.",
+  "Show films: {0}/{1}": "Films projetés : {0}/{1}",
+  "Sell tickets: {0}/{1}": "Billets vendus : {0}/{1}",
+  "Full houses: {0}/{1}": "Salles combles : {0}/{1}",
+  "Small goal: reach it for a reward.": "Petit objectif : atteins-le pour une récompense.",
+  "Goal reached! +{0} coins": "Objectif atteint ! +{0} pièces",
 };

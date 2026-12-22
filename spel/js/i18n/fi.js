@@ -344,4 +344,9 @@ export default {
   "Double stars, double ticket prices and a poster you can only get that evening.": "Tuplatähdet, tuplahintaiset liput ja juliste, jonka saa vain sinä iltana.",
   "The audience is coming: {0}/{1}": "Yleisö saapuu: {0}/{1}",
   "The film is rolling! Watch the audience.": "Elokuva pyörii! Katso yleisöä.",
+  "Show films: {0}/{1}": "Näytä elokuvia: {0}/{1}",
+  "Sell tickets: {0}/{1}": "Myy lippuja: {0}/{1}",
+  "Full houses: {0}/{1}": "Täydet salit: {0}/{1}",
+  "Small goal: reach it for a reward.": "Välitavoite: saavuta se ja saat palkinnon.",
+  "Goal reached! +{0} coins": "Tavoite saavutettu! +{0} kolikkoa",
 };
