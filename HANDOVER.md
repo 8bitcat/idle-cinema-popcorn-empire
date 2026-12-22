@@ -14,11 +14,11 @@
 2. 1.0-rapporten är klar (22 dec): https://kingensdator.taildec823.ts.net/rapport/idle-cinema-popcorn-empire/. Carl valde alla 38 förslag 22 dec (planen står i BESLUT.md under «Carls val»).
    - Spår A klart och mergat 22 dec (3e3ec56): u1 u2 u3 u5 m7 m1 m2 m3 m5 p2 p5 m6 m9 a1 a2 p1.
    - Spår B klart och mergat 22 dec (8d62b99): u4+a4 u6 a3 a6 a7 a8+m8 a9. Filmskript `spel/filmab.mjs`.
-   - Spår C1 (worktree `C:\GamesProjects\idle-cinema-sparC1`, gren `sparC1`): s2+m10 s1 s4 s5 p8 («Titta på en trailer», utan reklam) och p4 i koden.
+   - Spår C1 klart och mergat 22 dec (5727b05): s2+m10 s1 s4 s5 p8 («Titta på en trailer», utan reklam) och p4 (Premiärkväll) i koden.
    - Spår C2 klart och mergat 22 dec (0508f40): s3 p7 s6 s7 s8. Servern deployad (df0f48af). p7 skapad i ASC (6850625901).
-   - Sedan: merga sparC1 och sparC2, testa, ta bort worktrees. Nytt bygge 1.0.1 med p4 och p7, inskick när 1.0 är godkänd. Resten går ut som självuppdatering (`tools/slapp.mjs`) efter READY_FOR_SALE.
+   - **Bygge 1.0.1 (bygge 3)** startat 22 dec under byggkön (jobb bygg:308, PID 93076, logg `bygg-1.0.1.log`). När det är VALID: `asc-testflight.mjs`, Carl ACCEPTED/INSTALLED, byt p4:s och p7:s granskningsbild till en bild av köpet. **När 1.0 är godkänd:** skapa version 1.0.1 i ASC, koppla bygge 3, lägg premiarkvall och festivalpass som inAppPurchaseVersion i samma inskick, skicka in (AFTER_APPROVAL). Samtidigt självuppdatering för 1.0-spelarna: `node tools/slapp.mjs 1.0.1 "…"` (köpen syns inte förrän Apple godkänt dem).
    - p4 och p7 är nya köp och kräver bygge 1.0.1 + inskick. p4 «premiarkvall» ($1.99) är skapad i ASC 22 dec (READY_TO_SUBMIT, id 6850510774) med butiksbilden som granskningsbild: byt till en bild av köpet (`asc-iap.mjs bild <fil> premiarkvall`) när koden finns, och lägg det i Review Notes. p6 väntar på READY_FOR_SALE. p8 byggs utan reklam i spår C.
-   - **Läge 22 dec 10:00:** 26 av 38 klara (A och B mergade, tester gröna på sv/de/fr, sim nivå 10 dag 16). p6 väntar på READY_FOR_SALE. Stängs fönstret medan C1/C2 pågår: ocommittat arbete ligger kvar i worktree-mapparna, så kolla `git -C <worktree> status` och `log master..<gren>`.
+   - **Läge 22 dec 13:00:** 36 av 38 klara, allt mergat i master (7c1d635). Tester gröna på sv/de/fr, sim nivå 10 dag 14. Kvar: p6 och s7:s App Store-event, som väntar på READY_FOR_SALE. Servern med s8 är deployad (df0f48af).
    - Framsteg: `node D:/GamesProjects/kontrolltorn/app/tools/framsteg.mjs --rapport idle-cinema-popcorn-empire --klar <id>`.
 3. Självuppdatering: `node tools/slapp.mjs 1.0.1 "Vad som är nytt"` (finns sedan 22 dec, paketet testkört). **Kör den inte förrän 1.0 är READY_FOR_SALE.**
 4. Efter 01:00 svensk tid 23 dec (Cloudflares gräns nollställd), nästa gång sessionen ändå är väckt: kolla EN gång att POST /reg och /dag svarar 200 mot cinema.8bitcat.io (en testinstallation, städa med /bort). Ingen vänteloop. Servern skriver sedan 22 dec bara vid ändring (506b854).
