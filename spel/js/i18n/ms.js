@@ -352,4 +352,5 @@ export default {
   "Enough for: {0}": "Cukup untuk: {0}",
   "Collect and build": "Kutip dan bina",
   "With Double Box Office: +{0} more": "Dengan Kaunter Berganda: +{0} lagi",
+  "15,000 coins: {0}. Plus 50 golden tickets, a golden popcorn machine and a poster.": "15,000 syiling: {0}. Serta 50 tiket emas, mesin popcorn emas dan sebuah poster.",
 };

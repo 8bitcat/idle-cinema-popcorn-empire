@@ -352,4 +352,5 @@ export default {
   "Enough for: {0}": "Nok til: {0}",
   "Collect and build": "Hent og bygg",
   "With Double Box Office: +{0} more": "Med Dobbel billettluke: +{0} til",
+  "15,000 coins: {0}. Plus 50 golden tickets, a golden popcorn machine and a poster.": "15 000 mynter: {0}. Pluss 50 gullbilletter, en gullpopcornmaskin og en plakat.",
 };

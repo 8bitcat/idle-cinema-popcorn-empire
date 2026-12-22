@@ -137,7 +137,8 @@ export function rackerTill(mynt){
 // kassaskåpet: summan, vad den räcker till tillsammans med det spelaren redan har, och första steget att bygga för den
 function skapInfo(m){ const n = m.mynt * (m.dubbel ? 2 : 1), tot = S().mynt + n; return { n, rt: rackerTill(tot), steg: byggVal().find(a => a.pris <= tot) || null }; }
 const myntText = (mynt, annars) => { const rt = rackerTill(mynt); return rt ? L(['{0} coins: {1}.', '{0} mynt: {1}.'], fmt(mynt), rt) : annars; };
-const kopText = (k) => k === 'biljettsack' ? myntText(VA.sackMynt(), L(['{0} coins: about two hours of income.', '{0} mynt: ungefär två timmars intäkter.'], fmt(VA.sackMynt()))) : L(PL.PRODUKTER[k].text);
+const kopText = (k) => k === 'biljettsack' ? myntText(VA.sackMynt(), L(['{0} coins: about two hours of income.', '{0} mynt: ungefär två timmars intäkter.'], fmt(VA.sackMynt()))) // p5: Premiärpaketet säger också vad dess mynt räcker till
+  : k === 'startpaket' && rackerTill(15000) ? L(['15,000 coins: {0}. Plus 50 golden tickets, a golden popcorn machine and a poster.', '15 000 mynt: {0}. Dessutom 50 guldbiljetter, en guldpopcornmaskin och en affisch.'], rackerTill(15000)) : L(PL.PRODUKTER[k].text);
 // raden blir högre när texten behöver tre rader (tyska och finska)
 const butikRadH = (k, w) => k === 'premiar' || k === 'startpaket' || rader(kopText(k), w - 152, 11).length > 2 ? 72 : 64;
 const agt = (k) => PL.PRODUKTER[k].once && (VA.kopt(k) || !!S().kop[k]);
@@ -340,6 +341,7 @@ export const RUTOR = {
       const inneh = start ? [L(['15,000 coins', '15 000 mynt']), L(['50 golden tickets', '50 guldbiljetter']), L(['A golden popcorn machine (popcorn ×3)', 'En guldpopcornmaskin (popcorn ×3)']), L(['The poster «First Premiere»', 'Affischen «Första premiären»'])]
         : [L(['A red carpet for the lobby', 'En röd matta till lobbyn']), L(['Golden ropes and a spotlight', 'Guldrep och en strålkastare']), L(['A photo wall for the guests', 'En fotovägg för publiken']), L(['+10 % stars from every guest, forever', '+10 % stjärnor från varje gäst, för alltid'])];
       inneh.forEach((t, i) => { rit(G.ikonLiten('bock'), x + 14, y + 46 + i * 26); text(t, x + 40, y + 55 + i * 26, { size: 13, bold: true, max: w - 54 }); });
+      if(start && rackerTill(15000)) text(L(['Enough for: {0}', 'Räcker till: {0}'], rackerTill(15000)), x + w / 2, y + 150, { size: 11, bold: true, farg: C.text2, align: 'center', max: w - 16 });   // p5
       text(start ? L(['One time only · {0} h left', 'Bara en gång · {0} h kvar'], Math.max(1, Math.ceil((72 * 3600e3 - (Date.now() - S().erbj.start)) / 3600e3))) : L(['One-time purchase. Stays with your Apple account.', 'Engångsköp. Följer ditt Apple-konto.']), x + w / 2, y + 170, { size: 11, bold: true, farg: C.sammet, align: 'center', max: w - 16 });
       knapp('kop-' + m.k, x + r2(w / 2) - 120, y + 212, 240, 54, PL.prisText(m.k), () => A.kop(m.k, 'erbjudande'), { farg: 'gron', size: 18 });
     } },

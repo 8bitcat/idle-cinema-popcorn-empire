@@ -352,4 +352,5 @@ export default {
   "Enough for: {0}": "Şuna yeter: {0}",
   "Collect and build": "Topla ve inşa et",
   "With Double Box Office: +{0} more": "Çift Gişe ile: +{0} daha",
+  "15,000 coins: {0}. Plus 50 golden tickets, a golden popcorn machine and a poster.": "15.000 para: {0}. Ayrıca 50 altın bilet, altın mısır makinesi ve bir afiş.",
 };

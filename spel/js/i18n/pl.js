@@ -352,4 +352,5 @@ export default {
   "Enough for: {0}": "Wystarczy na: {0}",
   "Collect and build": "Odbierz i buduj",
   "With Double Box Office: +{0} more": "Z Podwójną kasą: +{0} więcej",
+  "15,000 coins: {0}. Plus 50 golden tickets, a golden popcorn machine and a poster.": "15 000 monet: {0}. Do tego 50 złotych biletów, złota maszyna do popcornu i plakat.",
 };

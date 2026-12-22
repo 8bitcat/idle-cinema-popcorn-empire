@@ -352,4 +352,5 @@ export default {
   "Enough for: {0}": "Riittää: {0}",
   "Collect and build": "Kerää ja rakenna",
   "With Double Box Office: +{0} more": "Tuplakassalla: +{0} lisää",
+  "15,000 coins: {0}. Plus 50 golden tickets, a golden popcorn machine and a poster.": "15 000 kolikkoa: {0}. Lisäksi 50 kultalippua, kultainen popcornkone ja juliste.",
 };
