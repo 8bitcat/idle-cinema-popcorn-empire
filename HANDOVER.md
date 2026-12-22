@@ -1,7 +1,12 @@
-# Överlämning – Idle Cinema: Popcorn Empire (22 dec 2026, 12:00)
+# Överlämning – Idle Cinema: Popcorn Empire (22 dec 2026, kväll)
 
 ## Läget nu
 - **1.0 (bygge 2) ligger hos App Review** sedan 21 dec, reviewSubmission `d3718bcd…`, AFTER_APPROVAL. Alla 7 köp är med som inAppPurchaseVersion.
+- **1.0.1 bygge 4 är VALID och IN_BETA_TESTING** (22 dec 20:41), Carl INSTALLED. Bygget har hela omritningen och Festivalpasset i Butiken. Inskickskoll 0 fel, likhetskoll högst 10 % (kör den mot `spel/`, inte repots rot), logg `bygg-1.0.1-b4.log`.
+- **Omritningen är klar** (gren `omritning`, mergad i 3c7ad1f). Före och efter: https://kingensdator.taildec823.ts.net/rapport/idle-cinema-popcorn-empire-omritning/
+  - Grafiken ligger i rita.js, ikoner.js, figurer.js, rum.js, saker.js och filmbild.js. grafik.js exporterar dem vidare.
+  - Ny appikon och startbild ligger i bygge 4. Nya App Store-bilder på 15 språk och köpens granskningsbild ligger i `app/store/`, **inte uppladdade än**: de laddas upp med 1.0.1.
+  - Bilder: `node tools/omritning.cjs fore|efter [regex]`. «fore» kräver `git archive 3d09eb2 spel | tar -x -C .tmp-fore`.
 - **1.0.1 bygge 3 är VALID och IN_BETA_TESTING** (22 dec 11:28), Carl INSTALLED. Inskickskoll gav 0 fel (logg `bygg-1.0.1.log`).
 - **Rapportvalet: 36 av 38 klara**, allt mergat i master och committat (senast b39447e):
   - Spår A 3e3ec56: UX, flöde och butik.
@@ -25,14 +30,12 @@
 ## Nästa steg när du väcks
 1. **1.0 avslagen:** läs skälet och rätta på master. Bygg sedan som nedan och kör `node asc/asc-app.mjs bygge` + `skicka`.
 2. **1.0 godkänd (READY_FOR_SALE), i denna ordning:**
-   1. Bygg **1.0.1 bygge 4** från master. Bygge 3 saknar 52ebb22: Festivalpasset finns också i Butiken, så att granskaren hittar det en vardag.
-      - `node D:/GamesProjects/kontrolltorn/app/jobb/jobb.mjs ny --ko bygg --session "Idle Cinema: Popcorn Empire" --jobb "Idle Cinema 1.0.1 bygge 4" --tid "~30 min" --typ bygg`
-      - Kör det fristående: `powershell Start-Process -WindowStyle Hidden node … jobb.mjs kor bygg:<nr> -- wsl.exe -d Ubuntu -- bash /mnt/c/GamesProjects/idle-cinema-popcorn-empire/ios-linux/bygg.sh bio 1.0.1`
-      - Därefter `node asc/asc-testflight.mjs --bundle io.eightbitcat.idlecinemapopcornempire`.
+   1. Bygge 4 är redan byggt. Bygg nytt bara om koden har ändrats sedan dess.
    2. Skapa version 1.0.1 i ASC (`asc/asc-ny-version.mjs`, sedan `asc-app.mjs`).
       - Skriv nyhetstexten på 15 språk: festival, uppdrag, ny stad, kritiker, salongsuppgraderingar.
+      - Ladda upp de nya App Store-bilderna: `node asc/asc-app.mjs bilder` (15 språk). Nämn den nya grafiken i nyhetstexten.
       - Koppla bygge 4. Lägg premiarkvall och festivalpass som inAppPurchaseVersion i samma reviewSubmission och skicka med AFTER_APPROVAL.
-   3. Självuppdatering till 1.0-spelarna: `node tools/slapp.mjs 1.0.1 "Festival, uppdrag och ny stad"`. Den pushar till Pages. De nya köpen syns först när Apple har godkänt dem, eftersom spelet visar dem bara när priset har laddats.
+   3. Självuppdatering till 1.0-spelarna: `node tools/slapp.mjs 1.0.1 "Ny grafik, festival, uppdrag och ny stad"`. Den pushar till Pages. De nya köpen syns först när Apple har godkänt dem, eftersom spelet visar dem bara när priset har laddats.
    4. p6: PPO-test med premiären eller en full salong som första bild, och ett gratis In-App Event «Nyårspremiären». s7: In-App Events för säsongerna. Kör sedan `framsteg.mjs --klar p6,s7`.
    5. `klart.mjs` och ett meddelande till App Store-läget: version, bygge, inskicks-id.
 3. **En gång, nästa gång du ändå är väckt efter 23 dec 01:00:** kolla att POST /reg och /dag svarar 200 mot cinema.8bitcat.io, med en testinstallation som städas med /bort. Cloudflares gräns tog slut 21 dec. Ingen vänteloop.
