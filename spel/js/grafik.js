@@ -572,6 +572,22 @@ export function filmruta(film, dukNiva, fas){
     return P.canvas(); });
 }
 
+// ---------- ridån och projektorn (a6) ----------
+// ena halvan av ridån framför duken, b bildpunkter bred (ritad för vänster sida, vecken räknas från ytterkanten)
+export function rida(b, h){ return minns('rida:' + b + ':' + h, () => { const P = Pix(b, h), r = F.sammet;
+  for(let x = 0; x < b; x++){ const t = VECK[x & 7]; for(let y = 0; y < h; y++) P.px(x, y, r[y === 0 ? Math.min(4, t + 1) : t]); if((x & 7) === 4) P.px(x, (h >> 1) + (x & 3), r[3]); }
+  P.rect(b - 1, 0, 1, h, r[4]); if(b > 2) P.rect(b - 2, 0, 1, h, r[3]);
+  for(let x = 0; x < b; x++){ P.px(x, h - 2, x & 1 ? F.guld[0] : F.guld[2]); P.px(x, h - 1, F.guld[4]); }
+  return P.canvas(); }); }
+// projektorn som hänger i taket längst bak i salongen, sedd uppifrån med linsen mot duken (16×14)
+export function projektor(lyser){ return minns('proj:' + (lyser | 0), () => { const P = Pix(18, 16), m = F.mork, st = F.sten;
+  P.rect(8, 1, 2, 3, st[3]); P.px(8, 1, st[1]);                                                   // takfästet
+  lada(P, 3, 6, 12, 8, [m[0], m[1], m[3]]); P.rect(4, 7, 10, 1, mix(m[0], 0xfff8ec, 0.2)); P.rect(4, 12, 10, 1, m[2]);
+  P.ellips(5, 9, 2, 2, st[2]); P.px(5, 9, st[4]); P.px(4, 8, st[0]); P.ellips(12, 9, 2, 2, st[3]); P.px(12, 9, st[4]); P.px(11, 8, st[1]);   // filmrullarna
+  P.rect(7, 3, 4, 3, st[3]); P.rect(7, 3, 1, 3, st[1]); P.rect(8, 2, 2, 1, lyser ? F.gradde[0] : F.petrol[3]); if(lyser){ P.px(8, 3, F.guld[0]); P.px(9, 3, F.guld[0]); }
+  P.px(13, 11, lyser ? 0x86c04a : F.sammet[1]); P.px(8, 11, F.guld[2]); P.px(9, 11, F.guld[3]);
+  P.kontur(); return P.canvas(); }); }
+
 // ---------- effekter ----------
 export function damm(f){ return minns('damm:' + f, () => { const P = Pix(20, 16), r = 2 + f * 2; for(const [x, y, s] of [[6, 10, r], [13, 9, r - 1], [10, 5, Math.max(1, r - 2)]]){ P.ellips(x + (f - 1) * (x < 10 ? -1 : 1), y - f, s, s, F.gradde[2]); P.ellips(x + (f - 1) * (x < 10 ? -1 : 1) - 1, y - f - 1, Math.max(1, s - 1), Math.max(1, s - 1), F.gradde[0]); } return P.canvas(); }); }
 export function skrap(n){ return minns('skrap:' + n, () => { const P = Pix(16, 12); bm(P, 0, 0, [['....ww......', '...wwy..r...', '...ww..rr...', '.........w..', '..y.....wwy.', '.........w..'], ['..rr........', '.rwwr....y..', '.rwwr.......', '..rr....ww..', '.......wyw..', '....y...w...'], ['.....t......', '....ttT.....', '....ttT..w..', '.w...T..wyw.', 'wyw......w..', '.w....y.....']][n % 3], BP); P.kontur(); return P.canvas(); }); }

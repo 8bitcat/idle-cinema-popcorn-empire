@@ -30,22 +30,34 @@ export function lobby(lista, K){
 const NEDR = 3, TS = 32;                             // nedräkningen på duken tar tre sekunder
 // scenen som visas just nu: 0–5, jämnt fördelade över filmen
 const scenNu = (i) => { const r = R.sal[i]; return Math.max(0, Math.min(5, Math.floor((r.t - NEDR) / (VA.filmTid(i) - NEDR) * 6))); };
+const filmFas = (i) => { const r = R.sal[i]; return r.t < NEDR ? -(NEDR - Math.floor(r.t)) : scenNu(i) * 2 + (Math.floor(r.t * 3) & 1); };
+// hur öppen ridån är (0–1) och hur släckt salongen är (0–1), i fyra steg så att inget klipper (K16)
+const mjuk = (u) => { u = Math.max(0, Math.min(1, u)); return u * u * (3 - 2 * u); };
+const oppning = (i) => { const r = R.sal[i]; return r.lage === 'film' ? mjuk(r.t / 0.8) : r.visning > 1 ? 1 - mjuk(r.t / 0.7) : 0; };
+const slackt = (i) => { const r = R.sal[i], u = r.lage === 'film' ? r.t / 0.7 : r.visning > 1 ? 1 - r.t / 0.6 : 0; return Math.round(Math.max(0, Math.min(1, u)) * 4) / 4; };
 const rgba = (c, a) => `rgba(${(c >> 16) & 255},${(c >> 8) & 255},${c & 255},${a})`;
 export function duk(rum, K){
   const i = rum.i, r = R.sal[i], d = G.dukMatt(VA.S.sal[i].duk), x = K.sx(0) + d.x * 2, y = K.sy(rum.y0 - 2) + d.y * 2;
-  if(r.lage !== 'film') return;
-  const fas = r.t < NEDR ? -(NEDR - Math.floor(r.t)) : scenNu(i) * 2 + (Math.floor(r.t * 3) & 1);
-  rit(G.filmruta(r.film, VA.S.sal[i].duk, fas), x, y);
-  if((Math.floor(X.t * 12) % 9) === 0) rekt(x, y, d.w * 2, d.h * 2, 'rgba(255,248,236,.14)');   // projektorn flimrar
+  const op = oppning(i), hb = Math.round(d.w / 2 - (d.w / 2 - 5) * op), c = G.rida(hb, d.h);
+  if(r.lage === 'film'){ const fas = filmFas(i); rit(G.filmruta(r.film, VA.S.sal[i].duk, fas), x, y);
+    if((Math.floor(X.t * 12) % 9) === 0) rekt(x, y, d.w * 2, d.h * 2, 'rgba(255,248,236,.14)'); }   // projektorn flimrar
+  // ridån: stängd mellan filmerna, glider isär när filmen startar och drar igen när den är slut
+  rit(c, x, y); rit(c, x + (d.w - hb) * 2, y, true);
 }
 // mörkret i salongen medan filmen går, och dukens sken på publiken: fyra band i scenens färg, starkast närmast duken
 export function morker(rum, K){
-  const i = rum.i, r = R.sal[i]; if(r.lage !== 'film') return;
-  const x = K.sx(1), y = K.sy(rum.y0);
-  rekt(x, y, 9 * TS, 6 * TS, 'rgba(24,12,34,.42)');
-  const c = r.t < NEDR ? 0xf0e4cc : G.filmfarg(r.film, scenNu(i)), fl = (Math.floor(X.t * 12) % 9) === 0 ? 1.4 : 1;
-  [0.2, 0.13, 0.08, 0.04].forEach((a, b) => rekt(x + b * 12, y + 28 + b * 30, 9 * TS - b * 24, 30, rgba(c, a * fl)));
-  rekt(x, y, 9 * TS, 10, rgba(c, 0.22));
+  const i = rum.i, r = R.sal[i], x = K.sx(1), y = K.sy(rum.y0), sl = slackt(i), film = r.lage === 'film', px = K.sx(5.5), py = K.sy(rum.y0 + 4.92);
+  if(sl > 0) rekt(x, y, 9 * TS, 6 * TS, rgba(0x180c22, 0.42 * sl));                               // ljuset dämpas och tänds stegvis
+  if(film){
+    const c = r.t < NEDR ? 0xf0e4cc : G.filmfarg(r.film, scenNu(i)), fl = (Math.floor(X.t * 12) % 9) === 0 ? 1.4 : 1, op = oppning(i);
+    [0.2, 0.13, 0.08, 0.04].forEach((a, b) => rekt(x + b * 12, y + 28 + b * 30, 9 * TS - b * 24, 30, rgba(c, a * fl * op)));
+    rekt(x, y, 9 * TS, 10, rgba(c, 0.22 * op));
+    // strålen från projektorn till duken tänds när nedräkningen är klar: en kägla i fyra punkter höga skivor
+    const st = Math.round(Math.max(0, Math.min(1, (r.t - NEDR) / 0.3)) * 3) / 3;
+    if(st > 0){ const d = G.dukMatt(VA.S.sal[i].duk), y1 = K.sy(rum.y0 - 2) + (d.y + d.h) * 2 + 4, n = Math.floor((py + 6 - y1) / 4), a = (fl > 1 ? 0.13 : 0.09) * st;
+      for(let k = 0; k < n; k++){ const u = 1 - k / n, w = r2(10 + (d.w * 2 - 10) * u); rekt(px - w / 2, py + 2 - (n - k) * 4 + 4, w, 4, rgba(0xfff8ec, a)); if((k & 3) === (Math.floor(X.t * 8) & 3)) rekt(px - w / 2, py + 2 - (n - k) * 4 + 4, w, 2, rgba(0xfff8ec, a * 0.6)); } }
+  }
+  rit(G.projektor(film && r.t >= NEDR), px - 18, py);
 }
 
 // ---------- det som ligger över publiken ----------
