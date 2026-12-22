@@ -327,4 +327,9 @@ export default {
   "Collect film posters": "Colleziona le locandine",
   "On": "Sì",
   "Off": "No",
+  "+{0} waiting outside": "+{0} aspettano fuori",
+  "To the red carpet": "Al tappeto rosso",
+  "Tonight: {0}. Double stars until 21!": "Stasera: {0}. Stelle doppie fino alle 21!",
+  "Tonight: {0}. Triple stars until 21!": "Stasera: {0}. Stelle triple fino alle 21!",
+  "Full house!": "Tutto esaurito!",
 };

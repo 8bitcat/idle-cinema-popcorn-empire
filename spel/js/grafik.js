@@ -87,50 +87,94 @@ const IKL = {
   pil: ['...w...', '..wwW..', '.wwwwW.', 'wwwwwwW', '..wwW..', '..wwW..', '..WWW..'],
   film: ['kkkkkkk', 'kwkwkwk', 'ktttttk', 'ktcttTk', 'ktttTTk', 'kwkwkwk', 'kkkkkkk'],
   eld: ['...r...', '..rr.r.', '.rror..', '.royor.', 'rryyorR', '.ryyrR.', '..rRR..'],
+  folk: ['..bbb..', '.bbbbb.', '.sksks.', '..sss..', '.rrrrr.', 'rrwwwrR', 'rrrrrrR'],
 };
 export function ikonLiten(n){ return minns('ikl:' + n, () => { const P = Pix(9, 9); bm(P, 1, 1, IKL[n] || IKL.stjarna, BP); P.kontur(); return P.canvas(); }); }
 
 // ---------- golv och väggar ----------
+// Lobbyns golv: schackrutor i gräddvit sten med fogar, en ljus kant uppåt vänster, prickar i stenen, någon spricka
+// och något skrapmärke, och en liten sammetsromb i vartannat kryss. Marken har ingen kontur.
+const GL = [[0xfdf0d0, 0xf4e2ba, 0xecd6a8, 0xdcc292], [0xf0daac, 0xe4ca98, 0xdabe8a, 0xc8a874]];   // kant, bas, variant, fog
 function golvLobby(P, x0, y0, w, h){
-  for(let y = 0; y < h; y++) for(let x = 0; x < w; x++){ const rx = (x0 + x) >> 3, ry = (y0 + y) >> 3, ljus = (rx + ry) & 1;
-    let c = ljus ? 0xf2e0b8 : 0xe2c896; const ix = (x0 + x) & 7, iy = (y0 + y) & 7;
-    if(ix === 7 || iy === 7) c = ljus ? 0xe6d0a2 : 0xd2b682; else if(ix === 0 || iy === 0) c = ljus ? 0xfbecc8 : 0xeed6a6;
-    P.px(x0 + x, y0 + y, c); }
+  for(let y = 0; y < h; y++) for(let x = 0; x < w; x++){ const gx = x0 + x, gy = y0 + y, rx = gx >> 3, ry = gy >> 3, r = GL[(rx + ry) & 1 ? 0 : 1], ix = gx & 7, iy = gy & 7, v = hash(rx, ry, 21), p = hash(gx, gy, 5);
+    let c = v > 0.72 ? r[2] : r[1];
+    if(ix === 7 || iy === 7) c = r[3]; else if(ix === 0 || iy === 0) c = r[0];
+    else if(v < 0.07 && (ix === iy + 1 || (ix === iy && iy > 3)) && ix > 1 && ix < 7) c = r[3];
+    else if(v > 0.9 && iy === 4 && ix > 1 && ix < 5) c = r[3];
+    else if(p < 0.03) c = r[0]; else if(p > 0.965) c = r[3];
+    const ax = (gx + 1) & 15, ay = (gy + 1) & 15, dx = ax === 15 ? -1 : ax, dy = ay === 15 ? -1 : ay;
+    if(dx <= 1 && dy <= 1 && Math.abs(dx) + Math.abs(dy) <= 1) c = dx === 0 && dy === 0 ? F.sammet[1] : F.sammet[2];
+    P.px(gx, gy, c); }
 }
+// Salongens heltäckningsmatta: ett rombnät med en liten stjärna i varje romb och en guldprick i varje kryss
 function mattaSal(P, x0, y0, w, h, ton = 0){
-  const bas = [0x6a2a24, 0x54304a, 0x24505e, 0x4a2c5c][ton], lj = mix(bas, 0xffe0c0, 0.14), mo = mul(bas, 0.82);
-  P.rect(x0, y0, w, h, bas);
-  for(let y = 0; y < h; y++) for(let x = 0; x < w; x++){ const gx = x0 + x, gy = y0 + y; if(((gx + gy * 3) % 8) === 0 && (gy & 1) === 0) P.px(gx, gy, lj); else if(((gx * 3 + gy) % 16) === 5 && (gy & 3) === 1) P.px(gx, gy, mo); }
+  const bas = [0x6a2a24, 0x54304a, 0x24505e, 0x4a2c5c][ton], lj = mix(bas, 0xffe0c0, 0.2), lj2 = mix(bas, 0xffe0c0, 0.08), mo = mul(bas, 0.8), gu = mix(bas, F.guld[2], 0.45);
+  for(let y = 0; y < h; y++) for(let x = 0; x < w; x++){ const gx = x0 + x, gy = y0 + y, mx = gx & 15, my = gy & 15, d = Math.abs(mx - 8) + Math.abs(my - 8), p = hash(gx, gy, 9);
+    let c = bas;
+    if(d === 8) c = mo; else if(d >= 15) c = gu; else if(d === 0) c = gu; else if(d === 1) c = lj; else if(d === 4 && (mx === 8 || my === 8)) c = lj2;
+    else if(p < 0.05) c = lj2; else if(p > 0.955) c = mo;
+    P.px(gx, gy, c); }
 }
-// korridoren: trägolv med en röd löpare med guldkant
+// korridoren: brädgolv med fogar och en röd löpare med guldkant och medaljonger
+const LOPARE = { 5: '..oo..', 6: '.oyyo.', 7: '.oyGo.', 8: '..oo..', 13: '.d..d.' };
 function korridor(P, x0, y0, h){
-  for(let y = 0; y < h; y++){ const gy = y0 + y; P.rect(x0, gy, 16, 1, (gy & 7) === 7 ? F.tra[3] : F.tra[2]); P.px(x0, gy, F.tra[1]); P.px(x0 + 15, gy, F.tra[3]); }
-  P.rect(x0 + 3, y0, 10, h, F.sammet[2]); P.rect(x0 + 3, y0, 1, h, F.guld[2]); P.rect(x0 + 12, y0, 1, h, F.guld[3]); P.rect(x0 + 4, y0, 1, h, F.sammet[1]);
-  for(let y = 0; y < h; y++) if(((y0 + y) & 7) === 3){ P.px(x0 + 7, y0 + y, F.sammet[1]); P.px(x0 + 8, y0 + y, F.sammet[3]); }
+  for(let y = 0; y < h; y++){ const gy = y0 + y;
+    for(const x of [0, 1, 2, 13, 14, 15]){ const fog = ((gy + (x > 8 ? 4 : 0)) & 7) === 7; P.px(x0 + x, gy, fog ? F.tra[3] : hash(x0 + x, gy >> 1, 3) > 0.78 ? F.tra[1] : F.tra[2]); }
+    P.px(x0, gy, F.tra[1]); P.px(x0 + 15, gy, F.tra[4]); if((gy & 7) === 3){ P.px(x0 + 1, gy, F.tra[4]); P.px(x0 + 14, gy, F.tra[0]); }
+    P.rect(x0 + 3, gy, 10, 1, F.sammet[2]); P.px(x0 + 3, gy, F.guld[(gy & 3) === 1 ? 0 : 2]); P.px(x0 + 12, gy, F.guld[3]); P.px(x0 + 4, gy, F.sammet[1]); P.px(x0 + 11, gy, F.sammet[3]);
+    const m = LOPARE[gy & 15]; if(m) bm(P, x0 + 5, gy, [m], { o: F.sammet[1], y: F.guld[2], G: F.guld[4], d: F.sammet[3] });
+    else if(hash(x0, gy, 19) > 0.7) P.px(x0 + 5 + (hash(x0, gy, 23) * 6 | 0), gy, F.sammet[3]); }
 }
-// sidoväggar sedda uppifrån
-function sidovagg(P, x0, y0, h){ P.rect(x0, y0, 16, h, F.mork[1]); P.rect(x0, y0, 1, h, F.mork[0]); P.rect(x0 + 15, y0, 1, h, F.mork[2]); for(let y = 0; y < h; y++) if(((y0 + y) & 15) === 15) P.rect(x0 + 1, y0 + y, 14, 1, F.mork[2]); }
-function vaggtopp(P, x, y, w){ P.rect(x, y, w, 4, F.mork[1]); P.rect(x, y, w, 1, F.mork[0]); P.rect(x, y + 3, w, 1, F.mork[2]); }
-// lobbyns vägg: petrolrandig tapet, guldlist och träpanel
+// sidoväggar sedda uppifrån: en murkrona av stenblock med fogar
+function sidovagg(P, x0, y0, h){ const m = F.mork, mid = mix(m[1], m[0], 0.35);
+  for(let y = 0; y < h; y++){ const gy = y0 + y, k = gy & 15;
+    for(let x = 0; x < 16; x++){ let c = x === 0 || x === 3 ? m[0] : x === 15 || x === 12 ? m[2] : x < 3 || x > 12 ? m[1] : mid;
+      if(k === 15 && x > 0 && x < 15) c = m[2]; else if(k === 0 && x > 3 && x < 12) c = m[0];
+      else if(x > 3 && x < 12){ const p = hash(x0 + x, gy, 13); if(p < 0.05) c = m[0]; else if(p > 0.94) c = m[1]; }
+      P.px(x0 + x, gy, c); } }
+}
+function vaggtopp(P, x, y, w){ const m = F.mork; P.rect(x, y, w, 4, m[1]); P.rect(x, y, w, 1, m[0]); P.rect(x, y + 1, w, 1, mix(m[1], m[0], 0.35)); P.rect(x, y + 3, w, 1, m[2]);
+  for(let i = 0; i < w; i++) if(((x + i) & 15) === 15) P.rect(x + i, y + 1, 1, 2, m[2]); else if(hash(x + i, y, 27) > 0.9) P.px(x + i, y + 2, m[0]); }
+// vägglampa: gräddvit skärm på en mässingsarm och en ljuskägla på väggen under den (två fasta toner, ingen toning)
+function lampett(P, cx, y){
+  for(let j = 0; j < 12; j++){ const b = 1 + (j >> 2); for(let i = -b; i <= b; i++){ const c = P.get(cx + i, y + 4 + j); if(c >= 0) P.px(cx + i, y + 4 + j, mix(c, 0xfff0a0, Math.abs(i) === b ? 0.14 : 0.3)); } }
+  P.rect(cx - 1, y, 3, 2, F.gradde[1]); P.px(cx - 1, y, F.gradde[0]); P.px(cx, y, F.gradde[0]); P.rect(cx - 2, y + 2, 5, 1, F.gradde[2]); P.px(cx - 2, y + 2, F.gradde[0]); P.px(cx + 2, y + 2, F.gradde[4]); P.rect(cx - 2, y + 3, 5, 1, K);
+  P.px(cx, y + 3, F.guld[0]); P.px(cx, y + 4, F.guld[2]); P.px(cx, y + 5, F.guld[4]); P.px(cx - 1, y + 5, F.guld[3]); P.px(cx + 1, y + 5, F.guld[3]);
+}
+// lobbyns vägg: petrolrandig tapet med små rosor, guldlist och träpanel med infällda speglar
 function vaggLobby(P, x, y, w){
-  vaggtopp(P, x, y, w);
-  for(let i = 0; i < w; i++){ const c = ((x + i) & 7) < 4 ? F.petrol[2] : 0x44869a; P.rect(x + i, y + 4, 1, 16, c); }
-  P.rect(x, y + 4, w, 1, F.petrol[3]); P.rect(x, y + 19, w, 1, F.guld[2]); P.rect(x, y + 20, w, 1, F.guld[4]);
-  for(let i = 0; i < w; i++){ const k = (x + i) % 12; P.rect(x + i, y + 21, 1, 10, k === 0 ? F.tra[3] : k === 1 ? F.tra[0] : F.tra[1]); }
-  P.rect(x, y + 21, w, 1, F.tra[0]); P.rect(x, y + 30, w, 2, F.tra[4]);
+  vaggtopp(P, x, y, w); const pe = F.petrol, t1 = pe[2], t2 = 0x44869a, tl = 0x5c9cae, td = 0x3a7888;
+  for(let i = 0; i < w; i++){ const gx = x + i, k = gx & 7;
+    for(let j = 0; j < 15; j++){ let c = k < 4 ? t1 : t2; if(k === 0) c = tl; else if(k === 4) c = td;
+      const jj = (j + (((gx >> 3) & 1) ? 4 : 0)) & 7;
+      if(k === 2 && jj === 3) c = F.guld[3]; else if((k === 2 && (jj === 2 || jj === 4)) || ((k === 1 || k === 3) && jj === 3)) c = tl; else if(k === 6 && (j & 3) === 1) c = td;
+      if(j === 0) c = pe[4]; else if(j === 1) c = mix(c, pe[4], 0.4);
+      P.px(gx, y + 4 + j, c); }
+    P.px(gx, y + 19, (gx & 3) === 0 ? F.guld[0] : F.guld[2]); P.px(gx, y + 20, F.guld[4]);
+    const kk = gx % 12;
+    for(let j = 0; j < 9; j++){ let c = F.tra[1];
+      if(kk === 0) c = F.tra[3]; else if(kk === 1) c = F.tra[0];
+      else if(kk >= 3 && kk <= 9 && j >= 2 && j <= 6){ c = F.tra[2]; if(j === 2 || kk === 3) c = F.tra[3]; else if(j === 6 || kk === 9) c = F.tra[0]; else if(hash(gx, j, 31) > 0.8) c = F.tra[1]; }
+      else if(j === 0) c = F.tra[0]; else if(hash(gx, j, 33) > 0.9) c = F.tra[2];
+      P.px(gx, y + 21 + j, c); }
+    P.px(gx, y + 30, (gx & 15) === 8 ? F.tra[2] : F.tra[3]); P.px(gx, y + 31, F.tra[4]); }
 }
-// salongens vägg: sammetsdraperi i veck med guldkappa
+// salongens vägg: sammetsdraperi i veck med fåll, guldkappa med uddar och tofsar
+const VECK = [1, 0, 1, 2, 2, 3, 4, 3];
 function vaggSal(P, x, y, w, ramp = F.sammet){
   vaggtopp(P, x, y, w);
-  for(let i = 0; i < w; i++){ const k = (x + i) & 7; P.rect(x + i, y + 4, 1, 26, ramp[k < 2 ? 1 : k < 5 ? 2 : k < 7 ? 3 : 4]); }
-  P.rect(x, y + 4, w, 3, F.guld[2]); P.rect(x, y + 4, w, 1, F.guld[0]); P.rect(x, y + 6, w, 1, F.guld[4]);
-  for(let i = 0; i < w; i++){ const k = (x + i) % 8; if(k >= 2 && k <= 5) P.px(x + i, y + 7, F.guld[3]); if(k === 3 || k === 4) P.px(x + i, y + 8, F.guld[3]); }
-  P.rect(x, y + 30, w, 2, F.mork[2]);
+  for(let i = 0; i < w; i++){ const gx = x + i, k = gx & 7, t = VECK[k];
+    for(let j = 0; j < 26; j++){ let c = ramp[t]; if(j > 21 && (k === 1 || k === 2)) c = ramp[Math.min(4, t + 1)]; if(k === 4 && (j % 9) === 4) c = ramp[3]; if(j === 25) c = ramp[4]; else if(j === 24 && (k & 1)) c = F.guld[3];
+      P.px(gx, y + 4 + j, c); }
+    const u = gx % 8; P.px(gx, y + 4, F.guld[0]); P.px(gx, y + 5, (gx & 3) === 1 ? F.guld[1] : F.guld[2]); P.px(gx, y + 6, F.guld[4]);
+    if(u >= 1 && u <= 6) P.px(gx, y + 7, F.guld[u === 1 ? 1 : 2]); if(u >= 2 && u <= 5) P.px(gx, y + 8, F.guld[3]); if(u === 3 || u === 4) P.px(gx, y + 9, F.guld[4]);
+    if(u === 0){ P.px(gx, y + 7, F.guld[2]); P.px(gx, y + 8, F.guld[0]); P.px(gx, y + 9, F.guld[3]); } }
+  P.rect(x, y + 30, w, 2, F.mork[2]); P.rect(x, y + 30, w, 1, F.mork[1]);
 }
 // valvet i väggen där korridoren går igenom (kolumn 10)
 function valv(P, x, y){ korridor(P, x, y, 32); P.rect(x, y, 2, 32, F.guld[3]); P.rect(x, y, 1, 32, F.guld[1]); P.rect(x + 14, y, 2, 32, F.guld[4]); P.rect(x + 14, y, 1, 32, F.guld[2]); P.rect(x + 2, y, 12, 2, F.guld[2]); P.rect(x + 2, y + 2, 12, 1, F.guld[4]); P.rect(x + 2, y + 3, 12, 3, 0x1e1a14, 0.3); }
 
-const DUK_W = [56, 72, 88, 104, 120], DUK_H = [14, 16, 18, 20, 22];
+const DUK_W = [72, 84, 96, 110, 124], DUK_H = [17, 18, 19, 20, 22];   // a3: större bild redan på lakansduken
 export const dukMatt = (n) => ({ w: DUK_W[n], h: DUK_H[n], x: 88 - DUK_W[n] / 2, y: 9 + (22 - DUK_H[n]) / 2 | 0 });
 
 // Ett rums bakgrund (192 bildpunkter bred): vägg 2 rutor + golv `rader` rutor. Marken har ingen kontur.
@@ -145,16 +189,21 @@ export function rumBild(typ, o = {}){
       // neonskylten: en popcornbägare mellan två stjärnor
       lada(P, 74, 6, 28, 12, [F.mork[0], F.mork[2], K]);
       bm(P, 77, 8, ['.y....ww....y.', 'yyy..wwww..yyy', '.y...rwrw...y.', '.....rwrw.....', '......rw......'].map(r => r), { y: F.guld[0], w: F.gradde[0], r: 0xff9a84 });
-      P.rect(16, 32, 144, 2, 0x1e1a14, 0.22);
+      for(const cx of [44, 71, 105, 132]) lampett(P, cx, 8);
+      P.rect(16, 32, 144, 2, 0x1e1a14, 0.22); P.rect(16, 34, 144, 1, 0x1e1a14, 0.1);
     } else if(typ === 'sal'){
       vaggSal(P, 16, 0, 144); mattaSal(P, 16, 32, 144, rader * T, 0);
       P.rect(16, 32, 144, 2, 0x1e1a14, 0.3);
       // gången längst ner och längs sidorna är lite ljusare
-      for(let y = 32; y < H; y += 2) for(let x = 16; x < 160; x += 2) if(x < 30 || x >= 130 || y >= H - 16) if(((x + y) & 6) === 0) P.px(x, y, 0x7a352c);
+      for(let y = 32; y < H; y++) for(let x = 16; x < 160; x++) if(x < 30 || x >= 130 || y >= H - 16){ const kant = x === 29 || x === 130 || (y === H - 16 && x > 29 && x < 130); P.px(x, y, kant ? F.guld[4] : mix(P.get(x, y), 0xffe0c0, 0.1)); }
+      P.rect(16, 34, 144, 1, 0x1e1a14, 0.14); lampett(P, 20, 12); lampett(P, 155, 12);
       // filmduken med ram
       const d = dukMatt(o.duk | 0), ram = o.guld ? F.guld : [F.mork[0], F.mork[1], F.mork[2], K, K];
       P.rect(d.x - 2, d.y - 2, d.w + 4, d.h + 4, ram[2]); P.rect(d.x - 2, d.y - 2, d.w + 4, 1, ram[0]); P.rect(d.x - 2, d.y - 2, 1, d.h + 4, ram[0]); P.rect(d.x - 2, d.y + d.h + 1, d.w + 4, 1, ram[4]); P.rect(d.x + d.w + 1, d.y - 2, 1, d.h + 4, ram[4]);
-      P.rect(d.x, d.y, d.w, d.h, F.gradde[2]); P.rect(d.x, d.y, d.w, 1, F.gradde[1]);
+      P.rect(d.x, d.y, d.w, d.h, 0x322428); P.rect(d.x, d.y, d.w, 1, F.mork[1]); P.rect(d.x, d.y + d.h - 1, d.w, 1, K); P.rect(d.x + d.w - 1, d.y, 1, d.h, K);   // duken är mörk mellan filmerna
+      for(let i = 0; i < 5; i++){ P.px(d.x + 6 + i, d.y + 7 - i, F.mork[1]); P.px(d.x + 10 + i, d.y + 8 - i, F.mork[1]); }
+      for(const [a, b] of [[d.x - 2, d.y - 2], [d.x + d.w + 1, d.y - 2], [d.x - 2, d.y + d.h + 1], [d.x + d.w + 1, d.y + d.h + 1]]) P.px(a, b, o.guld ? F.gradde[0] : F.mork[0]);
+      for(let x = d.x + 4; x < d.x + d.w - 2; x += 8) P.px(x, d.y - 2, o.guld ? F.guld[1] : F.mork[1]);
       // nödutgången i vänsterväggen vid gången
       const ey = H - 16; P.rect(0, ey - 2, 16, 16, F.mork[2]); P.rect(4, ey, 12, 12, F.tra[3]); P.rect(4, ey, 12, 1, F.tra[1]); P.rect(13, ey + 6, 2, 2, F.guld[1]);
       P.rect(2, ey - 8, 12, 6, F.gron[3]); P.rect(3, ey - 7, 10, 4, F.gron[1]); P.rect(5, ey - 6, 2, 2, F.gradde[0]); P.rect(8, ey - 6, 4, 1, F.gradde[0]); P.rect(8, ey - 5, 3, 1, F.gradde[0]);
@@ -202,7 +251,7 @@ export function rumBild(typ, o = {}){
       P.rect(16, 0, 144, 32, F.natt[2]); for(let i = 0; i < 40; i++){ const x = 16 + (hash(i, 3, 7) * 144 | 0), y = hash(i, 5, 9) * 20 | 0; P.px(x, y, hash(i, 1, 1) > 0.7 ? F.guld[0] : F.gradde[2]); }
       for(let i = 0; i < 18; i++){ const h = 6 + (hash(i, 2, 4) * 12 | 0), x = 16 + i * 8; P.rect(x, 32 - h, 8, h, F.natt[3]); if(hash(i, 8, 8) > 0.4) P.px(x + 2, 32 - h + 2, F.guld[2]); if(hash(i, 9, 3) > 0.5) P.px(x + 5, 32 - h + 4, F.guld[2]); }
       P.rect(132, 4, 8, 8, F.gradde[0]); P.rect(134, 4, 6, 6, F.natt[2]);
-      for(let y = 32; y < H; y++) for(let x = 16; x < 160; x++) P.px(x, y, hash(x >> 1, y >> 1, 5) > 0.9 ? 0x524c58 : 0x443e4c);
+      for(let y = 32; y < H; y++) for(let x = 16; x < 160; x++) { const p = hash(x >> 1, y >> 1, 5), q = hash(x, y, 6); P.px(x, y, q > 0.985 ? 0x6a6470 : p > 0.9 ? 0x524c58 : p < 0.07 ? 0x3a3442 : 0x443e4c); }
       P.rect(16, 32, 144, 3, F.sten[3]); P.rect(16, 32, 144, 1, F.sten[1]);
       for(let i = 0; i <= 4; i++) for(const y of [70, 104]) P.rect(28 + i * 30, y, 1, 26, F.gradde[2]);
       // duken på en ställning
@@ -220,21 +269,41 @@ export function rumBild(typ, o = {}){
 // gatan utanför: husväggens topp med dörröppning, trottoar, entrétak med lampor och asfalt. guld = röda mattan (nivå 10 eller köpet)
 export function gata(dorrX, matta){
   return minns('gata:' + dorrX + ':' + (matta | 0), () => {
-    const H = 72, P = Pix(192, H), dx = dorrX * T;
+    const H = 72, P = Pix(192, H), dx = dorrX * T, st = F.sten, gr = F.gron;
+    // husväggens topp och tröskeln
     P.rect(0, 0, 192, 8, F.mork[1]); P.rect(0, 0, 192, 1, F.mork[0]); P.rect(0, 7, 192, 1, K);
-    golvLobby(P, dx - 2, 0, 20, 8); P.rect(dx - 4, 0, 2, 8, F.guld[2]); P.rect(dx + 18, 0, 2, 8, F.guld[3]);
-    for(let y = 8; y < 44; y++) for(let x = 0; x < 192; x++){ const k = ((x + ((y >> 4) & 1) * 8) & 15) === 15 || (y & 15) === 7; P.px(x, y, k ? F.sten[2] : hash(x >> 2, y >> 2, 3) > 0.86 ? F.sten[0] : F.sten[1]); }
-    P.rect(0, 8, 192, 3, 0x1e1a14, 0.25);
-    P.rect(0, 44, 192, 3, F.sten[0]); P.rect(0, 47, 192, 1, F.sten[3]);
-    for(let y = 48; y < H; y++) for(let x = 0; x < 192; x++) P.px(x, y, hash(x >> 1, y >> 1, 11) > 0.92 ? 0x5a5460 : 0x4a444e);
-    for(let x = 8; x < 192; x += 32) P.rect(x, 60, 14, 2, F.gradde[3]);
-    // mattan från dörren ut till kanten
+    for(let x = 0; x < 192; x++){ if((x & 15) === 15) P.rect(x, 1, 1, 6, F.mork[2]); else if(hash(x, 2, 41) > 0.88) P.px(x, 2 + (x & 3), F.mork[0]); }
+    golvLobby(P, dx - 2, 0, 20, 8); P.rect(dx - 4, 0, 2, 8, F.guld[2]); P.rect(dx - 4, 0, 1, 8, F.guld[0]); P.rect(dx + 18, 0, 2, 8, F.guld[3]);
+    // trottoaren: stenplattor i förband, var och en i egen ton, med mossa i någon fog
+    const sl = [st[1], mix(st[1], st[0], 0.45), mix(st[1], st[2], 0.3)];
+    for(let y = 8; y < 36; y++) for(let x = 0; x < 192; x++){ const ry = (y - 8) >> 3, ox = (ry & 1) * 8, rx = (x + ox) >> 4, ix = (x + ox) & 15, iy = (y - 8) & 7, v = hash(rx, ry, 3), p = hash(x, y, 7), fog = ix === 15 || iy === 7;
+      let c = sl[Math.min(2, v * 3 | 0)]; if(fog) c = hash(x, y, 9) > 0.93 ? gr[3] : st[2]; else if(ix === 0 || iy === 0) c = st[0]; else if(v < 0.1 && ix === iy + 4) c = st[2]; else if(p < 0.04) c = st[0]; else if(p > 0.96) c = st[2];
+      P.px(x, y, c); }
+    P.rect(0, 8, 192, 2, 0x1e1a14, 0.25); P.rect(0, 10, 192, 1, 0x1e1a14, 0.12);
+    // gräsremsan med tuvor och blommor
+    P.rect(0, 36, 192, 1, st[3]);
+    for(let y = 37; y < 43; y++) for(let x = 0; x < 192; x++){ const p = hash(x, y, 15); P.px(x, y, p < 0.1 ? gr[0] : p > 0.86 ? gr[2] : gr[1]); }
+    for(let i = 0; i < 44; i++){ const x = hash(i, 1, 17) * 189 | 0, y = 38 + (hash(i, 2, 17) * 4 | 0); if(i % 5 === 0) P.px(x, y, i % 10 ? F.gradde[0] : F.guld[1]); else { P.px(x, y, gr[0]); P.px(x + 1, y - 1, gr[0]); P.px(x + 1, y, gr[3]); } }
+    for(const x of [12, 52, 136, 178]){ P.skugga(x + 1, 41, 6, 1, 0.22); P.ellips(x, 38, 5, 3, gr[3]); P.ellips(x - 1, 37, 4, 2, gr[2]); P.px(x - 3, 36, gr[0]); P.px(x - 2, 36, gr[0]); P.px(x, 37, gr[1]); P.px(x + 2, 38, gr[4]); P.px(x - 1, 38, F.rosa[1]); P.px(x + 3, 37, F.rosa[0]); }
+    // kantstenen
+    P.rect(0, 43, 192, 2, st[0]); P.rect(0, 45, 192, 1, st[2]); P.rect(0, 46, 192, 1, st[4]); for(let x = 11; x < 192; x += 12){ P.rect(x, 43, 1, 3, st[2]); P.px(x + 1, 43, F.gradde[0]); }
+    // asfalten med mittlinje, brunnslock och galler
+    for(let y = 47; y < H; y++) for(let x = 0; x < 192; x++){ const p = hash(x >> 1, y >> 1, 11), q = hash(x, y, 12); P.px(x, y, q > 0.985 ? 0x6a6470 : p > 0.9 ? 0x5a5460 : p < 0.08 ? 0x403a46 : 0x4a444e); }
+    P.rect(0, 47, 192, 1, 0x3a3440);
+    for(let x = 8; x < 192; x += 32){ P.rect(x, 60, 14, 2, F.gradde[3]); P.rect(x, 60, 14, 1, F.gradde[2]); P.px(x + 9, 61, 0x4a444e); P.px(x + 3, 60, 0x5a5460); }
+    P.ellips(150, 54, 5, 3, 0x3a3440); P.ellips(150, 54, 4, 2, 0x5a5460); P.rect(147, 54, 7, 1, 0x3a3440); P.px(150, 53, 0x3a3440); P.px(150, 55, 0x3a3440);
+    P.rect(26, 48, 8, 3, 0x2e2832); for(let i = 0; i < 4; i++) P.rect(27 + i * 2, 48, 1, 3, 0x6a6470);
+    // mattan från dörren ut till gatan
     const ma = matta ? F.sammet : [F.petrol[1], F.petrol[2], F.petrol[3], F.petrol[4], F.petrol[4]];
-    P.rect(dx - 2, 8, 20, 36, ma[2]); P.rect(dx - 2, 8, 1, 36, matta ? F.guld[1] : ma[0]); P.rect(dx + 17, 8, 1, 36, matta ? F.guld[3] : ma[3]); for(let y = 10; y < 44; y += 4) P.px(dx + 7 + ((y >> 2) & 1), y, ma[1]);
-    if(matta) for(const x of [dx - 8, dx + 20]) for(const y of [14, 34]){ P.skugga(x + 2, y + 9, 3, 1); P.rect(x + 1, y + 2, 2, 7, F.guld[2]); P.rect(x, y, 4, 2, F.guld[0]); P.px(x + 1, y + 2, F.guld[0]); }
-    if(matta) for(const x of [dx - 6, dx + 22]) P.rect(x, 17, 1, 17, F.sammet[1]);
+    P.rect(dx - 2, 8, 20, 38, ma[2]); P.rect(dx - 2, 8, 1, 38, matta ? F.guld[1] : ma[0]); P.rect(dx + 17, 8, 1, 38, matta ? F.guld[3] : ma[3]); P.rect(dx - 1, 8, 1, 38, ma[1]); P.rect(dx + 16, 8, 1, 38, ma[3]);
+    for(let y = 12; y < 44; y += 8) bm(P, dx + 5, y, ['..oo..', '.oyyo.', '.oyyo.', '..oo..'], { o: ma[1], y: matta ? F.guld[3] : ma[0] });
+    for(let y = 9; y < 46; y++) if(hash(dx, y, 29) > 0.6) P.px(dx + 1 + (hash(dx, y, 30) * 14 | 0), y, ma[3]);
+    P.rect(dx - 2, 8, 20, 2, 0x1e1a14, 0.25); P.rect(dx - 2, 45, 20, 1, ma[4]);
+    if(matta) for(const x of [dx - 8, dx + 20]) for(const y of [14, 34]){ P.skugga(x + 2, y + 9, 3, 1); P.rect(x + 1, y + 2, 2, 7, F.guld[2]); P.px(x + 1, y + 3, F.guld[0]); P.rect(x, y, 4, 2, F.guld[0]); P.px(x + 3, y + 1, F.guld[3]); P.px(x + 1, y + 2, F.guld[0]); P.rect(x, y + 9, 4, 1, F.guld[4]); }
+    if(matta) for(const x of [dx - 6, dx + 22]){ P.rect(x, 17, 1, 17, F.sammet[1]); P.rect(x + 1, 17, 1, 17, F.sammet[3]); }
     // krukväxter vid entrén
-    for(const x of [dx - 30, dx + 34]){ P.skugga(x + 5, 21, 6, 2); P.rect(x + 1, 13, 8, 8, F.tak ? 0 : PAL.tak[1]); P.rect(x + 1, 13, 8, 1, PAL.tak[0]); P.rect(x + 8, 13, 1, 8, PAL.tak[2]); P.ellips(x + 5, 8, 5, 5, F.gron[2]); P.ellips(x + 4, 7, 3, 3, F.gron[1]); P.px(x + 3, 5, F.gron[0]); }
+    for(const x of [dx - 30, dx + 34]){ P.skugga(x + 5, 21, 6, 2); P.rect(x + 1, 13, 8, 8, PAL.tak[1]); P.rect(x + 1, 13, 8, 1, PAL.tak[0]); P.rect(x + 1, 13, 1, 8, PAL.tak[0]); P.rect(x + 8, 13, 1, 8, PAL.tak[2]); P.rect(x + 1, 20, 8, 1, PAL.tak[3]); P.rect(x + 2, 16, 6, 1, PAL.tak[2]);
+      P.ellips(x + 5, 8, 5, 5, gr[3]); P.ellips(x + 5, 8, 4, 4, gr[2]); P.ellips(x + 4, 7, 3, 3, gr[1]); P.px(x + 3, 5, gr[0]); P.px(x + 4, 5, gr[0]); P.px(x + 2, 7, gr[0]); P.px(x + 7, 10, gr[4]); P.px(x + 6, 6, F.rosa[1]); P.px(x + 3, 9, F.rosa[0]); }
     return P.canvas();
   });
 }
@@ -248,12 +317,12 @@ export function entretak(fas){
 
 // ---------- stolar ----------
 // en rad med sex sammetsstolar sedda bakifrån (ryggstöden skymmer publiken från axlarna och ner)
-export function stolsrad(guld){
-  return minns('rad:' + (guld | 0), () => { const P = Pix(98, 16), r = F.sammet;
+export function stolsrad(guld, fas = 2){
+  return minns('rad:' + (guld | 0) + fas, () => { const P = Pix(98, 16), r = F.sammet, t = [11, 8, 4][fas];
     for(let i = 0; i < 6; i++){ const x = 1 + i * 16;
-      P.rect(x + 2, 6, 12, 9, r[2]); P.rect(x + 3, 5, 10, 1, r[1]); P.rect(x + 2, 6, 12, 1, r[0]); P.rect(x + 2, 6, 1, 8, r[1]); P.rect(x + 13, 7, 1, 8, r[3]); P.rect(x + 3, 13, 10, 2, r[3]);
-      P.px(x + 5, 9, r[3]); P.px(x + 10, 9, r[3]); P.px(x + 4, 8, r[0]);
-      const a = guld ? F.guld : F.tra; P.rect(x, 9, 2, 6, a[2]); P.rect(x, 9, 2, 1, a[0]); P.rect(x + 14, 9, 2, 6, a[3]); P.rect(x + 14, 9, 2, 1, a[1]); }
+      P.rect(x + 2, t + 2, 12, 13 - t, r[2]); P.rect(x + 4, t, 8, 1, r[0]); P.rect(x + 3, t + 1, 10, 1, r[1]); P.px(x + 4, t + 1, r[0]); P.rect(x + 2, t + 2, 12, 1, r[1]); P.rect(x + 2, t + 2, 1, 12 - t, r[1]); P.rect(x + 13, t + 3, 1, 12 - t, r[3]); P.rect(x + 3, 13, 10, 2, r[3]); P.rect(x + 3, 14, 10, 1, r[4]);
+      if(fas === 2){ P.rect(x + 8, 7, 1, 6, r[3]); P.rect(x + 7, 7, 1, 6, r[1]); P.px(x + 5, 9, r[4]); P.px(x + 4, 8, r[0]); P.px(x + 10, 9, r[4]); P.px(x + 11, 8, r[1]); P.px(x + 5, 12, r[3]); P.px(x + 10, 12, r[3]); P.rect(x + 7, 5, 2, 1, F.guld[1]); P.px(x + 3, 4, r[0]); }
+      const a = guld ? F.guld : F.tra; P.rect(x, 9, 2, 6, a[2]); P.rect(x, 9, 2, 1, a[0]); P.px(x, 10, a[1]); P.px(x + 1, 14, a[4]); P.rect(x + 14, 9, 2, 6, a[3]); P.rect(x + 14, 9, 2, 1, a[1]); P.px(x + 15, 14, a[4]); P.px(x + 14, 10, K); }
     P.kontur(); return P.canvas(); });
 }
 // en tom plats där nästa rad kan byggas (streckad ram direkt på mattan)
@@ -267,14 +336,17 @@ export const nyttUtseende = (r = Math.random) => ({ hud: r() * 5 | 0, har: r() *
 // dir: 0 mot oss, 1 bortåt, 2 åt höger (vänster = spegelvänd). f: gångruta 0–3. o: { pers, bar, jubel, andas }
 // andas: kroppen sjunker en bildpunkt medan fötterna står kvar (tomgångsrörelsen för den som står still, K19)
 export function figur(l, dir, f, o = {}){
-  const k = `f:${l.hud}${l.har}${l.fris}${l.troja}${l.byxa}:${dir}:${f}:${o.pers | 0}${o.bar | 0}${o.jubel | 0}${o.andas | 0}`;
+  const k = `f:${l.hud}${l.har}${l.fris}${l.troja}${l.byxa}:${dir}:${f}:${o.pers | 0}${o.bar | 0}${o.jubel | 0}${o.andas | 0}${o.sitt | 0}`;
   return minns(k, () => {
     const P = Pix(16, 24), hud = PAL.hud[l.hud], har = HAR[l.har], pers = o.pers;
     const tr = pers ? [F.gradde[0], F.gradde[2]] : TROJA[l.troja], bx = pers ? [F.mork[0], F.mork[1]] : BYXA[l.byxa];
-    const gar = f === 1 || f === 3, y0 = 2 + (gar || o.andas ? 1 : 0) - (o.jubel ? 1 : 0), yb = y0 + 8, yl = yb + 6;
+    const sitt = o.sitt ? 3 : 0, gar = !sitt && (f === 1 || f === 3), y0 = 2 + sitt + (gar || o.andas ? 1 : 0) - (o.jubel ? 1 : 0), yb = y0 + 8, yl = yb + 6;
     // ben
     const lang = (h, lyft) => 21 - yl + 1 - (lyft ? 2 : 0);
-    if(dir === 2){
+    if(sitt){   // sitter på en bänk: korta ben med fötterna i golvet (från sidan pekar låren framåt)
+      if(dir === 2){ P.rect(7, 19, 5, 2, bx[0]); P.rect(7, 20, 4, 1, bx[1]); P.rect(10, 21, 2, 1, bx[1]); P.rect(10, 22, 3, 1, K); }
+      else { P.rect(5, 19, 3, 3, bx[0]); P.rect(8, 19, 3, 3, bx[1]); P.rect(5, 22, 3, 1, K); P.rect(8, 22, 3, 1, K); }
+    } else if(dir === 2){
       if(gar){ const fr = f === 1; P.rect(fr ? 8 : 5, yl, 3, lang(0, 0), bx[0]); P.rect(fr ? 5 : 8, yl, 3, lang(0, 1), bx[1]); P.rect(fr ? 8 : 5, 21, 4, 1, K); P.rect(fr ? 4 : 8, 19, 3, 1, K); }
       else { P.rect(6, yl, 4, 22 - yl, bx[0]); P.rect(6, 21, 5, 1, K); }
     } else {
@@ -282,7 +354,13 @@ export function figur(l, dir, f, o = {}){
       P.rect(5, f === 1 ? 19 : 21, 3, 1, K); P.rect(8, f === 3 ? 19 : 21, 3, 1, K);
     }
     // kropp och armar
-    P.rect(5, yb, 6, 6, tr[0]); P.rect(10, yb, 1, 6, tr[1]); P.rect(5, yb + 5, 6, 1, tr[1]);
+    const trL = mix(tr[0], 0xfff8ec, 0.38), harL = mix(har[0], 0xfff8ec, 0.3), skoL = F.mork[0];
+    P.rect(5, yb, 6, 6, tr[0]); P.rect(10, yb, 1, 6, tr[1]); P.rect(5, yb + 5, 6, 1, tr[1]); P.px(5, yb, trL); P.px(5, yb + 1, trL); if(dir !== 2) P.px(6, yb, trL);
+    if(!pers){ const d = l.troja & 3;
+      if(dir === 0){ if(d === 0){ P.px(7, yb, hud[1]); P.px(8, yb, hud[1]); P.px(7, yb + 1, F.gradde[0]); } else if(d === 1) P.rect(5, yb + 2, 6, 1, tr[1]); else if(d === 2){ P.px(8, yb + 1, trL); P.px(8, yb + 3, trL); } else { P.rect(6, yb + 2, 2, 2, tr[1]); P.px(6, yb + 2, trL); } }
+      else if(dir === 1){ if(d === 1) P.rect(5, yb + 2, 6, 1, tr[1]); else P.rect(8, yb + 1, 1, 4, tr[1]); }
+      else if(d === 1) P.rect(5, yb + 2, 6, 1, tr[1]); }
+    if(!sitt){ P.rect(5, yl, 6, 1, mul(bx[1], 0.8)); if(dir === 0) P.px(8, yl, F.guld[3]); }
     if(pers){ const v = F.sammet; if(dir === 1) P.rect(5, yb, 6, 5, v[1]); else if(dir === 0){ P.rect(5, yb, 2, 5, v[1]); P.rect(9, yb, 2, 5, v[2]); P.px(7, yb, F.guld[1]); P.px(8, yb, F.guld[1]); } else { P.rect(5, yb, 4, 5, v[1]); P.px(9, yb + 2, F.guld[1]); } }
     if(o.jubel){ P.rect(3, y0 + 4, 2, 5, tr[0]); P.rect(11, y0 + 4, 2, 5, tr[1]); P.rect(3, y0 + 2, 2, 2, hud[1]); P.rect(11, y0 + 2, 2, 2, hud[1]); }
     else if(dir === 2){ P.rect(7, yb + 1, 2, 4, tr[1]); P.rect(7 + (gar ? (f === 1 ? 1 : -1) : 0), yb + 5, 2, 1, hud[1]); }
@@ -300,6 +378,8 @@ export function figur(l, dir, f, o = {}){
       P.rect(5, y0, 6, 1, har[0]); P.rect(4, y0 + 1, 8, 2, har[0]); P.rect(4, y0 + 3, 4, 3, har[0]); P.px(4, y0 + 6, har[1]); P.rect(10, y0 + 4, 1, 2, K); P.px(9, y0 + 6, F.rosa[1]);
       if(l.fris === 1) P.rect(4, y0 + 6, 3, 3, har[0]);
     }
+    P.px(5, y0, harL); P.px(6, y0, harL); if(dir !== 0) P.px(5, y0 + 1, harL); else { P.px(4, y0 + 1, harL); P.px(6, y0 + 4, F.mork[1]); P.px(9, y0 + 4, F.mork[1]); P.px(7, y0 + 7, hud[2]); P.px(8, y0 + 7, hud[2]); }
+    for(let x = 0; x < 16; x++) if(P.get(x, 21) === K && P.get(x - 1, 21) !== K && P.get(x - 1, 21) !== skoL) P.px(x, 21, skoL);
     if(l.fris === 2 && !pers){ const m = TROJA[(l.troja + 3) % 8]; P.rect(5, y0 - 1, 6, 1, m[0]); P.rect(4, y0, 8, 2, m[0]); P.rect(11, y0, 1, 2, m[1]); if(dir === 0) P.rect(4, y0 + 2, 8, 1, m[1]); else if(dir === 2) P.rect(9, y0 + 2, 5, 1, m[1]); }
     if(l.fris === 3) P.rect(dir === 2 ? 4 : 7, y0 - 1, 2, 1, har[0]);
     if(pers){ P.rect(5, y0 - 1, 6, 1, F.sammet[1]); P.rect(4, y0, 8, 1, F.sammet[2]); if(dir === 0) P.rect(7, y0 - 1, 2, 1, F.guld[1]); }
@@ -308,6 +388,28 @@ export function figur(l, dir, f, o = {}){
     P.kontur(); return P.canvas();
   });
 }
+// ---------- kön och bänkarna i lobbyn ----------
+// en stolpe till guldrepet (8×18, foten på rad 16) och repet mellan två stolpar som står bakom varandra
+export function repstolpe(){ return minns('repstolpe', () => { const P = Pix(8, 18); P.skugga(4, 16, 3, 1, 0.3);
+  P.rect(2, 14, 4, 2, F.guld[3]); P.rect(2, 14, 4, 1, F.guld[1]); P.px(5, 15, F.guld[4]);
+  P.rect(3, 4, 2, 10, F.guld[2]); P.rect(3, 4, 1, 10, F.guld[0]); P.px(4, 8, F.guld[3]); P.px(4, 12, F.guld[4]);
+  P.rect(2, 1, 4, 3, F.guld[1]); P.rect(3, 1, 2, 1, F.guld[0]); P.px(2, 1, F.guld[0]); P.px(5, 3, F.guld[3]); P.px(5, 2, F.guld[2]); P.rect(2, 4, 4, 1, F.guld[4]);
+  P.kontur(); return P.canvas(); }); }
+export function rep(langd){ return minns('rep:' + langd, () => { const P = Pix(3, langd);
+  for(let y = 0; y < langd; y++){ P.px(0, y, F.sammet[(y & 3) === 1 ? 1 : 0]); P.px(1, y, F.sammet[(y & 3) === 3 ? 3 : 2]); P.px(2, y, F.sammet[4]); }
+  return P.canvas(); }); }
+// väggbänken: sammet med knappar längs lobbyns vägg, n rutor lång. Ritad för vänsterväggen (ryggstödet mot väggen).
+export function vaggbank(n){ return minns('vbank:' + n, () => { const H = n * 16, P = Pix(18, H + 2), r = F.sammet;
+  P.rect(1, 1, 16, H - 3, r[2]);
+  P.rect(1, 1, 4, H - 3, r[1]); P.rect(1, 1, 1, H - 3, r[0]); P.rect(4, 2, 1, H - 4, r[3]);          // ryggstödet
+  P.rect(5, 1, 10, H - 3, r[2]); P.rect(5, 1, 1, H - 3, r[1]); P.rect(15, 1, 2, H - 3, r[3]); P.rect(16, 1, 1, H - 3, r[4]);   // sitsen och framkanten
+  for(let y = 1; y < H - 3; y++){ const k = (y - 1) % 16; if(k === 15){ P.rect(5, y, 10, 1, r[3]); P.rect(1, y, 4, 1, r[2]); } else if(k === 0 && y > 1) P.rect(5, y, 9, 1, r[1]);
+    if(k === 7){ P.px(2, y, F.guld[1]); P.px(9, y, F.guld[1]); P.px(10, y + 1, r[4]); P.px(9, y + 1, r[3]); P.px(3, y + 1, r[3]); }
+    if(k === 3 || k === 11){ P.px(7, y, r[1]); P.px(12, y + 1, r[3]); } }
+  P.rect(1, 1, 16, 2, F.tra[1]); P.rect(1, 1, 16, 1, F.tra[0]); P.px(16, 2, F.tra[3]);                 // gavlarna i trä
+  P.rect(1, H - 4, 16, 2, F.tra[2]); P.rect(1, H - 4, 16, 1, F.tra[0]); P.rect(1, H - 2, 16, 2, F.tra[3]); P.rect(1, H - 1, 16, 1, F.tra[4]); P.rect(3, H, 2, 1, F.tra[4]); P.rect(13, H, 2, 1, F.tra[4]);
+  P.kontur(); return P.canvas(); }); }
+
 export function skugga(){ return minns('skugga', () => { const P = Pix(14, 6); P.skugga(7, 3, 6, 2, 0.26); return P.canvas(); }); }
 
 // ---------- sakerna i lobbyn ----------
@@ -320,6 +422,9 @@ const SAKRIT = {
     if(v){ P.rect(13, 12, 6, 5, PAL.hud[1][0]); P.rect(13, 11, 6, 2, HAR[0][0]); P.px(14, 14, K); P.px(17, 14, K); P.rect(12, 17, 8, 3, F.sammet[1]); P.rect(15, 17, 2, 3, F.gradde[0]); P.rect(13, 10, 6, 1, F.sammet[2]); }
     P.px(6, 12, 0x8cb0c0); P.px(7, 11, 0x8cb0c0); P.rect(12, 18, 8, 2, 0x1e1a14);
     lada(P, 3, 1, 26, 8, [F.gradde[0], F.gradde[1], F.gradde[3]]); bm(P, 10, 3, ['rrrrGrrrrrrr', 'rooorGroorrR', 'rrrrrGrrrrRR'], BP);
+    P.rect(1, 34, 30, 1, F.sammet[4]); P.rect(2, 35, 28, 1, F.mork[2]); for(let i = 0; i < 5; i++){ P.px(5 + i * 6, 27, F.sammet[0]); P.px(6 + i * 6, 31, F.sammet[3]); P.px(4 + i * 6, 33, F.sammet[3]); }
+    for(let i = 3; i < 32; i += 5) P.px(i, 21, F.guld[4]); P.linje(22, 11, 25, 14, 0x4a6878); P.linje(24, 11, 26, 13, 0x4a6878); P.px(5, 13, 0x8cb0c0);
+    P.rect(22, 18, 4, 2, F.gradde[0]); P.px(25, 19, F.gradde[3]); P.px(22, 18, F.guld[1]); P.rect(3, 8, 26, 1, F.petrol[0]); P.px(3, 9, F.petrol[0]);
     for(let i = 0; i < 6; i++) P.px(5 + i * 4 + (i > 2 ? 2 : 0), 1, n > 1 ? F.guld[0] : F.guld[2]); if(n > 2){ P.rect(3, 0, 26, 1, F.guld[1]); } if(n > 3){ P.px(1, 21, F.gradde[0]); P.px(30, 21, F.gradde[0]); P.rect(14, 26, 4, 4, F.guld[1]); } },
   popcorn(P, n, v){ // 16×34. v: 0/1 poppar, 2 trasig, +10 guld
     const guld = v >= 10, tras = (v % 10) === 2, fas = v % 10, b = guld ? F.guld : F.sammet;
@@ -329,23 +434,27 @@ const SAKRIT = {
     else { P.rect(2, 12 - Math.min(3, n - 1), 12, 6 + Math.min(3, n - 1), F.guld[0]); for(let i = 0; i < 9; i++){ const x = 2 + (hash(i, n, 1) * 12 | 0), y = 12 - Math.min(3, n - 1) + (hash(i, n, 2) * 5 | 0); P.px(x, y, F.gradde[0]); P.px(x + 1, y + 1, F.guld[2]); }
       P.rect(6, 6, 4, 3, F.sten[3]); P.rect(6, 6, 4, 1, F.sten[1]); for(const [x, y] of fas ? [[4, 9], [11, 8], [8, 10]] : [[5, 8], [10, 10], [12, 7]]) P.px(x, y, F.gradde[0]); }
     P.rect(0, 2, 16, 3, b[1]); P.rect(0, 2, 16, 1, b[0]); P.rect(0, 4, 16, 1, b[3]); for(let i = 0; i < 16; i += 4) P.rect(i, 3, 2, 1, guld ? F.sammet[1] : F.gradde[0]); P.rect(5, 0, 6, 2, b[2]); P.rect(5, 0, 6, 1, b[0]);
+    if(!tras){ P.linje(11, 7, 13, 9, F.gradde[0]); P.px(3, 7, F.gradde[0]); P.px(3, 8, F.gradde[0]); }
+    for(let i = 0; i < 4; i++) P.px(4 + i * 2, 28, b[4]); P.px(2, 19, b[0]); P.px(2, 20, b[0]); P.rect(2, 31, 2, 1, K); P.rect(12, 31, 2, 1, K); P.px(13, 25, b[4]); P.px(12, 22, guld ? F.gradde[0] : F.guld[0]);
     if(n > 2) P.rect(0, 17, 16, 1, F.guld[1]); if(n > 4) P.rect(7, 0, 2, 1, F.gradde[0]); },
   lask(P, n){ // 16×34 läskautomat
     P.skugga(8, 31, 8, 3); lada(P, 1, 2, 14, 30, [F.petrol[0], F.petrol[2], F.petrol[4]]); lada(P, 3, 4, 10, 8, [F.gradde[0], F.gradde[1], F.gradde[3]]); bm(P, 5, 5, ['.rrrr.', 'rroorr', 'rrrrrr', '.rrrr.', '..ww..', '..ww..'], BP);
     P.rect(3, 14, 10, 9, 0x24384a); for(let i = 0; i < 3; i++){ P.rect(4 + i * 3, 15, 2, 3, [0xe8604c, F.guld[1], 0x86c04a][i]); P.rect(4 + i * 3, 19, 2, 3, F.gradde[0]); P.px(4 + i * 3, 19, [0xe8604c, F.guld[1], 0x86c04a][i]); }
-    P.rect(3, 25, 10, 4, K); P.rect(4, 26, 8, 2, F.sten[3]); if(n > 1) P.rect(1, 1, 14, 1, F.guld[1]); if(n > 3){ P.px(2, 13, F.guld[0]); P.px(13, 13, F.guld[0]); } },
+    P.rect(3, 25, 10, 4, K); P.rect(4, 26, 8, 2, F.sten[3]); P.px(5, 26, F.sten[1]); P.px(4, 14, 0x3e5a70); P.px(5, 14, 0x3e5a70); P.px(4, 15, 0x3e5a70); P.rect(12, 14, 1, 9, 0x1a2836);
+    P.px(13, 12, F.guld[1]); P.px(13, 13, K); P.px(2, 3, F.gradde[0]); P.px(2, 4, F.petrol[0]); for(let i = 0; i < 4; i++) P.px(4 + i * 2, 30, F.petrol[4]); P.rect(2, 31, 12, 1, F.petrol[4]); if(n > 1) P.rect(1, 1, 14, 1, F.guld[1]); if(n > 3){ P.px(2, 13, F.guld[0]); P.px(13, 13, F.guld[0]); } },
   godis(P, n){ // 32×28 godisdisk med glasburkar
     P.skugga(16, 25, 15, 3); lada(P, 1, 12, 30, 14, [F.tra[0], F.tra[2], F.tra[4]]); for(let i = 0; i < 4; i++) lada(P, 3 + i * 7, 15, 6, 8, [F.tra[1], F.tra[2], F.tra[3]]);
     P.rect(0, 10, 32, 3, F.gradde[1]); P.rect(0, 10, 32, 1, F.gradde[0]); P.rect(0, 12, 32, 1, F.gradde[3]);
     const fa = [0xe8604c, F.petrol[1], F.guld[1], F.rosa[1], 0x86c04a];
     for(let i = 0; i < 4; i++){ const x = 2 + i * 7 + (i > 1 ? 1 : 0); P.rect(x, 3, 6, 7, 0xd8f0ec); P.rect(x, 3, 1, 7, F.gradde[0]); P.rect(x + 5, 3, 1, 7, 0x8cb0c0); P.rect(x + 1, 5, 4, 5, fa[i]); P.px(x + 2, 6, mix(fa[i], 0xffffff, 0.5)); P.px(x + 3, 8, mul(fa[i], 0.75)); P.rect(x, 1, 6, 2, n > 2 ? F.guld[1] : F.sammet[1]); P.px(x + 2, 0, n > 2 ? F.guld[0] : F.sammet[0]); P.px(x + 3, 0, n > 2 ? F.guld[2] : F.sammet[2]); }
+    for(let i = 0; i < 4; i++){ P.px(5 + i * 7, 19, F.guld[1]); P.px(6 + i * 7, 19, F.guld[3]); P.px(4 + i * 7, 17, F.tra[0]); P.px(7 + i * 7, 21, F.tra[3]); } P.rect(1, 25, 30, 1, F.tra[4]); for(let i = 2; i < 30; i += 4) P.px(i, 11, F.gradde[2]);
     if(n > 1) P.rect(14, 18, 4, 3, F.guld[1]); if(n > 3){ P.rect(1, 24, 30, 1, F.guld[2]); } },
   vaxt(P){ P.skugga(8, 21, 6, 2); P.rect(4, 14, 8, 8, PAL.tak[1]); P.rect(4, 14, 8, 1, PAL.tak[0]); P.rect(11, 14, 1, 8, PAL.tak[2]); P.rect(3, 13, 10, 2, PAL.tak[0]); P.rect(3, 14, 10, 1, PAL.tak[2]);
     bm(P, 1, 1, ['.....mm.......', '..mm.mnn..mm..', '.mnnmmnnnmnnN.', '.mnnnnnnnnnnN.', 'mnnnmnnnmnnnnN', 'mnnNnnnNnnnNnN', '.nN.nnnN.nnN..', '..N.nnNN..N...', '....nnN.......', '.....bB.......', '.....bB.......', '.....bB.......'], BP); },
-  bank(P){ P.skugga(16, 15, 15, 2); lada(P, 1, 2, 30, 6, [F.sammet[0], F.sammet[1], F.sammet[3]]); lada(P, 1, 7, 30, 6, [F.sammet[1], F.sammet[2], F.sammet[4]]); for(let i = 0; i < 4; i++) P.px(5 + i * 7, 4, F.guld[1]); P.rect(2, 13, 2, 3, F.tra[3]); P.rect(28, 13, 2, 3, F.tra[4]); P.rect(0, 5, 2, 9, F.tra[1]); P.rect(30, 5, 2, 9, F.tra[3]); },
+  bank(P){ P.skugga(16, 15, 15, 2); lada(P, 1, 2, 30, 6, [F.sammet[0], F.sammet[1], F.sammet[3]]); lada(P, 1, 7, 30, 6, [F.sammet[1], F.sammet[2], F.sammet[4]]); for(let i = 0; i < 4; i++){ P.px(5 + i * 7, 4, F.guld[1]); P.px(6 + i * 7, 5, F.sammet[3]); P.px(4 + i * 7, 3, F.sammet[0]); } for(const x of [9, 16, 23]){ P.rect(x, 8, 1, 4, F.sammet[3]); P.px(x - 1, 8, F.sammet[0]); } P.rect(2, 11, 28, 1, F.sammet[3]); P.rect(2, 13, 2, 3, F.tra[3]); P.rect(28, 13, 2, 3, F.tra[4]); P.rect(0, 5, 2, 9, F.tra[1]); P.rect(30, 5, 2, 9, F.tra[3]); },
   affisch(P){ P.skugga(8, 27, 6, 2); P.rect(7, 20, 2, 8, F.guld[3]); P.rect(4, 27, 8, 1, F.guld[4]); lada(P, 2, 1, 12, 19, [F.guld[0], F.guld[2], F.guld[4]]); P.rect(4, 3, 8, 15, F.petrol[3]); P.rect(4, 3, 8, 6, F.petrol[1]); bm(P, 5, 5, ['..yy..', '.yyyy.', 'yyggyy', '.yggy.', '.y..y.'], BP); P.rect(5, 13, 6, 1, F.gradde[0]); P.rect(6, 15, 4, 1, F.gradde[2]); },
   lampa(P){ P.skugga(8, 31, 5, 2); P.rect(7, 12, 2, 19, F.guld[2]); P.rect(7, 12, 1, 19, F.guld[0]); P.rect(4, 30, 8, 2, F.guld[3]); P.rect(4, 30, 8, 1, F.guld[1]); bm(P, 3, 2, ['...wwww...', '..wwwwwW..', '..wwwwwW..', '.wwwwwwwW.', '.wwyywwwW.', '.wyyyywWW.', 'wwyyyywwWW', 'wWWWWWWWWW'], BP); P.rect(6, 10, 4, 2, F.guld[0]); },
-  matta(P){ lada(P, 0, 0, 32, 32, [F.petrol[1], F.petrol[2], F.petrol[4]]); P.ram(2, 2, 28, 28, F.guld[2]); P.ram(3, 3, 26, 26, F.petrol[3]); for(let i = 0; i < 4; i++) for(let j = 0; j < 4; j++) bm(P, 5 + i * 6, 5 + j * 6, ['.c.', 'cgc', '.c.'], { c: F.petrol[0], g: F.guld[1] }); },
+  matta(P){ lada(P, 0, 0, 32, 32, [F.petrol[1], F.petrol[2], F.petrol[4]]); P.ram(2, 2, 28, 28, F.guld[2]); P.ram(3, 3, 26, 26, F.petrol[3]); for(let i = 1; i < 31; i += 2){ P.px(i, 0, F.gradde[1]); P.px(i, 31, F.gradde[3]); } for(let i = 0; i < 30; i++){ const x = 4 + (hash(i, 1, 51) * 24 | 0), y = 4 + (hash(i, 2, 51) * 24 | 0); P.px(x, y, F.petrol[3]); } P.px(2, 2, F.guld[0]); P.px(29, 29, F.guld[4]); for(let i = 0; i < 4; i++) for(let j = 0; j < 4; j++) bm(P, 5 + i * 6, 5 + j * 6, ['.c.', 'cgc', '.c.'], { c: F.petrol[0], g: F.guld[1] }); },
   palm(P, n, v){ const g = v ? { m: F.guld[0], n: F.guld[2], N: F.guld[4], b: F.guld[3], B: F.guld[4] } : BP; P.skugga(8, 33, 6, 2); P.rect(4, 27, 8, 7, v ? F.sammet[1] : F.gradde[2]); P.rect(4, 27, 8, 1, v ? F.sammet[0] : F.gradde[0]); P.rect(11, 27, 1, 7, v ? F.sammet[3] : F.gradde[3]);
     bm(P, 0, 0, ['...mm....mmm....', '..mnnm..mnnnn...', '.mn..nmmn...nN..', 'mn.mmmnnnmm..nN.', 'n.mnnnnnnnnm..N.', '.mn..nnNn..nm...', 'mn..nnNbnN..nN..', 'n..nN.bB.nN..N..', '..nN..bB..nN....', '..N...bb...N....', '......bB........', '......bb........', '......bB........', '......bb........', '......bB........', '......bb........', '......bB........', '......bb........', '......bB........', '......bb........', '......bB........', '......bb........', '......bB........', '......bb........', '......bB........', '......bb........', '......bB........'], g); },
   fontan(P){ P.skugga(16, 33, 15, 3); P.ellips(16, 25, 14, 7, F.sten[2]); P.ellips(16, 24, 14, 7, F.sten[0]); P.ellips(16, 24, 11, 5, PAL.vatten[2]); P.ellips(15, 23, 9, 3, PAL.vatten[1]); P.rect(9, 22, 3, 1, PAL.vatten[0]); P.rect(19, 25, 4, 1, PAL.vatten[0]);
@@ -354,7 +463,7 @@ const SAKRIT = {
     bm(P, 2, 2, ['.....yy.....', '.....yy.....', '....yygg....', '....yygg....', 'yyyyyyggggGG', '.yyyggggggG.', '..yggggggG..', '...gggggG...', '..yggggggG..', '..ygggGgGG..', '.yggG..GgGG.', '.gG......GG.'], BP); P.px(4, 4, F.gradde[0]); P.px(12, 3, F.gradde[0]); },
   neon(P){ P.skugga(8, 31, 6, 2); P.rect(7, 22, 2, 9, F.mork[1]); P.rect(4, 30, 8, 2, F.mork[2]); lada(P, 0, 1, 16, 22, [F.mork[0], F.natt[2], F.natt[3]]);
     bm(P, 2, 3, ['...ww.ww....', '..wwwwwww...', '.wwwwwwwww..', '.wwwwwwwww..', '.pp.cc.pp...', '.pp.cc.pp...', '.pp.cc.pp...', '..p.cc.p....', '..p.cc.p....', '..pppppp....', '............', '.yyyyyyyyy..', '............', '.c.c.c.c.c..', '............'], { w: F.guld[0], p: 0xff9a84, c: F.petrol[0], y: F.guld[1] }); },
-  rodmatta(P){ lada(P, 0, 0, 32, 32, [F.sammet[0], F.sammet[1], F.sammet[3]]); P.ram(1, 1, 30, 30, F.guld[2]); P.rect(1, 1, 30, 1, F.guld[0]); P.rect(1, 1, 1, 30, F.guld[0]); for(let j = 5; j < 28; j += 4) for(let i = 5; i < 28; i += 4) P.px(i + ((j >> 2) & 1) * 2, j, F.sammet[2]); bm(P, 10, 10, ['.....yy.....', '.....yy.....', '....yygg....', 'yyyyyyggggGG', '.yyggggggG..', '..yggggG....', '..ygggggG...', '.yggG.GgG...', '.gG....GG...'], BP); },
+  rodmatta(P){ lada(P, 0, 0, 32, 32, [F.sammet[0], F.sammet[1], F.sammet[3]]); for(let i = 0; i < 40; i++) P.px(3 + (hash(i, 1, 53) * 26 | 0), 3 + (hash(i, 2, 53) * 26 | 0), i & 1 ? F.sammet[0] : F.sammet[2]); P.ram(1, 1, 30, 30, F.guld[2]); for(let i = 1; i < 31; i += 2){ P.px(i, 0, F.guld[0]); P.px(i, 31, F.guld[4]); } P.rect(1, 1, 30, 1, F.guld[0]); P.rect(1, 1, 1, 30, F.guld[0]); for(let j = 5; j < 28; j += 4) for(let i = 5; i < 28; i += 4) P.px(i + ((j >> 2) & 1) * 2, j, F.sammet[2]); bm(P, 10, 10, ['.....yy.....', '.....yy.....', '....yygg....', 'yyyyyyggggGG', '.yyggggggG..', '..yggggG....', '..ygggggG...', '.yggG.GgG...', '.gG....GG...'], BP); },
   guldrep(P){ P.skugga(16, 15, 14, 2); for(const x of [3, 27]){ P.rect(x, 3, 2, 12, F.guld[2]); P.rect(x, 3, 1, 12, F.guld[0]); P.rect(x - 1, 1, 4, 3, F.guld[1]); P.rect(x - 1, 1, 4, 1, F.guld[0]); P.rect(x - 1, 14, 4, 2, F.guld[4]); }
     for(let i = 5; i < 27; i++){ const y = 5 + Math.round(Math.sin((i - 5) / 22 * Math.PI) * 4); P.px(i, y, F.sammet[0]); P.px(i, y + 1, F.sammet[2]); } },
   stralkastare(P){ P.skugga(8, 29, 6, 2); P.linje(8, 16, 3, 29, F.mork[1]); P.linje(8, 16, 13, 29, F.mork[1]); P.rect(7, 14, 2, 15, F.mork[0]); lada(P, 3, 3, 11, 11, [F.sten[0], F.sten[2], F.sten[4]]); P.ellips(8, 8, 3, 3, F.guld[0]); P.px(7, 7, F.gradde[0]); P.rect(2, 1, 13, 2, F.mork[1]); P.rect(1, 6, 2, 5, F.mork[1]); P.rect(14, 6, 2, 5, F.mork[2]); },
@@ -426,17 +535,66 @@ export function affisch(film, guld){
 }
 export function affischTom(){ return minns('afftom', () => { const P = Pix(22, 30); P.rect(1, 1, 20, 28, 0xcdb688); P.rect(2, 2, 18, 26, 0xdcc89c); bm(P, 7, 9, ['..kkkk..', '.kk..kk.', '.....kk.', '....kk..', '...kk...', '...kk...', '........', '...kk...'], { k: 0xb89c68 }); P.kontur(); return P.canvas(); }); }
 const SIFFRA = { 3: ['www', '..w', 'www', '..w', 'www'], 2: ['www', '..w', 'www', 'w..', 'www'], 1: ['.w.', 'ww.', '.w.', '.w.', 'www'] };
-// en filmruta på duken. fas: -3,-2,-1 = nedräkningen, annars 0/1 = två rutor som växlar
+// En filmruta på duken. fas: -3,-2,-1 = nedräkningen, annars scen × 2 + bild: varje film har sex scener i genrens
+// färger (anslaget, resan, mötet, faran, natten och slutet) och varje scen två bilder som växlar.
+const HUVUD = ['.kkkk.', 'kkkkkk', 'kkkkkk', '.kkkk.', '..kk..', '.kkkk.', 'kkkkkk', 'kkkkkk'];
+const scenFarg = (film, sc) => GENREFARG[film.genre][(film.nr + (sc >= 3 ? 1 : 0)) & 1];
+// färgen som duken lyser med i en scen (skenet på publiken)
+export const filmfarg = (film, sc) => { const fa = scenFarg(film, sc); return sc === 3 ? fa[2] : sc === 5 ? mix(fa[0], fa[1], 0.5) : fa[0]; };
 export function filmruta(film, dukNiva, fas){
-  return minns(`ruta:${film.id}:${dukNiva}:${fas}`, () => { const d = dukMatt(dukNiva), P = Pix(d.w, d.h), fa = GENREFARG[film.genre][film.nr & 1], cx = d.w >> 1;
-    if(fas < 0){ P.rect(0, 0, d.w, d.h, 0xd8c8ac); P.rect(cx, 0, 1, d.h, 0x8a8278); P.rect(0, d.h >> 1, d.w, 1, 0x8a8278); P.ellips(cx, d.h >> 1, 6, 6, 0x645e58); P.ellips(cx, d.h >> 1, 5, 5, 0xf0e4cc); bm(P, cx - 1, (d.h >> 1) - 2, SIFFRA[-fas], { w: 0x2a1c1e }); for(let y = 0; y < d.h; y += 4){ P.rect(1, y + 1, 2, 2, 0x443e3c); P.rect(d.w - 3, y + 1, 2, 2, 0x443e3c); } }
-    else { const hor = Math.round(d.h * 0.62); P.rect(0, 0, d.w, hor, fa[0]); P.rect(0, hor, d.w, d.h - hor, fa[1]); P.rect(0, hor, d.w, 1, mix(fa[1], 0xffffff, 0.25));
-      for(let i = 0; i < 6; i++){ const x = (hash(i, film.nr, 4) * d.w + fas * 3) % d.w | 0, y = hash(i, film.nr, 6) * (hor - 2) | 0; P.px(x, y, mix(fa[0], 0xffffff, 0.5)); }
-      bm(P, cx - 6 + fas * 2, Math.max(0, ((d.h - 12) >> 1) + (fas ? 1 : 0)), MOTIV[film.motiv] || MOTIV.stjarna, motivPal(film.genre));
-      if(d.w > 80){ bm(P, cx - 30 - fas, 2, ['.w.', 'www', '.w.'], { w: mix(fa[0], 0xffffff, 0.6) }); bm(P, cx + 24 + fas, 4, ['.w.', 'www', '.w.'], { w: mix(fa[0], 0xffffff, 0.6) }); }
-      if(film.genre === 'stum'){ const sx = (hash(fas, film.nr, 9) * d.w) | 0; P.rect(sx, 0, 1, d.h, 0xfff8ec, 0.5); } }
+  return minns('ruta:' + film.id + ':' + dukNiva + ':' + fas, () => { const d = dukMatt(dukNiva), P = Pix(d.w, d.h), cx = d.w >> 1, W = d.w, H = d.h;
+    if(fas < 0){ P.rect(0, 0, W, H, 0xd8c8ac); P.rect(cx, 0, 1, H, 0x8a8278); P.rect(0, H >> 1, W, 1, 0x8a8278); P.ellips(cx, H >> 1, 6, 6, 0x645e58); P.ellips(cx, H >> 1, 5, 5, 0xf0e4cc); bm(P, cx - 1, (H >> 1) - 2, SIFFRA[-fas], { w: 0x2a1c1e }); for(let y = 0; y < H; y += 4){ P.rect(1, y + 1, 2, 2, 0x443e3c); P.rect(W - 3, y + 1, 2, 2, 0x443e3c); } return P.canvas(); }
+    const sc = fas >> 1, ph = fas & 1, fa = scenFarg(film, sc), mp = motivPal(film.genre), mot = MOTIV[film.motiv] || MOTIV.stjarna, lj = mix(fa[0], 0xfff8ec, 0.55), my = Math.max(0, (H - 12) >> 1), hor = Math.round(H * 0.62);
+    const prick = (n, s) => { for(let i = 0; i < n; i++) P.px((hash(i, film.nr, s) * W + ph * 2) % W | 0, hash(i, film.nr, s + 1) * (hor - 2) | 0, lj); };
+    if(sc === 0){        // anslaget: motivet mitt i bild, sol eller måne till vänster
+      P.rect(0, 0, W, hor, fa[0]); P.rect(0, hor, W, H - hor, fa[1]); P.rect(0, hor, W, 1, mix(fa[1], 0xfff8ec, 0.25)); prick(6, 4);
+      P.ellips(12, 5, 3, 3, lj); P.px(11, 4, 0xfff8ec); bm(P, cx - 6, my + ph, mot, mp);
+    } else if(sc === 1){ // resan: kullar vid horisonten, motivet rör sig från vänster
+      P.rect(0, 0, W, hor, fa[0]); P.ellips(W * 0.72 | 0, hor + 2, 16, 6, fa[2]); P.ellips(W * 0.3 | 0, hor + 3, 20, 5, mix(fa[2], fa[1], 0.5)); P.rect(0, hor, W, H - hor, fa[1]); P.rect(0, hor, W, 1, mix(fa[1], 0xfff8ec, 0.25)); prick(4, 14);
+      for(let x = 2 + ph * 3; x < W; x += 9) P.rect(x, H - 3, 4, 1, mix(fa[1], 0x2a1c1e, 0.3));
+      bm(P, (W * 0.22 | 0) + ph * 3, my + 1, mot, mp); bm(P, W - 20 - ph, 3, ['.w.w.', 'w.w.w'], { w: lj });
+    } else if(sc === 2){ // mötet: två huvuden mot varandra och motivet mellan dem
+      P.rect(0, 0, W, H, fa[1]); P.rect(0, 0, W, 3, fa[0]); P.rect(0, H - 4, W, 4, fa[2]); P.rect(0, H - 4, W, 1, mix(fa[2], 0xfff8ec, 0.2));
+      bm(P, cx - 22, H - 12 + ph, HUVUD, { k: 0x2a1c1e }); bm(P, cx + 16, H - 12 + (1 - ph), HUVUD, { k: 0x3a2628 }); P.px(cx - 20, H - 10 + ph, lj); P.px(cx + 20, H - 10 + (1 - ph), lj);
+      bm(P, cx - 6, 1, mot, mp); if(ph) bm(P, cx - 13, 4, ['w.w'], { w: 0xfff8ec }); else bm(P, cx + 10, 4, ['w.w'], { w: 0xfff8ec });
+    } else if(sc === 3){ // faran: mörk bild med fartränder, motivet skakar
+      P.rect(0, 0, W, H, fa[2]); for(let i = 0; i < 9; i++){ const y = (hash(i, film.nr, 24) * H) | 0, x = ((hash(i, film.nr, 25) * W) + ph * 7) % W | 0; P.rect(x, y, 6 + (i & 3) * 2, 1, i & 1 ? fa[0] : lj); }
+      P.rect(0, H - 2, W, 2, 0x2a1c1e); bm(P, cx - 6 + (ph ? 2 : -1), my + (ph ? 0 : 1), mot, mp); bm(P, cx + (ph ? -14 : 10), my + 2, ['w..w', '.ww.', '.ww.', 'w..w'], { w: 0xfff0a0 });
+    } else if(sc === 4){ // natten: stjärnhimmel och måne, motivet till höger
+      P.rect(0, 0, W, hor, fa[1]); P.rect(0, hor, W, H - hor, fa[2]); P.rect(0, hor, W, 1, fa[0]); for(let i = 0; i < 14; i++) P.px(hash(i, film.nr, 34) * W | 0, hash(i, film.nr, 35) * (hor - 1) | 0, (i + ph) & 3 ? lj : 0xfff8ec);
+      P.ellips(W - 12, 5, 3, 3, 0xfff8ec); P.ellips(W - 11 + ph, 4, 2, 2, fa[1]); bm(P, (W * 0.6 | 0) - ph * 2, my + 1, mot, mp);
+    } else {             // slutet: solnedgång i tre band, motivet mitt i och glitter runt om
+      const b = H / 3 | 0; P.rect(0, 0, W, b, fa[0]); P.rect(0, b, W, b, mix(fa[0], fa[1], 0.5)); P.rect(0, b * 2, W, H - b * 2, fa[1]); P.ellips(cx, b * 2, 9, 5, lj); P.rect(0, b * 2, W, H - b * 2, fa[1]); P.rect(0, b * 2, W, 1, mix(fa[1], 0xfff8ec, 0.3));
+      bm(P, cx - 6, my, mot, mp); for(const [x, y] of [[cx - 16, 3], [cx + 13, 5], [cx - 24, 9], [cx + 22, 2]]) bm(P, x + ph, y + (x & 1 ? ph : 0), ['.w.', 'www', '.w.'], { w: 0xfff8ec });
+      for(const [x, y] of [[0, 0], [W - 3, 0], [0, H - 3], [W - 3, H - 3]]) P.rect(x, y, 3, 3, 0x2a1c1e, 0.35);
+    }
+    if(film.genre === 'stum'){ const sx = (hash(fas, film.nr, 9) * W) | 0; P.rect(sx, 0, 1, H, 0xfff8ec, 0.5); P.px((sx * 7 + 5) % W, (sx * 3) % H, 0x2a1c1e); }
     return P.canvas(); });
 }
+
+// ---------- ridån och projektorn (a6) ----------
+// ena halvan av ridån framför duken, b bildpunkter bred (ritad för vänster sida, vecken räknas från ytterkanten)
+export function rida(b, h){ return minns('rida:' + b + ':' + h, () => { const P = Pix(b, h), r = F.sammet;
+  for(let x = 0; x < b; x++){ const t = VECK[x & 7]; for(let y = 0; y < h; y++) P.px(x, y, r[y === 0 ? Math.min(4, t + 1) : t]); if((x & 7) === 4) P.px(x, (h >> 1) + (x & 3), r[3]); }
+  P.rect(b - 1, 0, 1, h, r[4]); if(b > 2) P.rect(b - 2, 0, 1, h, r[3]);
+  for(let x = 0; x < b; x++){ P.px(x, h - 2, x & 1 ? F.guld[0] : F.guld[2]); P.px(x, h - 1, F.guld[4]); }
+  return P.canvas(); }); }
+// projektorn som hänger i taket längst bak i salongen, sedd uppifrån med linsen mot duken (16×14)
+export function projektor(lyser){ return minns('proj:' + (lyser | 0), () => { const P = Pix(18, 16), m = F.mork, st = F.sten;
+  P.rect(8, 1, 2, 3, st[3]); P.px(8, 1, st[1]);                                                   // takfästet
+  lada(P, 3, 6, 12, 8, [m[0], m[1], m[3]]); P.rect(4, 7, 10, 1, mix(m[0], 0xfff8ec, 0.2)); P.rect(4, 12, 10, 1, m[2]);
+  P.ellips(5, 9, 2, 2, st[2]); P.px(5, 9, st[4]); P.px(4, 8, st[0]); P.ellips(12, 9, 2, 2, st[3]); P.px(12, 9, st[4]); P.px(11, 8, st[1]);   // filmrullarna
+  P.rect(7, 3, 4, 3, st[3]); P.rect(7, 3, 1, 3, st[1]); P.rect(8, 2, 2, 1, lyser ? F.gradde[0] : F.petrol[3]); if(lyser){ P.px(8, 3, F.guld[0]); P.px(9, 3, F.guld[0]); }
+  P.px(13, 11, lyser ? 0x86c04a : F.sammet[1]); P.px(8, 11, F.guld[2]); P.px(9, 11, F.guld[3]);
+  P.kontur(); return P.canvas(); }); }
+
+// det stora låset som sitter på en nybyggd salong tills den avtäcks (a7), 26×30
+export function storLas(){ return minns('storlas', () => { const P = Pix(26, 30), gu = F.guld, st = F.sten;
+  for(let y = 1; y < 14; y++) for(let x = 5; x < 21; x++){ const dx = x - 12.5, dy = y - 9, d = Math.hypot(dx, dy * 0.95); if(y < 9 ? d <= 8 && d > 4.2 : (x < 9 || x > 16)) P.px(x, y, x < 8 ? st[0] : x > 17 ? st[3] : y < 3 ? st[0] : st[1]); }
+  lada(P, 2, 13, 22, 16, [gu[0], gu[2], gu[4]]); P.rect(3, 14, 20, 1, gu[1]); P.rect(3, 15, 1, 13, gu[1]); P.rect(4, 26, 19, 1, gu[3]); P.rect(22, 15, 1, 12, gu[3]);
+  for(const [x, y] of [[4, 15], [21, 15], [4, 26], [21, 26]]){ P.px(x, y, gu[0]); P.px(x, y + 1, gu[4]); }
+  P.ellips(13, 19, 2, 2, K); P.rect(12, 20, 2, 5, K); P.px(12, 18, F.mork[0]); P.rect(6, 17, 1, 6, gu[0]); P.px(7, 17, gu[0]);
+  P.kontur(); return P.canvas(); }); }
 
 // ---------- effekter ----------
 export function damm(f){ return minns('damm:' + f, () => { const P = Pix(20, 16), r = 2 + f * 2; for(const [x, y, s] of [[6, 10, r], [13, 9, r - 1], [10, 5, Math.max(1, r - 2)]]){ P.ellips(x + (f - 1) * (x < 10 ? -1 : 1), y - f, s, s, F.gradde[2]); P.ellips(x + (f - 1) * (x < 10 ? -1 : 1) - 1, y - f - 1, Math.max(1, s - 1), Math.max(1, s - 1), F.gradde[0]); } return P.canvas(); }); }

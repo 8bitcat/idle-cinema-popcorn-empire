@@ -327,4 +327,9 @@ export default {
   "A week without a film? The projector is warm and the seats are waiting.": "Eine Woche ohne Film? Der Projektor ist warm und die Sitze warten.",
   "On": "An",
   "Off": "Aus",
+  "+{0} waiting outside": "+{0} warten draußen",
+  "To the red carpet": "Zum roten Teppich",
+  "Tonight: {0}. Double stars until 21!": "Heute Abend: {0}. Doppelte Sterne bis 21 Uhr!",
+  "Tonight: {0}. Triple stars until 21!": "Heute Abend: {0}. Dreifache Sterne bis 21 Uhr!",
+  "Full house!": "Ausverkauft!",
 };

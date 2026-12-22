@@ -327,4 +327,9 @@ export default {
   "Your daily gift is waiting in the lobby. Keep the streak going!": "Hadiah harian anda menanti di lobi. Teruskan rentetan anda!",
   "The popcorn is getting cold! Your audience misses you.": "Popcorn semakin sejuk! Penonton anda rindukan anda.",
   "A week without a film? The projector is warm and the seats are waiting.": "Seminggu tanpa filem? Projektor sudah panas dan kerusi sedang menanti.",
+  "+{0} waiting outside": "+{0} menunggu di luar",
+  "To the red carpet": "Ke karpet merah",
+  "Tonight: {0}. Double stars until 21!": "Malam ini: {0}. Bintang berganda hingga pukul 21!",
+  "Tonight: {0}. Triple stars until 21!": "Malam ini: {0}. Bintang tiga kali ganda hingga pukul 21!",
+  "Full house!": "Penuh!",
 };

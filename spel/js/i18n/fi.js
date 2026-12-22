@@ -327,4 +327,9 @@ export default {
   "Build your cinema room by room": "Rakenna teatterisi sali kerrallaan",
   "From corner cinema to premiere palace": "Kulmakinosta ensi-iltapalatsiksi",
   "Collect film posters": "Kerää elokuvajulisteita",
+  "+{0} waiting outside": "+{0} odottaa ulkona",
+  "To the red carpet": "Punaiselle matolle",
+  "Tonight: {0}. Double stars until 21!": "Tänä iltana: {0}. Tuplatähdet klo 21 asti!",
+  "Tonight: {0}. Triple stars until 21!": "Tänä iltana: {0}. Kolminkertaiset tähdet klo 21 asti!",
+  "Full house!": "Täysi sali!",
 };
