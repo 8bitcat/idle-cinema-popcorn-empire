@@ -50,8 +50,8 @@ function byggRader(flik){
     for(let i = 0; i < s.sal.length; i++){ const ss = s.sal[i], namn = L(['Screen {0}', 'Salong {0}'], i + 1);
       if(ss.rader < D.MAXRADER) ut.push({ pris: D.radPris(i, ss.rader), ik: 'stol', namn: namn + ': ' + L(['seat row {0}', 'stolsrad {0}'], ss.rader + 1), text: L(['+6 seats. More guests at every showing.', '+6 platser. Fler i publiken på varje visning.']), id: 'kop-rad-' + i, kop: () => VA.kopRad(i), efter: () => { if(guide){ A.stang(); A.visaRum(VA.salRum(i)); } } });
       if(ss.duk < D.MAXDUK) ut.push({ pris: D.dukPris(i, ss.duk), ik: 'duk', namn: namn + ': ' + L(D.DUKNAMN[ss.duk + 1]), text: L(['Tickets ×{0} and more stars.', 'Biljetterna ×{0} och fler stjärnor.'], (D.DUKMULT[ss.duk + 1] / D.DUKMULT[ss.duk]).toFixed(1).replace('.', LANG === 'en' ? '.' : ',')), id: 'kop-duk-' + i, kop: () => VA.kopDuk(i) }); }
-    const ns = VA.nastaSalong(); if(ns) ut.push({ pris: ns.pris, las: s.niva < ns.niva ? ns.niva : null, ik: 'rum', namn: L(['Screen {0}', 'Salong {0}'], ns.i + 1), text: L(['A new screen room with 12 seats.', 'En ny salong med 12 platser.']), id: 'kop-sal', ny: 2, kop: () => VA.kopSalong(), efter: (r) => A.avtack(r.rum) });
-    for(const [typ, d] of Object.entries(D.RUM)) if(!VA.harRum(typ)) ut.push({ pris: d.pris, las: s.niva < d.niva ? d.niva : null, ik: d.ikon, namn: L(d.namn), text: L(d.text), id: 'kop-rum-' + typ, ny: 2, kop: () => VA.kopRum(typ), efter: (r) => A.avtack(r.rum) });
+    const ns = VA.nastaSalong(); if(ns) ut.push({ pris: ns.pris, las: s.niva < ns.niva ? ns.niva : null, ik: 'rum', namn: L(['Screen {0}', 'Salong {0}'], ns.i + 1), text: L(['A new screen room with 12 seats.', 'En ny salong med 12 platser.']), id: 'kop-sal', ny: 2, kop: () => VA.kopSalong(), efter: (r) => { A.hStat('salong_byggd', { plats: 's' + (ns.i + 1), niva: s.niva + 1, pris: ns.pris }); A.avtack(r.rum); } });   // p1
+    for(const [typ, d] of Object.entries(D.RUM)) if(!VA.harRum(typ)) ut.push({ pris: d.pris, las: s.niva < d.niva ? d.niva : null, ik: d.ikon, namn: L(d.namn), text: L(d.text), id: 'kop-rum-' + typ, ny: 2, kop: () => VA.kopRum(typ), efter: (r) => { A.hStat('rum_byggt', { plats: typ, niva: s.niva + 1, pris: d.pris }); A.avtack(r.rum); } });   // p1
   } else if(flik === 'disk'){
     for(const [id, d] of Object.entries(D.SAKER)){ if(d.typ !== 'disk') continue; const egna = s.saker.filter(a => a.id === id);
       for(const a of egna){ if(a.trasig){ ut.push({ pris: -1, ik: d.ikon, namn: L(d.namn), text: L(['Broken. Tap it in the lobby to fix it.', 'Trasig. Tryck på den i lobbyn så lagas den.']) }); continue; }
@@ -300,7 +300,7 @@ export const RUTOR = {
       stycke(L(['Welcome back! You were away for {0}. The staff put the takings in the safe.', 'Välkommen tillbaka! Du var borta i {0}. Personalen lade intäkterna i kassaskåpet.'], tidLang(m.sek)), x + w / 2, y + 62, w - 16, { size: 13, farg: C.gradde, align: 'center', mitt: true, lh: 16 });
       textIk([{ ik: 'mynt', stor: 1 }, '+' + fmt(m.mynt * (m.dubbel ? 2 : 1))], x + w / 2, y + 116, { size: 26, bold: true, farg: C.guldL, align: 'center' });
       text(m.full ? L(['The safe was full ({0} h). Come back sooner next time!', 'Kassaskåpet blev fullt ({0} h). Kom tillbaka tidigare nästa gång!'], tak) : L(['The safe holds {0} hours.', 'Kassaskåpet rymmer {0} timmar.'], tak), x + w / 2, y + 150, { size: 11, farg: C.papper2, align: 'center', max: w });
-      const ta = (sedan) => { const n = m.mynt * (m.dubbel ? 2 : 1); S().mynt += n; m.mynt = 0; A.flyg('mynt', V.W / 2, V.H / 2 - 40, n, 10); A.ljud('kassa'); A.spara(); if(sedan) m.efter = sedan; A.stang(); };
+      const ta = (sedan) => { const n = m.mynt * (m.dubbel ? 2 : 1); S().mynt += n; m.mynt = 0; A.hStat('kassaskap', { plats: sedan ? 'bygg' : 'hamta', mynt: n, dubblat: m.dubbel ? 1 : 0, timmar: Math.round((m.sek || 0) / 360) / 10 }); A.flyg('mynt', V.W / 2, V.H / 2 - 40, n, 10); A.ljud('kassa'); A.spara(); if(sedan) m.efter = sedan; A.stang(); };
       // m5: vad mynten räcker till, och en knapp som hämtar dem och öppnar rätt flik
       let by = y + 172;
       if(info.rt){ text(L(['Enough for: {0}', 'Räcker till: {0}'], info.rt), x + w / 2, by + 4, { size: 12, bold: true, farg: C.gradde, align: 'center', max: w - 8 }); by += 24; }
@@ -312,7 +312,7 @@ export const RUTOR = {
       if(m.erbj && !VA.kopt('dubbelkassa')){ const ex = m.extra * (m.dubbel ? 2 : 1); by += 6; papper(x, by, w, 64); ik('kassa', x + 8, by + 18);
         stycke(L(['With Double Box Office: +{0} more', 'Med Dubbel biljettkassa: +{0} till'], fmt(ex)), x + 44, by + 32, w - 44 - 112, { size: 12, bold: true, mitt: true, maxRader: 3, lh: 14 });
         knapp('kop-dubbelkassa', x + w - 106, by + 10, 100, 44, PL.prisText('dubbelkassa'), async () => { const r = await A.kop('dubbelkassa', 'kassaskap');
-          if(r === 'ok'){ const n = m.mynt * (m.dubbel ? 2 : 1) + ex; m.mynt = 0; m.extra = 0; S().mynt += n; A.flyg('mynt', V.W / 2, V.H / 2 - 40, n, 10); A.spara(); } }, { farg: 'gron', size: 14 }); }   // köpet ger också det som stod i raden
+          if(r === 'ok'){ const n = m.mynt * (m.dubbel ? 2 : 1) + ex; m.mynt = 0; m.extra = 0; A.hStat('kassaskap', { plats: 'kop', mynt: n, dubblat: m.dubbel ? 1 : 0, timmar: Math.round((m.sek || 0) / 360) / 10 }); S().mynt += n; A.flyg('mynt', V.W / 2, V.H / 2 - 40, n, 10); A.spara(); } }, { farg: 'gron', size: 14 }); }   // köpet ger också det som stod i raden
     } },
   saknas: { h: (m) => 58 + 132 + (S().bilj >= 10 ? 54 : 0) + (m.kop ? 54 : 0) + 62, titel: () => L(['Not enough coins', 'För lite mynt']), paus: true,
     oppnad(m){ m.kop = !X.forstaPass && !X.saknasKop; if(m.kop) X.saknasKop = 1; },   // K22: köpet erbjuds högst en gång per pass, aldrig i första passet

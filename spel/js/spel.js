@@ -504,6 +504,7 @@ function uppdatera(dt){
   if(!pausad){ let kvar = dt; while(kvar > 0){ const d = Math.min(0.05, kvar); VA.steg(d); kvar -= d; } }
   guideSteg(); tipsKoll(dt); zoomSteg(dt); X.guideT = (X.guideT || 0) + dt;
   if(X.delBlink > 0) X.delBlink -= dt;
+  if(R.premiar && S().premBesok !== VA.idag()){ S().premBesok = VA.idag(); hStat('premiar_besok', { plats: 'n' + (S().niva + 1) }); }   // p1: spelaren är inne under kvällens premiär (en gång per dag)
   // a1: när sista stjärnan har landat står stapeln full och blinkar i 0,6 s, och sedan byter raden till nästa nivå
   if(X.visNiva != null && X.visNiva < S().niva && vantar('stj') === 0){ X.nivaBlink = (X.nivaBlink || 0) + dt; if(X.nivaBlink >= 0.6){ X.nivaBlink = 0; X.visNiva++; } }
   { const mal = nastaVal() || VA.delmal() ? 1 : 0, a = X.nastaA || 0; X.nastaA = mal > a ? Math.min(1, a + dt / 0.25) : Math.max(0, a - dt / 0.25); }   // K16: raden «Nästa» glider in

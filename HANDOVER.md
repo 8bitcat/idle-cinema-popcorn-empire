@@ -23,3 +23,9 @@
 - Ljud: `tools/ljud/` (ft_start.cmd gpu:<nr>, ft_valj.py, ft_commit.sh).
 - Bygge: `jobb.mjs ny --ko bygg …` och `MSYS_NO_PATHCONV=1 jobb.mjs kor bygg:<nr> -- wsl.exe -d Ubuntu -- bash /mnt/c/GamesProjects/<mapp>/ios-linux/bygg.sh bio <version>`.
 - Pages (support/integritet/startsida): `bash tools/push.sh origin master` till 8bitcat/idle-cinema-popcorn-empire.
+
+## Spår A (22 dec, grenen sparA, inte sammanslagen och inte publicerad)
+- 16 delar ur rapporten, en commit per del: u1 u2 u3 u5 m7 m1 m2 m3 m5 p2 p5 m6 m9 a1 a2 p1. Besluten står i BESLUT.md under «2026-12-22 – spår A».
+- Nytt att känna till i koden: `byggVal()`, `nastaSteg()` och `rackerTill()` i rutor.js (vad går att bygga, nästa steg, vad en summa räcker till), `A.oppnaOver()` (ruta ovanpå ruta), `zoomLage()` i spel.js (första filmen nära), `delmal()`, `forfyll()` och `premiarPublik()` i varld.js, NIVANY och DELMAL i data.js.
+- Räknarna överst är högre (`hudH()`): raden «Nästa» och premiärens band. Spår B:s premiärgrafik vid entrén rör inte bandet.
+- Nya stats8-händelser: salong_byggd, rum_byggt, kassaskap, premiar_besok, delmal och erbjudande_visat med plats kassaskap.
