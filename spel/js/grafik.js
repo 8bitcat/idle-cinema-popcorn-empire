@@ -174,7 +174,7 @@ function vaggSal(P, x, y, w, ramp = F.sammet){
 // valvet i väggen där korridoren går igenom (kolumn 10)
 function valv(P, x, y){ korridor(P, x, y, 32); P.rect(x, y, 2, 32, F.guld[3]); P.rect(x, y, 1, 32, F.guld[1]); P.rect(x + 14, y, 2, 32, F.guld[4]); P.rect(x + 14, y, 1, 32, F.guld[2]); P.rect(x + 2, y, 12, 2, F.guld[2]); P.rect(x + 2, y + 2, 12, 1, F.guld[4]); P.rect(x + 2, y + 3, 12, 3, 0x1e1a14, 0.3); }
 
-const DUK_W = [56, 72, 88, 104, 120], DUK_H = [14, 16, 18, 20, 22];
+const DUK_W = [72, 84, 96, 110, 124], DUK_H = [17, 18, 19, 20, 22];   // a3: större bild redan på lakansduken
 export const dukMatt = (n) => ({ w: DUK_W[n], h: DUK_H[n], x: 88 - DUK_W[n] / 2, y: 9 + (22 - DUK_H[n]) / 2 | 0 });
 
 // Ett rums bakgrund (192 bildpunkter bred): vägg 2 rutor + golv `rader` rutor. Marken har ingen kontur.
@@ -200,7 +200,8 @@ export function rumBild(typ, o = {}){
       // filmduken med ram
       const d = dukMatt(o.duk | 0), ram = o.guld ? F.guld : [F.mork[0], F.mork[1], F.mork[2], K, K];
       P.rect(d.x - 2, d.y - 2, d.w + 4, d.h + 4, ram[2]); P.rect(d.x - 2, d.y - 2, d.w + 4, 1, ram[0]); P.rect(d.x - 2, d.y - 2, 1, d.h + 4, ram[0]); P.rect(d.x - 2, d.y + d.h + 1, d.w + 4, 1, ram[4]); P.rect(d.x + d.w + 1, d.y - 2, 1, d.h + 4, ram[4]);
-      P.rect(d.x, d.y, d.w, d.h, F.gradde[2]); P.rect(d.x, d.y, d.w, 1, F.gradde[1]);
+      P.rect(d.x, d.y, d.w, d.h, 0x322428); P.rect(d.x, d.y, d.w, 1, F.mork[1]); P.rect(d.x, d.y + d.h - 1, d.w, 1, K); P.rect(d.x + d.w - 1, d.y, 1, d.h, K);   // duken är mörk mellan filmerna
+      for(let i = 0; i < 5; i++){ P.px(d.x + 6 + i, d.y + 7 - i, F.mork[1]); P.px(d.x + 10 + i, d.y + 8 - i, F.mork[1]); }
       for(const [a, b] of [[d.x - 2, d.y - 2], [d.x + d.w + 1, d.y - 2], [d.x - 2, d.y + d.h + 1], [d.x + d.w + 1, d.y + d.h + 1]]) P.px(a, b, o.guld ? F.gradde[0] : F.mork[0]);
       for(let x = d.x + 4; x < d.x + d.w - 2; x += 8) P.px(x, d.y - 2, o.guld ? F.guld[1] : F.mork[1]);
       // nödutgången i vänsterväggen vid gången
@@ -534,15 +535,40 @@ export function affisch(film, guld){
 }
 export function affischTom(){ return minns('afftom', () => { const P = Pix(22, 30); P.rect(1, 1, 20, 28, 0xcdb688); P.rect(2, 2, 18, 26, 0xdcc89c); bm(P, 7, 9, ['..kkkk..', '.kk..kk.', '.....kk.', '....kk..', '...kk...', '...kk...', '........', '...kk...'], { k: 0xb89c68 }); P.kontur(); return P.canvas(); }); }
 const SIFFRA = { 3: ['www', '..w', 'www', '..w', 'www'], 2: ['www', '..w', 'www', 'w..', 'www'], 1: ['.w.', 'ww.', '.w.', '.w.', 'www'] };
-// en filmruta på duken. fas: -3,-2,-1 = nedräkningen, annars 0/1 = två rutor som växlar
+// En filmruta på duken. fas: -3,-2,-1 = nedräkningen, annars scen × 2 + bild: varje film har sex scener i genrens
+// färger (anslaget, resan, mötet, faran, natten och slutet) och varje scen två bilder som växlar.
+const HUVUD = ['.kkkk.', 'kkkkkk', 'kkkkkk', '.kkkk.', '..kk..', '.kkkk.', 'kkkkkk', 'kkkkkk'];
+const scenFarg = (film, sc) => GENREFARG[film.genre][(film.nr + (sc >= 3 ? 1 : 0)) & 1];
+// färgen som duken lyser med i en scen (skenet på publiken)
+export const filmfarg = (film, sc) => { const fa = scenFarg(film, sc); return sc === 3 ? fa[2] : sc === 5 ? mix(fa[0], fa[1], 0.5) : fa[0]; };
 export function filmruta(film, dukNiva, fas){
-  return minns(`ruta:${film.id}:${dukNiva}:${fas}`, () => { const d = dukMatt(dukNiva), P = Pix(d.w, d.h), fa = GENREFARG[film.genre][film.nr & 1], cx = d.w >> 1;
-    if(fas < 0){ P.rect(0, 0, d.w, d.h, 0xd8c8ac); P.rect(cx, 0, 1, d.h, 0x8a8278); P.rect(0, d.h >> 1, d.w, 1, 0x8a8278); P.ellips(cx, d.h >> 1, 6, 6, 0x645e58); P.ellips(cx, d.h >> 1, 5, 5, 0xf0e4cc); bm(P, cx - 1, (d.h >> 1) - 2, SIFFRA[-fas], { w: 0x2a1c1e }); for(let y = 0; y < d.h; y += 4){ P.rect(1, y + 1, 2, 2, 0x443e3c); P.rect(d.w - 3, y + 1, 2, 2, 0x443e3c); } }
-    else { const hor = Math.round(d.h * 0.62); P.rect(0, 0, d.w, hor, fa[0]); P.rect(0, hor, d.w, d.h - hor, fa[1]); P.rect(0, hor, d.w, 1, mix(fa[1], 0xffffff, 0.25));
-      for(let i = 0; i < 6; i++){ const x = (hash(i, film.nr, 4) * d.w + fas * 3) % d.w | 0, y = hash(i, film.nr, 6) * (hor - 2) | 0; P.px(x, y, mix(fa[0], 0xffffff, 0.5)); }
-      bm(P, cx - 6 + fas * 2, Math.max(0, ((d.h - 12) >> 1) + (fas ? 1 : 0)), MOTIV[film.motiv] || MOTIV.stjarna, motivPal(film.genre));
-      if(d.w > 80){ bm(P, cx - 30 - fas, 2, ['.w.', 'www', '.w.'], { w: mix(fa[0], 0xffffff, 0.6) }); bm(P, cx + 24 + fas, 4, ['.w.', 'www', '.w.'], { w: mix(fa[0], 0xffffff, 0.6) }); }
-      if(film.genre === 'stum'){ const sx = (hash(fas, film.nr, 9) * d.w) | 0; P.rect(sx, 0, 1, d.h, 0xfff8ec, 0.5); } }
+  return minns('ruta:' + film.id + ':' + dukNiva + ':' + fas, () => { const d = dukMatt(dukNiva), P = Pix(d.w, d.h), cx = d.w >> 1, W = d.w, H = d.h;
+    if(fas < 0){ P.rect(0, 0, W, H, 0xd8c8ac); P.rect(cx, 0, 1, H, 0x8a8278); P.rect(0, H >> 1, W, 1, 0x8a8278); P.ellips(cx, H >> 1, 6, 6, 0x645e58); P.ellips(cx, H >> 1, 5, 5, 0xf0e4cc); bm(P, cx - 1, (H >> 1) - 2, SIFFRA[-fas], { w: 0x2a1c1e }); for(let y = 0; y < H; y += 4){ P.rect(1, y + 1, 2, 2, 0x443e3c); P.rect(W - 3, y + 1, 2, 2, 0x443e3c); } return P.canvas(); }
+    const sc = fas >> 1, ph = fas & 1, fa = scenFarg(film, sc), mp = motivPal(film.genre), mot = MOTIV[film.motiv] || MOTIV.stjarna, lj = mix(fa[0], 0xfff8ec, 0.55), my = Math.max(0, (H - 12) >> 1), hor = Math.round(H * 0.62);
+    const prick = (n, s) => { for(let i = 0; i < n; i++) P.px((hash(i, film.nr, s) * W + ph * 2) % W | 0, hash(i, film.nr, s + 1) * (hor - 2) | 0, lj); };
+    if(sc === 0){        // anslaget: motivet mitt i bild, sol eller måne till vänster
+      P.rect(0, 0, W, hor, fa[0]); P.rect(0, hor, W, H - hor, fa[1]); P.rect(0, hor, W, 1, mix(fa[1], 0xfff8ec, 0.25)); prick(6, 4);
+      P.ellips(12, 5, 3, 3, lj); P.px(11, 4, 0xfff8ec); bm(P, cx - 6, my + ph, mot, mp);
+    } else if(sc === 1){ // resan: kullar vid horisonten, motivet rör sig från vänster
+      P.rect(0, 0, W, hor, fa[0]); P.ellips(W * 0.72 | 0, hor + 2, 16, 6, fa[2]); P.ellips(W * 0.3 | 0, hor + 3, 20, 5, mix(fa[2], fa[1], 0.5)); P.rect(0, hor, W, H - hor, fa[1]); P.rect(0, hor, W, 1, mix(fa[1], 0xfff8ec, 0.25)); prick(4, 14);
+      for(let x = 2 + ph * 3; x < W; x += 9) P.rect(x, H - 3, 4, 1, mix(fa[1], 0x2a1c1e, 0.3));
+      bm(P, (W * 0.22 | 0) + ph * 3, my + 1, mot, mp); bm(P, W - 20 - ph, 3, ['.w.w.', 'w.w.w'], { w: lj });
+    } else if(sc === 2){ // mötet: två huvuden mot varandra och motivet mellan dem
+      P.rect(0, 0, W, H, fa[1]); P.rect(0, 0, W, 3, fa[0]); P.rect(0, H - 4, W, 4, fa[2]); P.rect(0, H - 4, W, 1, mix(fa[2], 0xfff8ec, 0.2));
+      bm(P, cx - 22, H - 12 + ph, HUVUD, { k: 0x2a1c1e }); bm(P, cx + 16, H - 12 + (1 - ph), HUVUD, { k: 0x3a2628 }); P.px(cx - 20, H - 10 + ph, lj); P.px(cx + 20, H - 10 + (1 - ph), lj);
+      bm(P, cx - 6, 1, mot, mp); if(ph) bm(P, cx - 13, 4, ['w.w'], { w: 0xfff8ec }); else bm(P, cx + 10, 4, ['w.w'], { w: 0xfff8ec });
+    } else if(sc === 3){ // faran: mörk bild med fartränder, motivet skakar
+      P.rect(0, 0, W, H, fa[2]); for(let i = 0; i < 9; i++){ const y = (hash(i, film.nr, 24) * H) | 0, x = ((hash(i, film.nr, 25) * W) + ph * 7) % W | 0; P.rect(x, y, 6 + (i & 3) * 2, 1, i & 1 ? fa[0] : lj); }
+      P.rect(0, H - 2, W, 2, 0x2a1c1e); bm(P, cx - 6 + (ph ? 2 : -1), my + (ph ? 0 : 1), mot, mp); bm(P, cx + (ph ? -14 : 10), my + 2, ['w..w', '.ww.', '.ww.', 'w..w'], { w: 0xfff0a0 });
+    } else if(sc === 4){ // natten: stjärnhimmel och måne, motivet till höger
+      P.rect(0, 0, W, hor, fa[1]); P.rect(0, hor, W, H - hor, fa[2]); P.rect(0, hor, W, 1, fa[0]); for(let i = 0; i < 14; i++) P.px(hash(i, film.nr, 34) * W | 0, hash(i, film.nr, 35) * (hor - 1) | 0, (i + ph) & 3 ? lj : 0xfff8ec);
+      P.ellips(W - 12, 5, 3, 3, 0xfff8ec); P.ellips(W - 11 + ph, 4, 2, 2, fa[1]); bm(P, (W * 0.6 | 0) - ph * 2, my + 1, mot, mp);
+    } else {             // slutet: solnedgång i tre band, motivet mitt i och glitter runt om
+      const b = H / 3 | 0; P.rect(0, 0, W, b, fa[0]); P.rect(0, b, W, b, mix(fa[0], fa[1], 0.5)); P.rect(0, b * 2, W, H - b * 2, fa[1]); P.ellips(cx, b * 2, 9, 5, lj); P.rect(0, b * 2, W, H - b * 2, fa[1]); P.rect(0, b * 2, W, 1, mix(fa[1], 0xfff8ec, 0.3));
+      bm(P, cx - 6, my, mot, mp); for(const [x, y] of [[cx - 16, 3], [cx + 13, 5], [cx - 24, 9], [cx + 22, 2]]) bm(P, x + ph, y + (x & 1 ? ph : 0), ['.w.', 'www', '.w.'], { w: 0xfff8ec });
+      for(const [x, y] of [[0, 0], [W - 3, 0], [0, H - 3], [W - 3, H - 3]]) P.rect(x, y, 3, 3, 0x2a1c1e, 0.35);
+    }
+    if(film.genre === 'stum'){ const sx = (hash(fas, film.nr, 9) * W) | 0; P.rect(sx, 0, 1, H, 0xfff8ec, 0.5); P.px((sx * 7 + 5) % W, (sx * 3) % H, 0x2a1c1e); }
     return P.canvas(); });
 }
 

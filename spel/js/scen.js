@@ -26,6 +26,28 @@ export function lobby(lista, K){
   }
 }
 
+// ---------- salongen: filmen på duken och ljuset (a3) ----------
+const NEDR = 3, TS = 32;                             // nedräkningen på duken tar tre sekunder
+// scenen som visas just nu: 0–5, jämnt fördelade över filmen
+const scenNu = (i) => { const r = R.sal[i]; return Math.max(0, Math.min(5, Math.floor((r.t - NEDR) / (VA.filmTid(i) - NEDR) * 6))); };
+const rgba = (c, a) => `rgba(${(c >> 16) & 255},${(c >> 8) & 255},${c & 255},${a})`;
+export function duk(rum, K){
+  const i = rum.i, r = R.sal[i], d = G.dukMatt(VA.S.sal[i].duk), x = K.sx(0) + d.x * 2, y = K.sy(rum.y0 - 2) + d.y * 2;
+  if(r.lage !== 'film') return;
+  const fas = r.t < NEDR ? -(NEDR - Math.floor(r.t)) : scenNu(i) * 2 + (Math.floor(r.t * 3) & 1);
+  rit(G.filmruta(r.film, VA.S.sal[i].duk, fas), x, y);
+  if((Math.floor(X.t * 12) % 9) === 0) rekt(x, y, d.w * 2, d.h * 2, 'rgba(255,248,236,.14)');   // projektorn flimrar
+}
+// mörkret i salongen medan filmen går, och dukens sken på publiken: fyra band i scenens färg, starkast närmast duken
+export function morker(rum, K){
+  const i = rum.i, r = R.sal[i]; if(r.lage !== 'film') return;
+  const x = K.sx(1), y = K.sy(rum.y0);
+  rekt(x, y, 9 * TS, 6 * TS, 'rgba(24,12,34,.42)');
+  const c = r.t < NEDR ? 0xf0e4cc : G.filmfarg(r.film, scenNu(i)), fl = (Math.floor(X.t * 12) % 9) === 0 ? 1.4 : 1;
+  [0.2, 0.13, 0.08, 0.04].forEach((a, b) => rekt(x + b * 12, y + 28 + b * 30, 9 * TS - b * 24, 30, rgba(c, a * fl)));
+  rekt(x, y, 9 * TS, 10, rgba(c, 0.22));
+}
+
 // ---------- det som ligger över publiken ----------
 let uteT = 0, uteN = 0, uteSyns = false;
 export function efter(K){

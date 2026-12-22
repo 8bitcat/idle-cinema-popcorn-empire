@@ -187,7 +187,7 @@ function ritaVarld(){
   // salongerna
   for(const rum of R.rum){ if(!syns(rum.y0 - 2, rum.y0 + rum.rader)) continue;
     if(rum.typ === 'sal'){ const i = rum.i, ss = s.sal[i], r = R.sal[i], d = G.dukMatt(ss.duk);
-      if(r.lage === 'film'){ const fas = r.t < 3 ? -(3 - Math.floor(r.t)) : (Math.floor(r.t * 3) & 1); rit(G.filmruta(r.film, ss.duk, fas), V.OX + d.x * 2, sy(rum.y0 - 2) + d.y * 2); if((Math.floor(X.t * 12) % 9) === 0) rekt(V.OX + d.x * 2, sy(rum.y0 - 2) + d.y * 2, d.w * 2, d.h * 2, 'rgba(255,248,236,.14)'); }
+      SC.duk(rum, KX);
       if(ss.rader < D.MAXRADER) rit(G.radTom(), sx(2), sy(rum.y0 + 1 + ss.rader));
       for(let n = 0; n < ss.smuts * 4; n++){ const hx = Math.abs(Math.sin(i * 7 + n * 13.7)) * 7.4 + 1, hy = Math.abs(Math.cos(i * 3 + n * 9.1)) * 4.6 + 0.2; rit(G.skrap(n), sx(hx), sy(rum.y0 + hy) + 6); }
       for(let a = 0; a < ss.rader; a++) lista.push([rum.y0 + 1 + a + 0.95, () => rit(G.stolsrad(false), sx(2) - 2, sy(rum.y0 + 1 + a))]);
@@ -209,7 +209,7 @@ function ritaVarld(){
   for(const rum of R.rum){ if(!syns(rum.y0 - 2, rum.y0 + rum.rader)) continue;
     const yv = sy(rum.y0 - 2);
     if(rum.typ === 'sal'){ const i = rum.i, ss = s.sal[i], r = R.sal[i], n = r.plats.reduce((a, rad) => a + rad.filter(q => q && q.lage === 'sitter').length, 0), cap = VA.platser(i);
-      if(r.lage === 'film'){ rekt(sx(1), sy(rum.y0), 9 * TS, 6 * TS, 'rgba(24,12,34,.42)'); rekt(sx(1), sy(rum.y0), 9 * TS, 10, 'rgba(255,241,214,.10)'); }
+      SC.morker(rum, KX);
       const namn = L(['Screen {0}', 'Salong {0}'], i + 1) + ' · ' + L(r.film.namn);
       rekt(sx(1), sy(rum.y0) + 2, 9 * TS, 24, 'rgba(42,28,30,.82)'); rekt(sx(1), sy(rum.y0) + 26, 9 * TS, 2, 'rgba(42,28,30,.4)');   // K5: namnraden läses alltid, även över publiken
       text(namn, sx(1) + 6, sy(rum.y0) + 14, { size: 12, bold: true, farg: C.gradde, kant: C.mork, max: 8.6 * TS - 70 });
