@@ -179,7 +179,7 @@ export const dukMatt = (n) => ({ w: DUK_W[n], h: DUK_H[n], x: 88 - DUK_W[n] / 2,
 
 // Ett rums bakgrund (192 bildpunkter bred): vägg 2 rutor + golv `rader` rutor. Marken har ingen kontur.
 export function rumBild(typ, o = {}){
-  const rader = o.rader || 6, k = `rum:${typ}:${rader}:${o.duk | 0}:${o.guld | 0}:${o.matta | 0}`;
+  const rader = o.rader || 6, k = `rum:${typ}:${rader}:${o.duk | 0}:${o.guld | 0}:${o.matta | 0}` + krok.nyckel();
   return minns(k, () => {
     const H = (2 + rader) * T, P = Pix(192, H);
     sidovagg(P, 0, 0, H); sidovagg(P, 176, 0, H);
@@ -263,12 +263,12 @@ export function rumBild(typ, o = {}){
       P.skugga(72, 128, 11, 3); lada(P, 62, 108, 20, 18, [F.sammet[0], F.sammet[1], F.sammet[3]]); for(let i = 0; i < 24; i += 4) P.rect(60 + i, 104, 2, 4, (i & 4) ? F.gradde[0] : F.sammet[1]); P.rect(66, 112, 12, 6, F.guld[0]); P.rect(66, 112, 12, 1, F.gradde[0]);
     }
     if(typ !== 'tak') valv(P, 160, 0); else { P.rect(160, 0, 16, 32, F.natt[2]); korridor(P, 160, 20, 12); P.rect(160, 18, 16, 2, F.sten[2]); }
-    return P.canvas();
+    krok.rum?.(P, typ); return P.canvas();
   });
 }
 // gatan utanför: husväggens topp med dörröppning, trottoar, entrétak med lampor och asfalt. guld = röda mattan (nivå 10 eller köpet)
 export function gata(dorrX, matta){
-  return minns('gata:' + dorrX + ':' + (matta | 0), () => {
+  return minns('gata:' + dorrX + ':' + (matta | 0) + krok.nyckel(), () => {
     const H = 72, P = Pix(192, H), dx = dorrX * T, st = F.sten, gr = F.gron;
     // husväggens topp och tröskeln
     P.rect(0, 0, 192, 8, F.mork[1]); P.rect(0, 0, 192, 1, F.mork[0]); P.rect(0, 7, 192, 1, K);
@@ -304,15 +304,15 @@ export function gata(dorrX, matta){
     // krukväxter vid entrén
     for(const x of [dx - 30, dx + 34]){ P.skugga(x + 5, 21, 6, 2); P.rect(x + 1, 13, 8, 8, PAL.tak[1]); P.rect(x + 1, 13, 8, 1, PAL.tak[0]); P.rect(x + 1, 13, 1, 8, PAL.tak[0]); P.rect(x + 8, 13, 1, 8, PAL.tak[2]); P.rect(x + 1, 20, 8, 1, PAL.tak[3]); P.rect(x + 2, 16, 6, 1, PAL.tak[2]);
       P.ellips(x + 5, 8, 5, 5, gr[3]); P.ellips(x + 5, 8, 4, 4, gr[2]); P.ellips(x + 4, 7, 3, 3, gr[1]); P.px(x + 3, 5, gr[0]); P.px(x + 4, 5, gr[0]); P.px(x + 2, 7, gr[0]); P.px(x + 7, 10, gr[4]); P.px(x + 6, 6, F.rosa[1]); P.px(x + 3, 9, F.rosa[0]); }
-    return P.canvas();
+    krok.gata?.(P, dx); return P.canvas();
   });
 }
 // entrétaket (ritas över folk som går in): randig markis med blinkande lampor, två rutor
 export function entretak(fas){
-  return minns('entre:' + (fas & 1), () => { const P = Pix(64, 14);
+  return minns('entre:' + (fas & 1) + krok.nyckel(), () => { const P = Pix(64, 14);
     for(let i = 0; i < 62; i++) P.rect(1 + i, 1, 1, 9, ((i >> 2) & 1) ? F.sammet[1] : F.gradde[1]); P.rect(1, 1, 62, 1, F.gradde[0]); P.rect(1, 9, 62, 1, F.sammet[3]);
     P.rect(1, 10, 62, 3, F.mork[1]); for(let i = 0; i < 10; i++) P.rect(4 + i * 6, 11, 2, 1, ((i + fas) & 1) ? F.guld[0] : F.guld[4]);
-    P.kontur(); return P.canvas(); });
+    krok.entre?.(P); P.kontur(); return P.canvas(); });
 }
 
 // ---------- stolar ----------
@@ -522,15 +522,17 @@ const GENREFARG = {
   skrack:  [[0x52307c, 0x2a1c1e, 0x8c2636], [0x364e68, 0x1e1a30, 0x386c2e]],
   premiar: [[0x8a3b2e, 0x4a1c1c, 0xe8b04a], [0x4a8fa0, 0x24505e, 0xe8b04a]],
 };
+// en film kan ha egna färger (festivalen, säsongspremiärerna); en okänd genre får premiärens
+const genreFarg = (film) => film.farg || GENREFARG[film.genre] || GENREFARG.premiar;
 const motivPal = (genre) => genre === 'stum' ? { k: 0x2a1c1e, w: 0xfff8ec, r: 0x645e58, y: 0xf0e4cc, g: 0xb0a898, G: 0x8a8278, b: 0x645e58, t: 0x8a8278, T: 0x645e58, c: 0xd8d0c0, e: 0xb0a898, o: 0xd8d0c0 }
   : { k: 0x2a1c1e, w: 0xfff8ec, r: 0xe8604c, o: 0xff9a84, y: 0xfff0a0, g: 0xe8b04a, G: 0xc08a30, b: 0xa46a3a, t: 0x6aaab6, T: 0x356e80, c: 0x9ad0d4, e: 0xb0a898 };
 // affischen (20×28 + kontur): motivet på en färgplatta, med «titelrader» under
 export function affisch(film, guld){
-  return minns('aff:' + film.id + (guld ? 'g' : ''), () => { const P = Pix(22, 30), fa = GENREFARG[film.genre][film.nr & 1];
+  return minns('aff:' + film.id + (guld ? 'g' : ''), () => { const P = Pix(22, 30), fa = genreFarg(film)[film.nr & 1];
     P.rect(1, 1, 20, 28, F.gradde[1]); P.rect(2, 2, 18, 17, fa[0]); P.rect(2, 13, 18, 6, fa[1]); if(film.nr & 2) for(let i = 0; i < 18; i += 3) P.px(2 + i, 3 + (i % 5), mix(fa[0], 0xffffff, 0.4));
     bm(P, 5, 4, MOTIV[film.motiv] || MOTIV.stjarna, motivPal(film.genre));
     P.rect(4, 21, 14, 2, fa[2]); P.rect(6, 24, 10, 1, F.gradde[4]); P.rect(8, 26, 6, 1, F.gradde[3]);
-    if(guld || film.genre === 'premiar'){ P.ram(1, 1, 20, 28, F.guld[2]); P.rect(1, 1, 20, 1, F.guld[0]); P.rect(1, 1, 1, 28, F.guld[0]); }
+    if(guld || film.genre === 'premiar' || film.ram){ P.ram(1, 1, 20, 28, F.guld[2]); P.rect(1, 1, 20, 1, F.guld[0]); P.rect(1, 1, 1, 28, F.guld[0]); }
     P.kontur(); return P.canvas(); });
 }
 export function affischTom(){ return minns('afftom', () => { const P = Pix(22, 30); P.rect(1, 1, 20, 28, 0xcdb688); P.rect(2, 2, 18, 26, 0xdcc89c); bm(P, 7, 9, ['..kkkk..', '.kk..kk.', '.....kk.', '....kk..', '...kk...', '...kk...', '........', '...kk...'], { k: 0xb89c68 }); P.kontur(); return P.canvas(); }); }
@@ -538,7 +540,7 @@ const SIFFRA = { 3: ['www', '..w', 'www', '..w', 'www'], 2: ['www', '..w', 'www'
 // En filmruta på duken. fas: -3,-2,-1 = nedräkningen, annars scen × 2 + bild: varje film har sex scener i genrens
 // färger (anslaget, resan, mötet, faran, natten och slutet) och varje scen två bilder som växlar.
 const HUVUD = ['.kkkk.', 'kkkkkk', 'kkkkkk', '.kkkk.', '..kk..', '.kkkk.', 'kkkkkk', 'kkkkkk'];
-const scenFarg = (film, sc) => GENREFARG[film.genre][(film.nr + (sc >= 3 ? 1 : 0)) & 1];
+const scenFarg = (film, sc) => genreFarg(film)[(film.nr + (sc >= 3 ? 1 : 0)) & 1];
 // färgen som duken lyser med i en scen (skenet på publiken)
 export const filmfarg = (film, sc) => { const fa = scenFarg(film, sc); return sc === 3 ? fa[2] : sc === 5 ? mix(fa[0], fa[1], 0.5) : fa[0]; };
 export function filmruta(film, dukNiva, fas){
@@ -624,3 +626,11 @@ export function appikon(){
     for(let y = 10; y < 60; y++) for(let x = 14; x < 50; x++){ /* lämnas: bakgrunden täcker hela ikonen, ingen alfa */ }
     return P.canvas(); });
 }
+
+// ---------- för nya moduler (festival.js, stad.js, sasong.js): ritverktygen och nya motiv och saker ----------
+export { bm, BP, lada, minns };
+export const nyaMotiv = (m) => Object.assign(MOTIV, m);
+// s6: stad.js färgar om gatan, rummens ytterväggar, lobbyns tapet och entrétaket i varje ny stad.
+// krok.nyckel() ingår i cachenycklarna, så varje stad får egna bilder.
+export const krok = { nyckel: () => '', gata: null, rum: null, entre: null };
+export function nySak(id, h, rita, platt){ SAKRIT[id] = rita; SAKH[id] = h; if(platt) PLATT[id] = 1; }

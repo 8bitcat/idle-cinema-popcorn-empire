@@ -119,7 +119,9 @@ export const FORSTA = { id: 'forsta', genre: 'premiar', nr: 1, motiv: 'rida', na
 export const ALLAFILMER = [...FILMER, ...PREMIARER, FORSTA];
 export const filmMed = (id) => ALLAFILMER.find(f => f.id === id);
 export const PREMIAR_FRAN = 18, PREMIAR_TILL = 21;
-export function kvallensPremiar(t = Date.now()){ const d = new Date(t), dag = Math.floor((d.getTime() - d.getTimezoneOffset() * 60000) / 864e5); return PREMIARER[((dag % PREMIARER.length) + PREMIARER.length) % PREMIARER.length]; }
+// s7: säsongspremiärerna (jul, nyår, alla hjärtans dag) går före den vanliga turordningen. sasong.js sätter kroken.
+export const PREMIARKROK = { sasong: null };
+export function kvallensPremiar(t = Date.now()){ const sp = PREMIARKROK.sasong?.(t); if(sp) return sp; const d = new Date(t), dag = Math.floor((d.getTime() - d.getTimezoneOffset() * 60000) / 864e5); return PREMIARER[((dag % PREMIARER.length) + PREMIARER.length) % PREMIARER.length]; }
 export const arPremiar = (t = Date.now()) => { const h = new Date(t).getHours(); return h >= PREMIAR_FRAN && h < PREMIAR_TILL; };
 
 // ---------- dagens gåva: sju kort, ett per dag man spelar ----------
