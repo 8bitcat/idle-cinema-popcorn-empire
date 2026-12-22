@@ -327,4 +327,5 @@ export default {
   "Your daily gift is waiting in the lobby. Keep the streak going!": "Hadiah harian anda menanti di lobi. Teruskan rentetan anda!",
   "The popcorn is getting cold! Your audience misses you.": "Popcorn semakin sejuk! Penonton anda rindukan anda.",
   "A week without a film? The projector is warm and the seats are waiting.": "Seminggu tanpa filem? Projektor sudah panas dan kerusi sedang menanti.",
+  "+{0} waiting outside": "+{0} menunggu di luar",
 };

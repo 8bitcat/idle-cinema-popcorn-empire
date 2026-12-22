@@ -327,4 +327,5 @@ export default {
   "Collect film posters": "Colecciona carteles de cine",
   "On": "Sí",
   "Off": "No",
+  "+{0} waiting outside": "+{0} esperan fuera",
 };

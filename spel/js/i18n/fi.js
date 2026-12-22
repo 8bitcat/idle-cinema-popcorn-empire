@@ -327,4 +327,5 @@ export default {
   "Build your cinema room by room": "Rakenna teatterisi sali kerrallaan",
   "From corner cinema to premiere palace": "Kulmakinosta ensi-iltapalatsiksi",
   "Collect film posters": "Kerää elokuvajulisteita",
+  "+{0} waiting outside": "+{0} odottaa ulkona",
 };

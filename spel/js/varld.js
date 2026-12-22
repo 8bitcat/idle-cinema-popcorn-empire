@@ -26,7 +26,8 @@ export function nollstall(){ try { localStorage.removeItem(KEY); } catch { /* ok
 
 // körtid (sparas inte)
 export const R = { folk: [], rum: [], sal: [], koer: new Map(), disk: new Map(), block: new Set(), topp: -10, spawn: 0.3, t: 0, inkAcc: 0, inkT: 0,
-  stadare: null, pott: {}, nid: 1, premiar: false, premT: 0 };
+  stadare: null, pott: {}, nid: 1, premiar: false, premT: 0,
+  sitt: [], vbank: [], rep: [], mjuk: new Set(), block2: new Set(), uteN: 0 };   // bänkplatser, väggbänkar, guldrep, rutor man helst går runt, och hur många som väntar ute
 // spel.js hänger på ljud, flygande mynt och rutor här
 export const UT = { ljud(){}, mynt(){}, stj(){}, prat(){}, affisch(){}, guldduk(){}, niva(){}, full(){}, damm(){}, glimt(){}, filmstart(){}, filmslut(){}, salt(){} };
 
@@ -62,7 +63,7 @@ export function layout(){
   R.rum = L; R.topp = topp;
   while(R.sal.length < S.sal.length) R.sal.push({ lage: 'in', t: 0, tin: 0, visning: 1, plats: [], res: 0, nasta: 0, film: null, reak: 3, int: 0, ruta: 0 });
   for(let i = 0; i < S.sal.length; i++){ const r = R.sal[i]; while(r.plats.length < S.sal[i].rader) r.plats.push(new Array(PLATSER).fill(null)); if(!r.film) r.film = valjFilm(i); }
-  byggBlock(); byggKoer();
+  byggBlock(); byggKoer(); byggSitt();
 }
 export const salRum = (i) => R.rum.find(r => r.typ === 'sal' && r.i === i);
 
@@ -74,7 +75,8 @@ function byggBlock(){
 }
 const iLobby = (x, y) => x >= 1 && x <= KORR && y >= 0 && y < lobbyRader();
 // kortaste vägen mellan två rutor i lobbyn → rutornas mittpunkter (utan startrutan). Hittas ingen väg går man rakt.
-export function stig(fx, fy, tx, ty, block = R.block){
+export function stig(fx, fy, tx, ty, block){ return block ? stig0(fx, fy, tx, ty, block) : stig0(fx, fy, tx, ty, R.block2) || stig0(fx, fy, tx, ty, R.block); }
+function stig0(fx, fy, tx, ty, block){
   fx = Math.max(1, Math.min(KORR, Math.floor(fx))); fy = Math.max(0, Math.min(lobbyRader() - 1, Math.floor(fy)));
   if(fx === tx && fy === ty) return [];
   const fore = new Map([[nyckel(fx, fy), null]]), ko = [[fx, fy]];
@@ -107,20 +109,44 @@ export function forstaPlats(id, utanU = 0){ const LR = lobbyRader(), d = SAKER[i
 
 // köerna: en rad platser från luckan mot dörren och ut på gatan
 function byggKoer(){
-  const LR = lobbyRader(), gamla = R.koer; R.koer = new Map(); R.disk = new Map([...R.disk].filter(([u]) => S.saker.some(s => s.u === u)));
+  const LR = lobbyRader(), gamla = R.koer; R.koer = new Map(); R.rep = []; R.mjukRep = new Set(); R.disk = new Map([...R.disk].filter(([u]) => S.saker.some(s => s.u === u)));
   for(const s of S.saker){ const d = SAKER[s.id]; if(d.typ !== 'disk') continue;
     if(s.id !== 'kassa'){ if(!R.disk.has(s.u)) R.disk.set(s.u, { q: [], t: 0, pop: 0 }); continue; }
-    const [fx, fy] = framfor(s), v = stig(fx, fy, DORR, LR - 1) || [], pkt = [stallplats(s), ...v, [DORR + 0.5, LR + 0.9]];
+    // fållan: kön står rakt ner från luckan (högst fyra rutor) mellan två guldrep, och går sedan mot dörren
+    const [fx, fy] = framfor(s), cx = s.x + d.w / 2; let n = 1;
+    while(n < 4 && fy + n <= LR - 2 && !(fx === DORR && fy + n >= LR - 1) && [...Array(d.w)].every((_, i) => !R.block.has(nyckel(s.x + i, fy + n)))) n++;
+    if(n >= 2){ R.rep.push({ x0: cx - 0.5, x1: cx + 0.5, y0: fy + 1, y1: fy + n - 0.12 }); for(let j = 1; j < n; j++) for(let i = 0; i < d.w; i++) R.mjukRep.add(nyckel(s.x + i, fy + j)); }
+    const v = stig(fx, fy + n - 1, DORR, LR - 1, R.block) || [], pkt = [stallplats(s), [cx, fy + n - 0.5], ...v, [DORR + 0.5, LR + 0.9]];
     // platser var 0,72:a ruta längs linjen
     const slots = [pkt[0]]; let kvar = 0.72;
     for(let i = 1; i < pkt.length; i++){ let [ax, ay] = pkt[i - 1]; const [bx, by] = pkt[i]; let l = Math.hypot(bx - ax, by - ay);
       while(l >= kvar && l > 0){ ax += (bx - ax) * kvar / l; ay += (by - ay) * kvar / l; l -= kvar; kvar = 0.72; slots.push([ax, ay]); } kvar -= l; }
-    const inne = slots.length; for(let k = 1; k <= 7; k++) slots.push([DORR + 0.5 + 0.75 * k, LR + 1.6 + (k & 1) * 0.12]);
+    const inne = slots.length; for(let k = 1; k <= 12; k++) slots.push([DORR + 0.5 + 0.75 * k, LR + 1.6 + (k & 1) * 0.12]);
     const q = gamla.get(s.u); R.koer.set(s.u, { s, slots, inne, folk: q ? q.folk : [], acc: q ? q.acc : 0, skak: 0 });
     for(const g of R.koer.get(s.u).folk) g.vag = [slots[Math.min(slots.length - 1, R.koer.get(s.u).folk.indexOf(g))]];
   }
   for(const [u, q] of gamla) if(!R.koer.has(u)) for(const g of q.folk) g.bort = true;
 }
+
+// bänkplatserna: väggbänkar på de fria rutorna längs lobbyns sidor och två platser på varje sammetsbänk.
+// Den som väntar på nästa visning sätter sig där. Bänkarna och fållan är rutor som publiken helst går runt.
+const VBANK = [[1, 2, 1.44, 1], [9, 3, 9.56, 2]];   // kolumn, åt vilket håll man sitter, x, första raden
+function byggSitt(){
+  const LR = lobbyRader(), upp = new Set(), res = reserverade(0), mjuk = new Set(R.mjukRep), ny = [];
+  for(const s of S.saker){ const e = SAKER[s.id]; for(let j = 0; j < e.h; j++) for(let i = 0; i < e.w; i++) upp.add(nyckel(s.x + i, s.y + j)); }
+  R.vbank = [];
+  for(const [kol, dir, px, y0] of VBANK){ let start = -1;
+    for(let y = y0; y <= LR - 1; y++){ const k = nyckel(kol, y), fri = y <= LR - 2 && !upp.has(k) && !res.has(k) && !mjuk.has(k);
+      if(fri){ if(start < 0) start = y; ny.push({ k: 'v' + k, x: px, y: y + 0.8, dir, tx: kol, ty: y, g: null }); mjuk.add(k); }
+      else if(start >= 0){ R.vbank.push({ x: kol, y: start, n: y - start, dir }); start = -1; } } }
+  for(const s of S.saker) if(s.id === 'bank') for(const i of [0, 1]) ny.push({ k: 'b' + nyckel(s.x + i, s.y), x: s.x + 0.5 + i * 0.94 + 0.03, y: s.y + 0.92, dir: 0, tx: s.x + i, ty: s.y, g: null });
+  R.sitt = ny; R.mjuk = mjuk; R.block2 = new Set([...R.block, ...mjuk]);
+  // de som redan sitter behåller sin plats om den finns kvar, annars letar de upp en ny
+  for(const g of R.folk) if(g.sits){ const p = ny.find(a => a.k === g.sits); if(p && !p.g) p.g = g; else { g.sits = null; if(g.lage === 'vantar') vanta(g); } }
+}
+const platsFri = (p) => !p.g || p.g.bort || p.g.lage !== 'vantar' || p.g.sits !== p.k;
+export const sitter = (g) => g.lage === 'vantar' && !!g.sits && !g.vag.length;
+const STATAK = 3;                                   // så många får stå och vänta i lobbyn, resten väntar ute
 
 // ---------- filmerna ----------
 export const oppnaFilmer = () => FILMER.filter(f => GENRER.find(g => g.id === f.genre).niva <= S.niva);
@@ -134,7 +160,8 @@ export function valjFilm(i){
 export const genreKlar = (id) => FILMER.filter(f => f.genre === id).every(f => S.affischer[f.id]);
 
 // ---------- pengar och stjärnor ----------
-export function tjana(n, x, y, tyst){ n = Math.round(n); if(n <= 0) return; S.mynt += n; S.tjanat += n; R.inkAcc += n; if(x != null) UT.mynt(x, y, n, tyst); }
+// nk = nyckeln för talet som visas: en disk visar ett tal åt gången och räknar ihop det som säljs tätt efter varandra
+export function tjana(n, x, y, tyst, nk){ n = Math.round(n); if(n <= 0) return; S.mynt += n; S.tjanat += n; R.inkAcc += n; if(x != null) UT.mynt(x, y, n, tyst, nk); }
 export function geStj(n, x, y){
   n = Math.round(n); if(n <= 0) return; S.stj += n; UT.stj(x, y, n);
   const ny = nivaAv(S.stj); if(ny > S.niva){ S.niva = ny; UT.niva(ny); for(let i = 0; i < R.sal.length; i++) if(R.sal[i].lage === 'in' && !sittande(i)) R.sal[i].film = valjFilm(i); }
@@ -177,7 +204,7 @@ export function saljBiljett(q, manuell){
   g.sal = val; r.int += pris;
   if(nasta){ g.show = r.visning + 1; r.nasta++; } else { g.show = r.visning; const p = ledigPlats(val); g.rad = p[0]; g.plats = p[1]; r.plats[p[0]][p[1]] = g; r.res++; }
   S.salda++; S.guide.salda++; if(S.idagDag !== idag()){ S.idagDag = idag(); S.idagSalda = 0; } S.idagSalda++;
-  tjana(pris, g.x, g.y - 1.2); UT.salt(q, manuell);
+  tjana(pris, q.s.x + SAKER[q.s.id].w / 2, q.s.y - 0.55, false, 'k' + q.s.u); UT.salt(q, manuell);
   // vad vill gästen ha? högst två diskar, den närmaste av varje sort
   g.vill = []; const sorter = {};
   for(const s of S.saker){ const d = SAKER[s.id]; if(d.typ !== 'disk' || !d.sal || s.trasig) continue; const sort = s.id === 'guldpop' ? 'popcorn' : s.id; const k = R.disk.get(s.u); if(!k || k.q.length >= 3) continue; if(!sorter[sort] || k.q.length < R.disk.get(sorter[sort].u).q.length || s.id === 'guldpop') sorter[sort] = s; }
@@ -191,15 +218,23 @@ function vidare(g){
   if(g.show <= r.visning){ if(g.rad < 0){ const p = ledigPlats(g.sal); if(!p){ g.show = r.visning + 1; r.nasta++; return vanta(g); } g.rad = p[0]; g.plats = p[1]; r.plats[p[0]][p[1]] = g; r.res++; } gaTillPlats(g); }
   else vanta(g);
 }
+// den som väntar på nästa visning sätter sig på närmaste lediga bänk. Är bänkarna fulla får några stå, och resten
+// går ut och väntar på gatan (de räknas i bubblan «+14 väntar ute» och kommer in igen när deras film börjar)
 function vanta(g){
-  const LR = lobbyRader(), res = reserverade(0); let mal = null;
-  for(let n = 0; n < 12 && !mal; n++){ const x = 1 + (Math.random() * 9 | 0), y = Math.random() * LR | 0; if(!R.block.has(nyckel(x, y)) && !res.has(nyckel(x, y)) && !(x === DORR && y >= LR - 2)) mal = [x, y]; }
-  g.lage = 'vantar'; const v = mal && stig(g.x, g.y, mal[0], mal[1]); g.vag = v ? v.slice(0, -1).concat([[mal[0] + 0.25 + Math.random() * 0.5, mal[1] + 0.3 + Math.random() * 0.5]]) : [];
+  const LR = lobbyRader(), res = reserverade(0); let mal = null, p = null, staende = 0;
+  g.lage = 'vantar'; g.sits = null; g.t = 0; g.utat = 0; g.ute = false;
+  for(const a of R.sitt) if(platsFri(a) && (!p || Math.hypot(a.x - g.x, a.y - g.y) < Math.hypot(p.x - g.x, p.y - g.y))) p = a;
+  if(p){ p.g = g; g.sits = p.k; g.sdir = p.dir; const v = stig(g.x, g.y, p.tx, p.ty); g.vag = [...(v ? v.slice(0, -1) : []), [p.x, p.y]]; return; }
+  for(const a of R.folk) if(a !== g && a.lage === 'vantar' && !a.sits && !a.utat) staende++;
+  if(staende >= STATAK){ const v = g.y < LR ? stig(g.x, g.y, DORR, LR - 1) || [] : []; g.utat = Math.random() < 0.5 ? -1 : 1; g.vag = [...v, [DORR + 0.5, LR + 0.9], [DORR + 0.5 + g.utat * 1.2, LR + 1.9], [g.utat > 0 ? 12.8 : -0.8, LR + 1.9 + Math.random() * 0.4]]; return; }
+  for(let n = 0; n < 12 && !mal; n++){ const x = 1 + (Math.random() * 9 | 0), y = Math.random() * LR | 0; if(!R.block2.has(nyckel(x, y)) && !res.has(nyckel(x, y)) && !(x === DORR && y >= LR - 2)) mal = [x, y]; } const v = mal && stig(g.x, g.y, mal[0], mal[1]); g.vag = v ? v.slice(0, -1).concat([[mal[0] + 0.25 + Math.random() * 0.5, mal[1] + 0.3 + Math.random() * 0.5]]) : [];
 }
 export const platsXY = (i, rad, plats) => { const y0 = salRum(i).y0; return [2.5 + plats, y0 + 1 + rad + 0.94]; };
 function gaTillPlats(g){
-  const rum = salRum(g.sal), ya = rum.y0 + 5.5, [sx, sy] = platsXY(g.sal, g.rad, g.plats), gang = sy - 0.8;
-  const v = g.x > KORR - 0.2 && g.y < 0.6 ? [] : (g.y >= 0 ? stig(g.x, g.y, KORR, 0) || [] : []);
+  const rum = salRum(g.sal), ya = rum.y0 + 5.5, [sx, sy] = platsXY(g.sal, g.rad, g.plats), gang = sy - 0.8, LR = lobbyRader();
+  g.sits = null; g.ute = false; g.utat = 0;
+  let v = g.x > KORR - 0.2 && g.y < 0.6 ? [] : (g.y >= 0 ? stig(g.x, g.y, KORR, 0) || [] : []);
+  if(g.y >= LR) v = [[DORR + 0.5, LR + 1.6], [DORR + 0.5, LR - 0.5], ...(stig(DORR, LR - 1, KORR, 0) || [])];   // den som väntat ute går in genom dörren
   g.vag = [...v, [KORR + 0.5, ya], [8.6 + (g.plats > 2 ? 0 : 0.3), ya], [8.6 + (g.plats > 2 ? 0 : 0.3), gang], [sx, gang], [sx, sy]]; g.lage = 'tillsal';
 }
 function gaUt(g, forsening){
@@ -257,21 +292,22 @@ export function steg(dt){
   for(const q of R.koer.values()){ if(q.skak > 0) q.skak -= dt; if(!takt) continue; q.acc = Math.min(1.5, q.acc + takt * dt); while(q.acc >= 1){ if(saljBiljett(q, false) === 'ok') q.acc -= 1; else break; } }
   // diskarna
   for(const [u, k] of R.disk){ k.pop = Math.max(0, k.pop - dt); if(!k.q.length){ k.t = 0; continue; } k.t += dt;
-    if(k.t >= 0.9){ k.t = 0; const g = k.q.shift(), s = S.saker.find(a => a.u === u); if(s){ tjana(diskPris(s), g.x, g.y - 1.2, true); k.pop = 0.6; if(s.id === 'popcorn' || s.id === 'guldpop'){ g.bar = 1; UT.ljud('popcorn'); } else UT.ljud('mynt'); } g.vill.shift(); vidare(g); } }
+    if(k.t >= 0.9){ k.t = 0; const g = k.q.shift(), s = S.saker.find(a => a.u === u); k.q.forEach((f, j) => { f.vag = [[f.x, f.y0 + j * 0.5]]; }); if(s){ tjana(diskPris(s), s.x + SAKER[s.id].w / 2, s.y - 0.55, true, 'd' + u); k.pop = 0.6; if(s.id === 'popcorn' || s.id === 'guldpop'){ g.bar = 1; UT.ljud('popcorn'); } else UT.ljud('mynt'); } g.vill.shift(); vidare(g); } }
   // publiken
   for(let n = R.folk.length - 1; n >= 0; n--){ const g = R.folk[n];
     if(g.hopp > 0) g.hopp = Math.max(0, g.hopp - dt * 3); if(g.jubel > 0) g.jubel -= dt;
     if(g.bort){ if(g.sal >= 0 && g.rad >= 0) R.sal[g.sal].plats[g.rad][g.plats] = null; R.folk.splice(n, 1); continue; }
     switch(g.lage){
       case 'in': ga(g, dt, fart); if(!g.vag.length) g.dir = 1; break;
-      case 'tilldisk': if(ga(g, dt, fart)){ g.dir = 1; const k = R.disk.get(g.vill[0]); if(k){ k.q.push(g); g.lage = 'viddisk'; } else { g.vill.shift(); vidare(g); } } break;
-      case 'viddisk': break;
-      case 'vantar': if(ga(g, dt, fart)){ g.t += dt; if(g.t > 3){ g.t = 0; g.dir = Math.random() * 4 | 0; } } break;
+      case 'tilldisk': if(ga(g, dt, fart)){ g.dir = 1; const k = R.disk.get(g.vill[0]); if(k){ g.y0 = g.y; if(k.q.length) g.vag = [[g.x, g.y + k.q.length * 0.5]]; k.q.push(g); g.lage = 'viddisk'; } else { g.vill.shift(); vidare(g); } } break;
+      case 'viddisk': if(g.vag.length && ga(g, dt, fart)) g.dir = 1; break;
+      case 'vantar': if(g.ute) break; if(ga(g, dt, fart)){ if(g.utat) g.ute = true; else if(g.sits) g.dir = g.sdir; else { g.t += dt; if(g.t > 3){ g.t = 0; g.dir = Math.random() * 4 | 0; } } } break;
       case 'vantarGa': g.t -= dt; if(g.t <= 0) gaTillPlats(g); break;
       case 'tillsal': if(ga(g, dt, fart)){ g.lage = 'sitter'; g.dir = 1; const r = R.sal[g.sal]; if(r.tin === 0) r.tin = 0.01; } break;
       case 'ut': if(g.t > 0){ g.t -= dt; break; } if(ga(g, dt, fart * 1.15)) R.folk.splice(n, 1); break;
     }
   }
+  let uteN = 0; for(const g of R.folk) if(g.ute) uteN++; R.uteN = uteN;
   // salongerna
   for(let i = 0; i < S.sal.length; i++){ const r = R.sal[i], cap = platser(i); r.t += dt; r.ruta += dt;
     if(r.lage === 'in'){ const n = sittande(i); if(r.tin > 0) r.tin += dt;

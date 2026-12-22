@@ -326,5 +326,6 @@ export default {
   "Roll the film – the crowd goes wild": "Rul filmen – publikum jubler",
   "Build your cinema room by room": "Byg din biograf rum for rum",
   "From corner cinema to premiere palace": "Fra kvartersbio til premierepalads",
-  "Collect film posters": "Saml filmplakater"
+  "Collect film posters": "Saml filmplakater",
+  "+{0} waiting outside": "+{0} venter udenfor",
 };

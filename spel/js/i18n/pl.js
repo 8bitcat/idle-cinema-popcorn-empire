@@ -327,4 +327,5 @@ export default {
   "Build your cinema room by room": "Buduj kino sala po sali",
   "From corner cinema to premiere palace": "Od kina za rogiem po pałac premier",
   "Collect film posters": "Zbieraj plakaty filmowe",
+  "+{0} waiting outside": "+{0} czeka na zewnątrz",
 };

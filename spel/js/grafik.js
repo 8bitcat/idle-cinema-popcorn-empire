@@ -87,6 +87,7 @@ const IKL = {
   pil: ['...w...', '..wwW..', '.wwwwW.', 'wwwwwwW', '..wwW..', '..wwW..', '..WWW..'],
   film: ['kkkkkkk', 'kwkwkwk', 'ktttttk', 'ktcttTk', 'ktttTTk', 'kwkwkwk', 'kkkkkkk'],
   eld: ['...r...', '..rr.r.', '.rror..', '.royor.', 'rryyorR', '.ryyrR.', '..rRR..'],
+  folk: ['..bbb..', '.bbbbb.', '.sksks.', '..sss..', '.rrrrr.', 'rrwwwrR', 'rrrrrrR'],
 };
 export function ikonLiten(n){ return minns('ikl:' + n, () => { const P = Pix(9, 9); bm(P, 1, 1, IKL[n] || IKL.stjarna, BP); P.kontur(); return P.canvas(); }); }
 
@@ -267,14 +268,17 @@ export const nyttUtseende = (r = Math.random) => ({ hud: r() * 5 | 0, har: r() *
 // dir: 0 mot oss, 1 bortåt, 2 åt höger (vänster = spegelvänd). f: gångruta 0–3. o: { pers, bar, jubel, andas }
 // andas: kroppen sjunker en bildpunkt medan fötterna står kvar (tomgångsrörelsen för den som står still, K19)
 export function figur(l, dir, f, o = {}){
-  const k = `f:${l.hud}${l.har}${l.fris}${l.troja}${l.byxa}:${dir}:${f}:${o.pers | 0}${o.bar | 0}${o.jubel | 0}${o.andas | 0}`;
+  const k = `f:${l.hud}${l.har}${l.fris}${l.troja}${l.byxa}:${dir}:${f}:${o.pers | 0}${o.bar | 0}${o.jubel | 0}${o.andas | 0}${o.sitt | 0}`;
   return minns(k, () => {
     const P = Pix(16, 24), hud = PAL.hud[l.hud], har = HAR[l.har], pers = o.pers;
     const tr = pers ? [F.gradde[0], F.gradde[2]] : TROJA[l.troja], bx = pers ? [F.mork[0], F.mork[1]] : BYXA[l.byxa];
-    const gar = f === 1 || f === 3, y0 = 2 + (gar || o.andas ? 1 : 0) - (o.jubel ? 1 : 0), yb = y0 + 8, yl = yb + 6;
+    const sitt = o.sitt ? 3 : 0, gar = !sitt && (f === 1 || f === 3), y0 = 2 + sitt + (gar || o.andas ? 1 : 0) - (o.jubel ? 1 : 0), yb = y0 + 8, yl = yb + 6;
     // ben
     const lang = (h, lyft) => 21 - yl + 1 - (lyft ? 2 : 0);
-    if(dir === 2){
+    if(sitt){   // sitter på en bänk: korta ben med fötterna i golvet (från sidan pekar låren framåt)
+      if(dir === 2){ P.rect(7, 19, 5, 2, bx[0]); P.rect(7, 20, 4, 1, bx[1]); P.rect(10, 21, 2, 1, bx[1]); P.rect(10, 22, 3, 1, K); }
+      else { P.rect(5, 19, 3, 3, bx[0]); P.rect(8, 19, 3, 3, bx[1]); P.rect(5, 22, 3, 1, K); P.rect(8, 22, 3, 1, K); }
+    } else if(dir === 2){
       if(gar){ const fr = f === 1; P.rect(fr ? 8 : 5, yl, 3, lang(0, 0), bx[0]); P.rect(fr ? 5 : 8, yl, 3, lang(0, 1), bx[1]); P.rect(fr ? 8 : 5, 21, 4, 1, K); P.rect(fr ? 4 : 8, 19, 3, 1, K); }
       else { P.rect(6, yl, 4, 22 - yl, bx[0]); P.rect(6, 21, 5, 1, K); }
     } else {
@@ -308,6 +312,28 @@ export function figur(l, dir, f, o = {}){
     P.kontur(); return P.canvas();
   });
 }
+// ---------- kön och bänkarna i lobbyn ----------
+// en stolpe till guldrepet (8×18, foten på rad 16) och repet mellan två stolpar som står bakom varandra
+export function repstolpe(){ return minns('repstolpe', () => { const P = Pix(8, 18); P.skugga(4, 16, 3, 1, 0.3);
+  P.rect(2, 14, 4, 2, F.guld[3]); P.rect(2, 14, 4, 1, F.guld[1]); P.px(5, 15, F.guld[4]);
+  P.rect(3, 4, 2, 10, F.guld[2]); P.rect(3, 4, 1, 10, F.guld[0]); P.px(4, 8, F.guld[3]); P.px(4, 12, F.guld[4]);
+  P.rect(2, 1, 4, 3, F.guld[1]); P.rect(3, 1, 2, 1, F.guld[0]); P.px(2, 1, F.guld[0]); P.px(5, 3, F.guld[3]); P.px(5, 2, F.guld[2]); P.rect(2, 4, 4, 1, F.guld[4]);
+  P.kontur(); return P.canvas(); }); }
+export function rep(langd){ return minns('rep:' + langd, () => { const P = Pix(3, langd);
+  for(let y = 0; y < langd; y++){ P.px(0, y, F.sammet[(y & 3) === 1 ? 1 : 0]); P.px(1, y, F.sammet[(y & 3) === 3 ? 3 : 2]); P.px(2, y, F.sammet[4]); }
+  return P.canvas(); }); }
+// väggbänken: sammet med knappar längs lobbyns vägg, n rutor lång. Ritad för vänsterväggen (ryggstödet mot väggen).
+export function vaggbank(n){ return minns('vbank:' + n, () => { const H = n * 16, P = Pix(18, H + 2), r = F.sammet;
+  P.rect(1, 1, 16, H - 3, r[2]);
+  P.rect(1, 1, 4, H - 3, r[1]); P.rect(1, 1, 1, H - 3, r[0]); P.rect(4, 2, 1, H - 4, r[3]);          // ryggstödet
+  P.rect(5, 1, 10, H - 3, r[2]); P.rect(5, 1, 1, H - 3, r[1]); P.rect(15, 1, 2, H - 3, r[3]); P.rect(16, 1, 1, H - 3, r[4]);   // sitsen och framkanten
+  for(let y = 1; y < H - 3; y++){ const k = (y - 1) % 16; if(k === 15){ P.rect(5, y, 10, 1, r[3]); P.rect(1, y, 4, 1, r[2]); } else if(k === 0 && y > 1) P.rect(5, y, 9, 1, r[1]);
+    if(k === 7){ P.px(2, y, F.guld[1]); P.px(9, y, F.guld[1]); P.px(10, y + 1, r[4]); P.px(9, y + 1, r[3]); P.px(3, y + 1, r[3]); }
+    if(k === 3 || k === 11){ P.px(7, y, r[1]); P.px(12, y + 1, r[3]); } }
+  P.rect(1, 1, 16, 2, F.tra[1]); P.rect(1, 1, 16, 1, F.tra[0]); P.px(16, 2, F.tra[3]);                 // gavlarna i trä
+  P.rect(1, H - 4, 16, 2, F.tra[2]); P.rect(1, H - 4, 16, 1, F.tra[0]); P.rect(1, H - 2, 16, 2, F.tra[3]); P.rect(1, H - 1, 16, 1, F.tra[4]); P.rect(3, H, 2, 1, F.tra[4]); P.rect(13, H, 2, 1, F.tra[4]);
+  P.kontur(); return P.canvas(); }); }
+
 export function skugga(){ return minns('skugga', () => { const P = Pix(14, 6); P.skugga(7, 3, 6, 2, 0.26); return P.canvas(); }); }
 
 // ---------- sakerna i lobbyn ----------

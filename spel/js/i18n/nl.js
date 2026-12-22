@@ -327,4 +327,5 @@ export default {
   "Collect film posters": "Verzamel filmposters",
   "On": "Aan",
   "Off": "Uit",
+  "+{0} waiting outside": "+{0} wachten buiten",
 };

@@ -327,4 +327,5 @@ export default {
   "A week without a film? The projector is warm and the seats are waiting.": "Une semaine sans film ? Le projecteur est chaud et les fauteuils t’attendent.",
   "On": "Oui",
   "Off": "Non",
+  "+{0} waiting outside": "+{0} attendent dehors",
 };
