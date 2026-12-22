@@ -336,4 +336,10 @@ export default {
   "Coming to your screens": "Salonlarına geliyor",
   "{0} and more": "{0} ve fazlası",
   "{0} coins: {1}.": "{0} para: {1}.",
+  "Everything here is built": "Burada her şey inşa edildi",
+  "Every counter is at its highest level.": "Her tezgah en yüksek seviyede.",
+  "Every room is built and fully upgraded.": "Tüm odalar inşa edildi ve geliştirildi.",
+  "The staff works faster with every level.": "Personel her seviyede hızlanır.",
+  "Go to": "Aç",
+  "Double stars, double ticket prices and a poster you can only get that evening.": "Çift yıldız, çift bilet fiyatı ve yalnızca o akşam alınabilen bir afiş.",
 };

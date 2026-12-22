@@ -69,7 +69,16 @@ function byggRader(flik){
       else if(n < D.MAXDEKOR) ut.push({ pris: k.pris, bilj: k.bilj, ik: d.ikon, bild: sakBild(id), namn: L(d.namn), text: txt, id: 'ny-' + id, stall: id });
     }
   }
-  return ut.sort((a, b) => (b.forst | 0) - (a.forst | 0) || (a.las != null) - (b.las != null) || (a.las ?? 0) - (b.las ?? 0) || a.pris - b.pris);
+  // u5: förrådet först, sedan det spelaren har råd med (mynt eller guldbiljetter), sedan det öppna och sist det låsta
+  const kan = (r) => r.las == null && (r.bilj ? s.bilj >= r.bilj : VA.har(r.pris)) ? 1 : 0;
+  return ut.sort((a, b) => (b.forst | 0) - (a.forst | 0) || (a.las != null) - (b.las != null) || kan(b) - kan(a) || (a.las ?? 0) - (b.las ?? 0) || a.pris - b.pris);
+}
+// u5: en tom lista säger att allt är byggt och visar vägen vidare (nästa nivå och personalen)
+function tomLista(flik){
+  const s = S(), nv = D.NIVAER[s.niva + 1], ut = [{ klart: flik }];
+  if(nv) ut.push({ vag: 'mal', namn: L(nv.oppnar), text: lasText(s.niva + 1) });
+  if(Object.entries(D.PERSONAL).some(([id, d]) => s.niva >= d.niva && VA.pers(id) < d.max)) ut.push({ vag: 'folk' });
+  return ut;
 }
 // ---------- vad går att bygga nu? (målradens «Nästa», nivårutan, kassaskåpet och butikens «räcker till») ----------
 // allt upplåst som kostar mynt, utom dekor: nya rum först (ny: 2), sedan nya diskar och ny personal (1), sist uppgraderingarna
@@ -99,6 +108,9 @@ export const kanBygga = () => byggVal().some(a => a.ruta === 'bygg' && VA.har(a.
 export const oppnaSteg = (v) => A.oppna(v.ruta, v.ruta === 'bygg' ? { flik: v.flik } : {});
 const sakBild = (id) => { const d = D.SAKER[id], b = G.sak(id, d.w, d.h, 1, 0).c; return b.height <= 24 && b.width <= 20 ? b : null; };
 function byggRad(r, x, y, w){
+  if(r.klart){ rad(x, y, w, { h: 64, ik: 'bock', namn: L(['Everything here is built', 'Allt här är byggt']), text: r.klart === 'disk' ? L(['Every counter is at its highest level.', 'Varje disk är på högsta nivån.']) : r.klart === 'rum' ? L(['Every room is built and fully upgraded.', 'Alla rum är byggda och fullt utbyggda.']) : '' }); return; }
+  if(r.vag === 'mal'){ rad(x, y, w, { h: 64, las: true, ik: 'las', namn: r.namn, text: r.text }); yta('las-' + r.namn, x, y, w, 60, () => A.oppna('mal')); return; }
+  if(r.vag === 'folk'){ rad(x, y, w, { h: 64, ik: 'folk', namn: L(['Staff', 'Folk']), text: L(['The staff works faster with every level.', 'Personalen blir snabbare för varje nivå.']), kn: { id: 'tillFolk', etikett: L(['Go to', 'Gå till']), farg: 'petrol', fn: () => A.oppna('folk') } }); return; }
   if(r.las != null){ rad(x, y, w, { h: 64, las: true, ik: 'las', namn: r.namn, text: lasText(r.las) }); yta('las-' + r.namn, x, y, w, 60, () => A.oppna('mal')); return; }   // K11: det låsta leder till vägen dit
   let kn = null;
   if(r.stall){ const bil = r.bilj; kn = bil ? { id: r.id, etikett: String(bil), ik: 'biljett', farg: S().bilj >= bil ? 'petrol' : 'gra', fn: () => { if(S().bilj < bil){ A.toast(L(['Golden tickets missing: {0}.', 'Guldbiljetter som saknas: {0}.'], bil - S().bilj)); A.nejSkak(); } else A.placera(r.stall); } }
@@ -153,21 +165,21 @@ export const RUTOR = {
       flikar(m, x, y, w, [['rum', L(['Rooms', 'Rum']), 'rum'], ['disk', L(['Counters', 'Diskar']), 'popcorn'], ['dekor', L(['Decor', 'Dekor']), 'dekor', lager]]);
       let ly = y + 52;
       if(m.flik === 'dekor'){ text(L(['Charm {0}/60: +{0} % stars from every guest', 'Trivsel {0}/60: +{0} % stjärnor från varje gäst'], VA.trivsel()), x + w / 2, ly + 8, { size: 12, bold: true, farg: C.gradde, align: 'center', max: w }); ly += 22; }
-      const l = byggRader(m.flik); lista(m, x, ly, w, y + h - ly, 64, l.length, (i, rx, ry, rw) => byggRad(l[i], rx, ry, rw));
+      let l = byggRader(m.flik); if(!l.length) l = tomLista(m.flik); lista(m, x, ly, w, y + h - ly, 64, l.length, (i, rx, ry, rw) => byggRad(l[i], rx, ry, rw));
     } },
   film: { h: () => 660, titel: () => L(['Films', 'Film']),
     rita(m, x, y, w, h){
-      const s = S(), prem = D.kvallensPremiar(), radH = 112;
+      const s = S(), efter = !R.premiar && new Date().getHours() >= D.PREMIAR_TILL, prem = D.kvallensPremiar(Date.now() + (efter ? 864e5 : 0)), radH = 112;   // u5: efter kl. 21 gäller morgondagens premiär
       const rd = [{ typ: 'info' }, ...D.GENRER.map(ge => ({ typ: 'genre', ge })), { typ: 'prem', fran: 0 }, { typ: 'prem', fran: 5 }];
       const visas = new Set(R.sal.map(r => r.film && r.film.id));
       const affRad = (filmer, rx, ry, rw) => { const steg = r2((rw - 16) / filmer.length); filmer.forEach((f, i) => { const har = !!s.affischer[f.id], px = rx + 8 + i * steg + r2((steg - 44) / 2), n = s.filmer[f.id] | 0;
-        rit(har ? G.affisch(f, false) : G.affischTom(), px, ry + 24); if(visas.has(f.id)) rit(G.ikonLiten('film'), px + 30, ry + 20);
+        rit(har ? G.affisch(f, false) : G.affischTom(), px, ry + 24); if(visas.has(f.id)) rit(G.ikonLiten('film'), px + 30, ry + 70);   // u5: «visas nu» i affischens hörn, inte över genrens rubrik
         if(har) rit(G.ikonLiten('bock'), px + 13, ry + 86); else text(Math.min(n, f.krav) + '/' + f.krav, px + 22, ry + 96, { size: 11, bold: true, align: 'center', farg: C.text2 });
         yta('aff-' + f.id, px - 4, ry + 22, 52, 82, () => A.toast(n >= 2 ? L(f.namn) + ' · ' + L(['shown {0} times', 'visad {0} gånger'], n) : har ? L(f.namn) : n ? L(f.namn) + ' · ' + n + '/' + f.krav : f.genre === 'premiar' ? L(['A premiere poster: be here between 18 and 21.', 'En premiäraffisch: var här mellan kl. 18 och 21.']) : L(['Not shown yet.', 'Inte visad än.']))); }); };
       lista(m, x, y, w, h, radH, rd.length, (i, rx, ry, rw) => { const r = rd[i];
         if(r.typ === 'info'){ papper(rx, ry, rw, radH - 4, { vald: R.premiar }); rit(G.affisch(prem), rx + 10, ry + 22);
-          text(R.premiar ? L(['Premiere now!', 'Premiär nu!']) : L(['Tonight\'s premiere at 18–21', 'Kvällens premiär kl. 18–21']), rx + 64, ry + 16, { size: 13, bold: true, max: rw - 74 }); text(L(prem.namn), rx + 64, ry + 34, { size: 13, bold: true, farg: C.sammet, max: rw - 74 });
-          stycke(L(['Double stars, double ticket prices and a poster you can only get tonight.', 'Dubbla stjärnor, dubbla biljettpriser och en affisch som bara går att få i kväll.']), rx + 64, ry + 52, rw - 74, { size: 11, farg: C.text2, maxRader: 4, lh: 13 }); }
+          text(R.premiar ? L(['Premiere now!', 'Premiär nu!']) : efter ? L(['Next premiere tomorrow at 18', 'Nästa premiär i morgon kl. 18']) : L(['Tonight\'s premiere at 18–21', 'Kvällens premiär kl. 18–21']), rx + 64, ry + 16, { size: 13, bold: true, max: rw - 74 }); text(L(prem.namn), rx + 64, ry + 34, { size: 13, bold: true, farg: C.sammet, max: rw - 74 });
+          stycke(efter ? L(['Double stars, double ticket prices and a poster you can only get that evening.', 'Dubbla stjärnor, dubbla biljettpriser och en affisch som bara går att få den kvällen.']) : L(['Double stars, double ticket prices and a poster you can only get tonight.', 'Dubbla stjärnor, dubbla biljettpriser och en affisch som bara går att få i kväll.']), rx + 64, ry + 52, rw - 74, { size: 11, farg: C.text2, maxRader: 4, lh: 13 }); }
         else if(r.typ === 'genre'){ const ge = r.ge, las = s.niva < ge.niva, fl = D.FILMER.filter(f => f.genre === ge.id), n = fl.filter(f => s.affischer[f.id]).length;
           papper(rx, ry, rw, radH - 4, { las, vald: n === 4 });
           text(L(ge.namn) + (las ? '' : ' · ' + n + '/4'), rx + 10, ry + 13, { size: 13, bold: true, max: rw - 150, farg: las ? '#6c5c4c' : C.text });

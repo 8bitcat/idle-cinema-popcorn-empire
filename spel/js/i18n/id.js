@@ -336,4 +336,10 @@ export default {
   "Coming to your screens": "Segera tayang di studiomu",
   "{0} and more": "{0} dan lainnya",
   "{0} coins: {1}.": "{0} koin: {1}.",
+  "Everything here is built": "Semua di sini sudah dibangun",
+  "Every counter is at its highest level.": "Setiap konter sudah di level tertinggi.",
+  "Every room is built and fully upgraded.": "Semua ruangan sudah dibangun dan ditingkatkan.",
+  "The staff works faster with every level.": "Staf makin cepat di setiap level.",
+  "Go to": "Buka",
+  "Double stars, double ticket prices and a poster you can only get that evening.": "Bintang ganda, harga tiket ganda, dan poster yang hanya bisa didapat malam itu.",
 };

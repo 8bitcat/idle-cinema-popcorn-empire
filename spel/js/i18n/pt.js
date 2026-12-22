@@ -336,4 +336,10 @@ export default {
   "Coming to your screens": "Chega às suas salas",
   "{0} and more": "{0} e mais",
   "{0} coins: {1}.": "{0} moedas: {1}.",
+  "Everything here is built": "Tudo aqui está construído",
+  "Every counter is at its highest level.": "Cada balcão está no nível máximo.",
+  "Every room is built and fully upgraded.": "Todas as salas estão construídas e melhoradas.",
+  "The staff works faster with every level.": "A equipe fica mais rápida a cada nível.",
+  "Go to": "Abrir",
+  "Double stars, double ticket prices and a poster you can only get that evening.": "Estrelas em dobro, ingressos em dobro e um cartaz que só sai naquela noite.",
 };

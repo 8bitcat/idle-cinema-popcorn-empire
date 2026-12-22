@@ -336,4 +336,10 @@ export default {
   "Coming to your screens": "Komt in je zalen",
   "{0} and more": "{0} en meer",
   "{0} coins: {1}.": "{0} munten: {1}.",
+  "Everything here is built": "Alles is hier gebouwd",
+  "Every counter is at its highest level.": "Elke balie zit op het hoogste niveau.",
+  "Every room is built and fully upgraded.": "Alle ruimtes zijn gebouwd en volledig verbeterd.",
+  "The staff works faster with every level.": "Het personeel wordt met elk niveau sneller.",
+  "Go to": "Open",
+  "Double stars, double ticket prices and a poster you can only get that evening.": "Dubbele sterren, dubbele kaartjesprijs en een poster die je alleen die avond krijgt.",
 };

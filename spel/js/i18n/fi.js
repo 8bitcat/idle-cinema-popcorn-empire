@@ -336,4 +336,10 @@ export default {
   "Coming to your screens": "Tulossa saleihisi",
   "{0} and more": "{0} ja muuta",
   "{0} coins: {1}.": "{0} kolikkoa: {1}.",
+  "Everything here is built": "Täällä on kaikki rakennettu",
+  "Every counter is at its highest level.": "Jokainen tiski on korkeimmalla tasolla.",
+  "Every room is built and fully upgraded.": "Kaikki huoneet on rakennettu ja päivitetty.",
+  "The staff works faster with every level.": "Henkilökunta nopeutuu joka tasolla.",
+  "Go to": "Avaa",
+  "Double stars, double ticket prices and a poster you can only get that evening.": "Tuplatähdet, tuplahintaiset liput ja juliste, jonka saa vain sinä iltana.",
 };

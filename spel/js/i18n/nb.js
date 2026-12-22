@@ -336,4 +336,10 @@ export default {
   "Coming to your screens": "Kommer i salene dine",
   "{0} and more": "{0} og mer",
   "{0} coins: {1}.": "{0} mynter: {1}.",
+  "Everything here is built": "Alt her er bygget",
+  "Every counter is at its highest level.": "Hver disk er på høyeste nivå.",
+  "Every room is built and fully upgraded.": "Alle rom er bygget og fullt utbygget.",
+  "The staff works faster with every level.": "Personalet blir raskere for hvert nivå.",
+  "Go to": "Gå til",
+  "Double stars, double ticket prices and a poster you can only get that evening.": "Doble stjerner, doble billettpriser og en plakat du bare kan få den kvelden.",
 };
