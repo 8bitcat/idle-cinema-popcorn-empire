@@ -38,6 +38,8 @@ const srv = http.createServer((q, s) => { const f = path.join(SPEL, decodeURICom
   for (const lang of SPRAK) {
     const pg = await br.newPage({ viewport: { width: VP.w, height: VP.h }, deviceScaleFactor: 3 });
     pg.on('pageerror', (e) => fel.push(`${lang}: ${e.message}`));
+    // en vanlig onsdagskväll med premiär, så att butiksbilderna inte visar jul- eller festivalpynt
+    if (!IAP) await pg.addInitScript(() => { const D = Date, d = new D(2026, 10, 18, 18, 10).getTime() - D.now(); class N extends D { constructor(...a){ a.length ? super(...a) : super(D.now() + d); } static now(){ return D.now() + d; } } window.Date = N; });
     await blockera(pg);
     await pg.addInitScript((s) => { if (!sessionStorage.getItem('lagd')) { localStorage.clear(); s.sist = Date.now(); localStorage.setItem('idlecinema.spel', JSON.stringify(s)); sessionStorage.setItem('lagd', '1'); } }, spar);
     await pg.goto(`http://127.0.0.1:${port}/index.html?lang=${lang}&notch=1${IAP ? '&testkop=1' : ''}`);

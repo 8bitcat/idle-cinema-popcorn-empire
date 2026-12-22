@@ -241,15 +241,16 @@ KROK.slut = (i, r, s) => {
 function pynt(typ, dir, y0, yb){ return minns('vip:' + typ + dir + ':' + y0 + ':' + yb, () => { const P = Pix(20, 30), M = F.mork[2];
   if(typ === 'kritik'){
     const t = F.petrol; P.rect(5, y0 - 2, 10, 4, t[3]); P.rect(4, y0 - 1, 12, 2, t[3]); P.rect(5, y0 - 2, 7, 1, t[1]); P.rect(4, y0 - 1, 4, 1, t[2]); P.rect(9, y0 - 3, 2, 1, t[3]); P.rect(5, y0 + 2, 10, 1, t[4]);   // baskern
-    if(dir === 0){ G.bm(P, 5, y0 + 4, ['.ggg..ggg.', 'gg.gggg.gg', '.g.g..g.g.', '.ggg..ggg.'], { g: M }); }   // runda glasögon
-    else if(dir === 2) G.bm(P, 9, y0 + 4, ['..ggg', 'ggg.g', '..g.g', '..ggg'], { g: M });
     if(dir !== 1){ const x = dir === 2 ? 12 : 13; P.rect(x, yb + 2, 5, 5, F.gradde[0]); P.rect(x, yb + 2, 5, 1, F.sammet[1]); P.rect(x + 1, yb + 4, 3, 1, F.gradde[3]); P.rect(x + 1, yb + 6, 2, 1, F.gradde[3]); }   // anteckningsblocket
   } else {
-    if(dir === 0){ P.rect(6, y0 + 4, 8, 1, M); P.rect(6, y0 + 5, 3, 2, M); P.rect(11, y0 + 5, 3, 2, M); P.px(6, y0 + 5, F.lila[1]); P.px(11, y0 + 5, F.lila[1]); }   // solglasögonen
-    else if(dir === 2){ P.rect(8, y0 + 4, 6, 1, M); P.rect(11, y0 + 5, 3, 2, M); P.px(11, y0 + 5, F.lila[1]); }
     for(let i = 0; i < 10; i++){ P.px(5 + i, yb - (i & 1 ? 1 : 0), F.guld[0]); P.px(5 + i, yb + 1 - (i & 1 ? 1 : 0), F.guld[1]); P.px(5 + i, yb + 2 - (i & 1 ? 1 : 0), F.guld[2]); } if(dir !== 1){ P.rect(12, yb + 2, 2, 4, F.guld[1]); P.rect(13, yb + 2, 1, 4, F.guld[3]); }   // boan i guld
   }
-  P.kontur(); return P.canvas(); }); }
+  P.kontur();
+  // glasögonen läggs sist, så att de inte får någon egen kontur över ögonen
+  const gl = typ === 'kritik' ? { g: F.guld[3], i: 0xe4faf4, K: M } : { g: M, i: F.lila[2], K: M };
+  if(dir === 0) G.bm(P, 5, y0 + 4, ['.ggg..ggg.', '.giKggKig.', '.giK..Kig.', '.ggg..ggg.'], gl);
+  else if(dir === 2) G.bm(P, 8, y0 + 4, ['...ggg', 'ggggKi', '...gKi', '...ggg'], gl);
+  return P.canvas(); }); }
 // anropas från spel.js direkt efter att figuren ritats (samma ordning i djupet)
 export function vipPynt(a, K){
   if(!a.vip || a.ute) return;

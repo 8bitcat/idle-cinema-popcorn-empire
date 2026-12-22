@@ -29,7 +29,7 @@ const SAKRIT = {
     const guld = v >= 10, tras = (v % 10) === 2, fas = v % 10, b = guld ? F.guld : F.sammet, g = F.guld; P.skugga(8, 35, 8, 2);
     // hjulen och vagnen
     P.rect(1, 21, 14, 12, b[2]); P.rect(1, 21, 14, 1, b[0]); P.rect(1, 21, 1, 12, b[1]); P.rect(14, 21, 1, 12, b[4]); P.rect(3, 23, 10, 6, b[1]); P.rect(3, 23, 10, 1, b[3]); P.rect(3, 23, 1, 6, b[3]); P.rect(3, 28, 10, 1, b[0]); bm(P, 6, 24, guld ? ['.rr.', 'rrqq', '.qq.', 'q..q'] : ['.yy.', 'yYgg', '.gg.', 'g..g'], BP); P.rect(1, 32, 14, 1, b[4]);
-    for(const x of [4, 11]){ P.ellips(x, 33, 3, 3, K); P.ellips(x, 33, 2, 2, g[2]); P.px(x, 33, K); P.px(x - 1, 32, g[0]); P.px(x, 31, g[1]); P.px(x + 1, 34, g[3]); }
+    for(const x of [1, 9]) bm(P, x, 30, ['.gyyg.', 'gKYKKG', 'yYyYYG', 'gKYgKG', 'gKYKKH', '.GGGH.'], BP);
     P.rect(0, 19, 16, 2, g[1]); P.rect(0, 19, 16, 1, g[0]); P.rect(0, 20, 16, 1, g[3]);
     // glasskåpet
     P.rect(1, 7, 14, 12, tras ? 0x8c9490 : 0xb8e4e4); P.rect(2, 8, 12, 11, tras ? 0xa4aca6 : 0xe0f6f0);
