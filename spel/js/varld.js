@@ -172,13 +172,20 @@ function slappIn(naraDorren){
 }
 const sittande = (i) => R.sal[i].plats.reduce((a, r) => a + r.filter(g => g && g.lage === 'sitter').length, 0);
 function ledigPlats(i){ const r = R.sal[i], l = []; for(let a = 0; a < S.sal[i].rader; a++) for(let b = 0; b < PLATSER; b++) if(!r.plats[a][b]) l.push([a, b]); return l.length ? l[Math.random() * l.length | 0] : null; }
+// m6: en nybyggd salong fylls först, annars den som är närmast full
+const fyllFor = (i) => (R.sal[i].ny && R.sal[i].lage === 'in' ? 10 : 0) + R.sal[i].res / platser(i);
+// m6: premiärpubliken i en ny salong: halva platserna, gratis. De kommer genom korridoren en i taget.
+function premiarPublik(i){
+  const r = R.sal[i]; r.ny = true;
+  for(let k = 0; k < platser(i) / 2; k++){ const p = ledigPlats(i); if(!p) break; const g = nyGast(KORR + 0.5, 0.4); g.sal = i; g.show = r.visning; g.rad = p[0]; g.plats = p[1]; r.plats[p[0]][p[1]] = g; r.res++; g.dir = 1; g.t = 0.3 + k * 0.35; g.lage = 'vantarGa'; R.folk.push(g); }
+}
 // säljer en biljett till den som står först i kön. → 'ok' | 'tom' | 'kommer' | 'fullt'
 export function saljBiljett(q, manuell){
   const g = q.folk[0]; if(!g) return 'tom';
   if(g.vag.length || Math.hypot(g.x - q.slots[0][0], g.y - q.slots[0][1]) > 0.2) return 'kommer';
   // först en salong med insläpp och lediga platser, annars en biljett till nästa visning
   let val = -1, nasta = false;
-  for(let i = 0; i < S.sal.length; i++){ const r = R.sal[i]; if(r.res < platser(i) && (r.lage === 'in' || (r.lage === 'film' && r.t < FILMTID * 0.3)) && (val < 0 || r.res / platser(i) > R.sal[val].res / platser(val))) val = i; }
+  for(let i = 0; i < S.sal.length; i++){ const r = R.sal[i]; if(r.res < platser(i) && (r.lage === 'in' || (r.lage === 'film' && r.t < FILMTID * 0.3)) && (val < 0 || fyllFor(i) > fyllFor(val))) val = i; }
   if(val < 0){ nasta = true; for(let i = 0; i < S.sal.length; i++){ const r = R.sal[i]; if(r.nasta < platser(i) && (val < 0 || r.nasta < R.sal[val].nasta)) val = i; } }
   if(val < 0) return 'fullt';
   const r = R.sal[val], pris = biljettPris(val, q.s.n);
@@ -219,7 +226,7 @@ function gaUt(g, forsening){
 // ---------- visningarna ----------
 export function startaFilm(i, manuell){
   const r = R.sal[i]; if(r.lage !== 'in') return false; if(!sittande(i)) return false;
-  r.lage = 'film'; r.t = 0; r.reak = 2.5; r.kort = !S.guide.klar; if(R.premiar) r.film = kvallensPremiar(); UT.filmstart(i, manuell); return true;
+  r.lage = 'film'; r.t = 0; r.reak = 2.5; r.ny = false; r.kort = !S.guide.klar; if(R.premiar) r.film = kvallensPremiar(); UT.filmstart(i, manuell); return true;
 }
 export const filmTid = (i) => R.sal[i].kort ? 8 : FILMTID;
 function slutaFilm(i){
@@ -320,7 +327,7 @@ export function kopRad(i){ const s = S.sal[i]; if(s.rader >= MAXRADER) return { 
 export function kopDuk(i){ const s = S.sal[i]; if(s.duk >= MAXDUK) return { ok: false }; const pris = dukPris(i, s.duk); if(!betala(pris)) return nej(pris); s.duk++; UT.damm(5.5, salRum(i).y0 - 0.5, 6); return { ok: true }; }
 export const nastaSalong = () => S.sal.length < SAL_NIVA.length ? { i: S.sal.length, niva: SAL_NIVA[S.sal.length], pris: SAL_PRIS[S.sal.length] } : null;
 export function kopSalong(){ const n = nastaSalong(); if(!n) return { ok: false }; if(S.niva < n.niva) return { ok: false, las: n.niva }; if(!betala(n.pris)) return nej(n.pris);
-  S.sal.push({ rader: 2, duk: 0, smuts: 0, dricks: 0 }); S.rum.push('sal'); layout(); const rum = salRum(n.i); UT.damm(5.5, rum.y0 + 2.5, 10); return { ok: true, rum }; }
+  S.sal.push({ rader: 2, duk: 0, smuts: 0, dricks: 0 }); S.rum.push('sal'); layout(); const rum = salRum(n.i); UT.damm(5.5, rum.y0 + 2.5, 10); premiarPublik(n.i); return { ok: true, rum }; }
 export const harRum = (typ) => typ === 'vanthall' ? !!S.vanthall : S.rum.includes(typ);
 export function kopRum(typ){ const d = RUM[typ]; if(harRum(typ)) return { ok: false }; if(S.niva < d.niva) return { ok: false, las: d.niva }; if(!betala(d.pris)) return nej(d.pris);
   if(typ === 'vanthall'){ S.vanthall = 1; for(const g of R.folk) if(g.y > 5.9 && g.lage === 'in'){ g.y += 2; g.vag = g.vag.map(([x, y]) => [x, y > 5.9 ? y + 2 : y]); } layout(); UT.damm(5.5, 7, 10); return { ok: true, rum: R.rum[0] }; }
