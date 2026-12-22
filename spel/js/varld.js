@@ -4,7 +4,7 @@
 // genom alla rum. Lobbyn ligger på y = 0 … och rummen byggs uppåt (negativa y). Gatan ligger nedanför lobbyn.
 import { NIVAER, NIVAMULT, NIVAIPS, nivaAv, SAL_NIVA, SAL_PRIS, MAXRADER, PLATSER, MAXDUK, radPris, dukPris, DUKMULT, DUKSTJ, BILJETT, RUM, SAKER, MAXDEKOR, DISKMULT,
   sakPris, diskUppPris, kassaUppPris, KASSAMULT, PERSONAL, personalPris, GENRER, FILMER, FORSTA, kvallensPremiar, arPremiar, DAGKORT, FILMTID, INSLAPP, KASSASKAP_TIM,
-  BORTA_ANDEL, GANGFART, FOLKTAK, NAMN_A, NAMN_B } from './data.js';
+  BORTA_ANDEL, GANGFART, FOLKTAK, NAMN_A, NAMN_B, DELMAL, DELMAL_SEK } from './data.js';
 
 export const KEY = 'idlecinema.spel';
 export const DORR = 5, KORR = 10;
@@ -25,11 +25,11 @@ export function spara(){ S.sist = Date.now(); try { localStorage.setItem(KEY, JS
 export function nollstall(){ try { localStorage.removeItem(KEY); } catch { /* ok */ } S = nyttSpel(); }
 
 // körtid (sparas inte)
-export const R = { folk: [], rum: [], sal: [], koer: new Map(), disk: new Map(), block: new Set(), topp: -10, spawn: 0.3, t: 0, inkAcc: 0, inkT: 0,
+export const R = { folk: [], rum: [], sal: [], koer: new Map(), disk: new Map(), block: new Set(), topp: -10, spawn: 0.3, t: 0, inkAcc: 0, inkAccB: 0, inkT: 0,
   stadare: null, pott: {}, nid: 1, premiar: false, premT: 0,
   sitt: [], vbank: [], rep: [], mjuk: new Set(), block2: new Set(), uteN: 0 };   // bänkplatser, väggbänkar, guldrep, rutor man helst går runt, och hur många som väntar ute
 // spel.js hänger på ljud, flygande mynt och rutor här
-export const UT = { ljud(){}, mynt(){}, stj(){}, prat(){}, affisch(){}, guldduk(){}, niva(){}, full(){}, damm(){}, glimt(){}, filmstart(){}, filmslut(){}, salt(){}, fullsatt(){} };
+export const UT = { delmal(){}, ljud(){}, mynt(){}, stj(){}, prat(){}, affisch(){}, guldduk(){}, niva(){}, full(){}, damm(){}, glimt(){}, filmstart(){}, filmslut(){}, salt(){}, fullsatt(){} };
 
 // ---------- mått ----------
 export const lobbyRader = () => 6 + (S.vanthall ? 2 : 0);
@@ -169,6 +169,15 @@ export function geStj(n, x, y){
 export const har = (pris) => S.mynt >= pris;
 function betala(pris){ if(S.mynt < pris) return false; S.mynt -= pris; return true; }
 
+// ---------- m3: små mål mellan nivåerna. Ett i taget, räknat från när det började. Belöningen delas ut av sig själv. ----------
+const delDef = (nr) => DELMAL[nr < DELMAL.length ? nr : DELMAL.length - 3 + (nr - DELMAL.length) % 3];
+const delVarde = (typ) => typ === 'film' ? S.visningar : typ === 'bilj' ? S.salda : S.fullSal;
+export function delmal(){
+  if(!S.guide.klar) return null; if(!S.del) S.del = { nr: 0, bas: delVarde(delDef(0).typ) };
+  const d = delDef(S.del.nr); return { typ: d.typ, mal: d.n, nu: Math.max(0, Math.min(d.n, delVarde(d.typ) - S.del.bas)), mynt: Math.max(15, Math.round(ipsNu() * DELMAL_SEK / 5) * 5) };
+}
+function delKoll(){ const d = delmal(); if(!d || d.nu < d.mal) return; S.mynt += d.mynt; S.tjanat += d.mynt; S.del = { nr: S.del.nr + 1, bas: delVarde(delDef(S.del.nr + 1).typ) }; UT.delmal(d); }
+
 // ---------- publiken ----------
 function nyGast(x, y){ const r = Math.random; return { id: R.nid++, x, y, dir: 0, gt: r() * 4, lage: 'in', vag: [], look: { hud: r() * 5 | 0, har: r() * 6 | 0, fris: r() * 4 | 0, troja: r() * 8 | 0, byxa: r() * 4 | 0 }, sal: -1, rad: -1, plats: -1, show: 0, vill: [], bar: 0, t: 0, hopp: 0, jubel: 0 }; }
 // flyttar figuren längs sin väg. → true när den är framme
@@ -190,13 +199,20 @@ function slappIn(naraDorren){
 }
 const sittande = (i) => R.sal[i].plats.reduce((a, r) => a + r.filter(g => g && g.lage === 'sitter').length, 0);
 function ledigPlats(i){ const r = R.sal[i], l = []; for(let a = 0; a < S.sal[i].rader; a++) for(let b = 0; b < PLATSER; b++) if(!r.plats[a][b]) l.push([a, b]); return l.length ? l[Math.random() * l.length | 0] : null; }
+// m6: en nybyggd salong fylls först, annars den som är närmast full
+const fyllFor = (i) => (R.sal[i].ny && R.sal[i].lage === 'in' ? 10 : 0) + R.sal[i].res / platser(i);
+// m6: premiärpubliken i en ny salong: halva platserna, gratis. De kommer genom korridoren en i taget.
+function premiarPublik(i){
+  const r = R.sal[i]; r.ny = true;
+  for(let k = 0; k < platser(i) / 2; k++){ const p = ledigPlats(i); if(!p) break; const g = nyGast(KORR + 0.5, 0.4); g.sal = i; g.show = r.visning; g.rad = p[0]; g.plats = p[1]; r.plats[p[0]][p[1]] = g; r.res++; g.dir = 1; g.t = 0.3 + k * 0.35; g.lage = 'vantarGa'; R.folk.push(g); }
+}
 // säljer en biljett till den som står först i kön. → 'ok' | 'tom' | 'kommer' | 'fullt'
 export function saljBiljett(q, manuell){
   const g = q.folk[0]; if(!g) return 'tom';
   if(g.vag.length || Math.hypot(g.x - q.slots[0][0], g.y - q.slots[0][1]) > 0.2) return 'kommer';
   // först en salong med insläpp och lediga platser, annars en biljett till nästa visning
   let val = -1, nasta = false;
-  for(let i = 0; i < S.sal.length; i++){ const r = R.sal[i]; if(r.res < platser(i) && (r.lage === 'in' || (r.lage === 'film' && r.t < FILMTID * 0.3)) && (val < 0 || r.res / platser(i) > R.sal[val].res / platser(val))) val = i; }
+  for(let i = 0; i < S.sal.length; i++){ const r = R.sal[i]; if(r.res < platser(i) && (r.lage === 'in' || (r.lage === 'film' && r.t < FILMTID * 0.3)) && (val < 0 || fyllFor(i) > fyllFor(val))) val = i; }
   if(val < 0){ nasta = true; for(let i = 0; i < S.sal.length; i++){ const r = R.sal[i]; if(r.nasta < platser(i) && (val < 0 || r.nasta < R.sal[val].nasta)) val = i; } }
   if(val < 0) return 'fullt';
   const r = R.sal[val], pris = biljettPris(val, q.s.n);
@@ -204,7 +220,7 @@ export function saljBiljett(q, manuell){
   g.sal = val; r.int += pris;
   if(nasta){ g.show = r.visning + 1; r.nasta++; } else { g.show = r.visning; const p = ledigPlats(val); g.rad = p[0]; g.plats = p[1]; r.plats[p[0]][p[1]] = g; r.res++; }
   S.salda++; S.guide.salda++; if(S.idagDag !== idag()){ S.idagDag = idag(); S.idagSalda = 0; } S.idagSalda++;
-  tjana(pris, q.s.x + SAKER[q.s.id].w / 2, q.s.y - 0.55, false, 'k' + q.s.u); UT.salt(q, manuell);
+  tjana(pris, q.s.x + SAKER[q.s.id].w / 2, q.s.y - 0.55, false, 'k' + q.s.u); R.inkAccB += pris; UT.salt(q, manuell);
   // vad vill gästen ha? högst två diskar, den närmaste av varje sort
   g.vill = []; const sorter = {};
   for(const s of S.saker){ const d = SAKER[s.id]; if(d.typ !== 'disk' || !d.sal || s.trasig) continue; const sort = s.id === 'guldpop' ? 'popcorn' : s.id; const k = R.disk.get(s.u); if(!k || k.q.length >= 3) continue; if(!sorter[sort] || k.q.length < R.disk.get(sorter[sort].u).q.length || s.id === 'guldpop') sorter[sort] = s; }
@@ -245,7 +261,7 @@ function gaUt(g, forsening){
 // ---------- visningarna ----------
 export function startaFilm(i, manuell){
   const r = R.sal[i]; if(r.lage !== 'in') return false; if(!sittande(i)) return false;
-  r.lage = 'film'; r.t = 0; r.reak = 2.5; r.kort = !S.guide.klar; if(R.premiar) r.film = kvallensPremiar(); UT.filmstart(i, manuell); return true;
+  r.lage = 'film'; r.t = 0; r.reak = 2.5; r.ny = false; r.kort = !S.guide.klar; if(R.premiar) r.film = kvallensPremiar(); UT.filmstart(i, manuell); return true;
 }
 export const filmTid = (i) => R.sal[i].kort ? 8 : FILMTID;
 function slutaFilm(i){
@@ -266,6 +282,12 @@ function slutaFilm(i){
   r.film = valjFilm(i);
   for(const g of R.folk) if(g.sal === i && g.show === r.visning && g.rad < 0 && g.lage === 'vantar'){ const p = ledigPlats(i); if(!p) { g.show++; r.nasta++; continue; } g.rad = p[0]; g.plats = p[1]; r.plats[p[0]][p[1]] = g; r.res++; g.t = Math.random() * 1.5; g.lage = 'vantarGa'; }
   for(const g of R.folk) if(g.sal === i && g.show === r.visning && g.rad < 0 && g.lage !== 'vantar' && g.lage !== 'ut'){ r.res++; const p = ledigPlats(i); if(p){ g.rad = p[0]; g.plats = p[1]; r.plats[p[0]][p[1]] = g; } else { r.res--; g.show++; r.nasta++; } }
+}
+// m9: när spelaren kommer tillbaka spelar salongerna redan: publik på 60–100 % av platserna och en film som har hunnit olika långt
+export function forfyll(){
+  for(let i = 0; i < S.sal.length; i++){ const r = R.sal[i]; if(r.lage !== 'in' || sittande(i)) continue; const n = Math.round(platser(i) * (0.6 + Math.random() * 0.4));
+    for(let k = 0; k < n; k++){ const p = ledigPlats(i); if(!p) break; const [x, y] = platsXY(i, p[0], p[1]), g = nyGast(x, y); g.sal = i; g.show = r.visning; g.rad = p[0]; g.plats = p[1]; g.lage = 'sitter'; g.dir = 1; r.plats[p[0]][p[1]] = g; r.res++; R.folk.push(g); }
+    r.film = arPremiar() ? kvallensPremiar() : r.film || valjFilm(i); r.lage = 'film'; r.kort = false; r.ny = false; r.tin = 0; r.t = 3.5 + Math.random() * FILMTID * 0.45 + i * 1.3; r.reak = 0.5 + Math.random() * 2; }
 }
 export function stada(i, x, y){
   const s = S.sal[i]; if(!s.smuts && !s.dricks) return false; const rum = salRum(i);
@@ -331,8 +353,10 @@ export function steg(dt){
   // rummen som tjänar själva
   for(const typ of S.rum){ const d = RUM[typ]; if(!d || !d.ink) continue; const per = d.ink * NIVAMULT[S.niva] * (turbo() ? 2 : 1); R.pott[typ] = (R.pott[typ] || 0) + per * dt;
     if(R.pott[typ] >= per * 20){ const rum = R.rum.find(r => r.typ === typ); tjana(R.pott[typ], 3 + Math.random() * 5, rum.y0 + 2, true); R.pott[typ] = 0; } }
+  delKoll();
   // intäkten per sekund (för kassaskåpet)
-  R.inkT += dt; if(R.inkT >= 10){ const takt = R.inkAcc / R.inkT; S.ips = S.ips ? S.ips * 0.75 + takt * 0.25 : takt; R.inkAcc = 0; R.inkT = 0; }
+  R.inkT += dt; if(R.inkT >= 10){ const takt = R.inkAcc / R.inkT; S.ips = S.ips ? S.ips * 0.75 + takt * 0.25 : takt;
+    const taktB = R.inkAccB / R.inkT; S.ipsB = S.ipsB != null ? S.ipsB * 0.75 + taktB * 0.25 : taktB; R.inkAcc = 0; R.inkAccB = 0; R.inkT = 0; }   // p2: biljetternas del av intäkten
 }
 function reaktion(i){
   const r = R.sal[i], gen = GENRER.find(g => g.id === r.film.genre) || { ljud: 'jubel', prat: 'st' }; let n = 0;
@@ -347,7 +371,7 @@ export function kopRad(i){ const s = S.sal[i]; if(s.rader >= MAXRADER) return { 
 export function kopDuk(i){ const s = S.sal[i]; if(s.duk >= MAXDUK) return { ok: false }; const pris = dukPris(i, s.duk); if(!betala(pris)) return nej(pris); s.duk++; UT.damm(5.5, salRum(i).y0 - 0.5, 6); return { ok: true }; }
 export const nastaSalong = () => S.sal.length < SAL_NIVA.length ? { i: S.sal.length, niva: SAL_NIVA[S.sal.length], pris: SAL_PRIS[S.sal.length] } : null;
 export function kopSalong(){ const n = nastaSalong(); if(!n) return { ok: false }; if(S.niva < n.niva) return { ok: false, las: n.niva }; if(!betala(n.pris)) return nej(n.pris);
-  S.sal.push({ rader: 2, duk: 0, smuts: 0, dricks: 0 }); S.rum.push('sal'); layout(); R.sal[n.i].nyT = R.t; const rum = salRum(n.i); UT.damm(5.5, rum.y0 + 2.5, 10); return { ok: true, rum }; }
+  S.sal.push({ rader: 2, duk: 0, smuts: 0, dricks: 0 }); S.rum.push('sal'); layout(); R.sal[n.i].nyT = R.t; const rum = salRum(n.i); UT.damm(5.5, rum.y0 + 2.5, 10); premiarPublik(n.i); return { ok: true, rum }; }
 export const harRum = (typ) => typ === 'vanthall' ? !!S.vanthall : S.rum.includes(typ);
 export function kopRum(typ){ const d = RUM[typ]; if(harRum(typ)) return { ok: false }; if(S.niva < d.niva) return { ok: false, las: d.niva }; if(!betala(d.pris)) return nej(d.pris);
   if(typ === 'vanthall'){ S.vanthall = 1; for(const g of R.folk) if(g.y > 5.9 && g.lage === 'in'){ g.y += 2; g.vag = g.vag.map(([x, y]) => [x, y > 5.9 ? y + 2 : y]); } layout(); UT.damm(5.5, 7, 10); return { ok: true, rum: R.rum[0] }; }
@@ -400,7 +424,10 @@ export function taGava(){
   S.dag.senast = idag(); S.dag.kort++; S.mynt += k.mynt; S.bilj += k.bilj; spara(); return k;
 }
 // kassaskåpet: vad biografen tjänat medan spelaren var borta
-export function bortaMynt(){ const sek = (Date.now() - (S.sist || Date.now())) / 1000; if(sek < 90 || !S.guide.klar || !S.ips) return null; const tak = kassaTim() * 3600; return { sek, full: sek >= tak, mynt: Math.round(S.ips * Math.min(sek, tak) * BORTA_ANDEL) }; }
+// extra = vad Dubbel biljettkassa hade lagt till: biljettintäkten en gång till, och hela intäkten för timmarna över taket (p2)
+export function bortaMynt(){ const sek = (Date.now() - (S.sist || Date.now())) / 1000; if(sek < 90 || !S.guide.klar || !S.ips) return null; const tak = kassaTim() * 3600, ipsB = Math.min(S.ips, S.ipsB ?? S.ips * 0.6);
+  const extra = kopt('dubbelkassa') ? 0 : Math.round((ipsB * Math.min(sek, tak) + (S.ips + ipsB) * Math.max(0, Math.min(sek, tak * 2) - tak)) * BORTA_ANDEL);
+  return { sek, full: sek >= tak, mynt: Math.round(S.ips * Math.min(sek, tak) * BORTA_ANDEL), extra }; }
 
 // ---------- provspelaren (tools/sim.cjs): trycker i kassan, städar och köper det billigaste som går ----------
 export function bot(o = {}){

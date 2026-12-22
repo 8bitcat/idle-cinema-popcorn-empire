@@ -14,7 +14,7 @@ import { g, V, C, r2, fmt, text, textIk, textBredd, stycke, rader, rekt, rit, ik
 const S = () => VA.S;
 const nivaNamn = (n) => L(['Level {0}', 'Nivå {0}'], n + 1) + ' · ' + L(D.NIVAER[n].namn);
 const kvarTill = (n) => Math.max(0, D.NIVAER[n].stj - S().stj);
-const tidLang = (sek) => { const h = Math.floor(sek / 3600), m = Math.floor(sek % 3600 / 60); return h > 0 ? L(['{0} h {1} min', '{0} h {1} min'], h, m) : L(['{0} min', '{0} min'], Math.max(1, m)); };
+export const tidLang = (sek) => { const h = Math.floor(sek / 3600), m = Math.floor(sek % 3600 / 60); return h > 0 ? L(['{0} h {1} min', '{0} h {1} min'], h, m) : L(['{0} min', '{0} min'], Math.max(1, m)); };
 
 // en lista som går att dra i. Tonas ut nertill och säger hur många rader som är kvar.
 function lista(m, x, y, w, h, radH, n, ritaRad){
@@ -50,8 +50,8 @@ function byggRader(flik){
     for(let i = 0; i < s.sal.length; i++){ const ss = s.sal[i], namn = L(['Screen {0}', 'Salong {0}'], i + 1);
       if(ss.rader < D.MAXRADER) ut.push({ pris: D.radPris(i, ss.rader), ik: 'stol', namn: namn + ': ' + L(['seat row {0}', 'stolsrad {0}'], ss.rader + 1), text: L(['+6 seats. More guests at every showing.', '+6 platser. Fler i publiken på varje visning.']), id: 'kop-rad-' + i, kop: () => VA.kopRad(i), efter: () => { if(guide){ A.stang(); A.visaRum(VA.salRum(i)); } } });
       if(ss.duk < D.MAXDUK) ut.push({ pris: D.dukPris(i, ss.duk), ik: 'duk', namn: namn + ': ' + L(D.DUKNAMN[ss.duk + 1]), text: L(['Tickets ×{0} and more stars.', 'Biljetterna ×{0} och fler stjärnor.'], (D.DUKMULT[ss.duk + 1] / D.DUKMULT[ss.duk]).toFixed(1).replace('.', LANG === 'en' ? '.' : ',')), id: 'kop-duk-' + i, kop: () => VA.kopDuk(i) }); }
-    const ns = VA.nastaSalong(); if(ns) ut.push({ pris: ns.pris, las: s.niva < ns.niva ? ns.niva : null, ik: 'rum', namn: L(['Screen {0}', 'Salong {0}'], ns.i + 1), text: L(['A new screen room with 12 seats.', 'En ny salong med 12 platser.']), id: 'kop-sal', kop: () => VA.kopSalong(), efter: (r) => A.avtack(r.rum) });
-    for(const [typ, d] of Object.entries(D.RUM)) if(!VA.harRum(typ)) ut.push({ pris: d.pris, las: s.niva < d.niva ? d.niva : null, ik: d.ikon, namn: L(d.namn), text: L(d.text), id: 'kop-rum-' + typ, kop: () => VA.kopRum(typ), efter: (r) => A.avtack(r.rum) });
+    const ns = VA.nastaSalong(); if(ns) ut.push({ pris: ns.pris, las: s.niva < ns.niva ? ns.niva : null, ik: 'rum', namn: L(['Screen {0}', 'Salong {0}'], ns.i + 1), text: L(['A new screen room with 12 seats.', 'En ny salong med 12 platser.']), id: 'kop-sal', ny: 2, kop: () => VA.kopSalong(), efter: (r) => { A.hStat('salong_byggd', { plats: 's' + (ns.i + 1), niva: s.niva + 1, pris: ns.pris }); A.avtack(r.rum); } });   // p1
+    for(const [typ, d] of Object.entries(D.RUM)) if(!VA.harRum(typ)) ut.push({ pris: d.pris, las: s.niva < d.niva ? d.niva : null, ik: d.ikon, namn: L(d.namn), text: L(d.text), id: 'kop-rum-' + typ, ny: 2, kop: () => VA.kopRum(typ), efter: (r) => { A.hStat('rum_byggt', { plats: typ, niva: s.niva + 1, pris: d.pris }); A.avtack(r.rum); } });   // p1
   } else if(flik === 'disk'){
     for(const [id, d] of Object.entries(D.SAKER)){ if(d.typ !== 'disk') continue; const egna = s.saker.filter(a => a.id === id);
       for(const a of egna){ if(a.trasig){ ut.push({ pris: -1, ik: d.ikon, namn: L(d.namn), text: L(['Broken. Tap it in the lobby to fix it.', 'Trasig. Tryck på den i lobbyn så lagas den.']) }); continue; }
@@ -59,7 +59,7 @@ function byggRader(flik){
       const k = VA.sakKostar(id);
       if(d.kop){ if(k.gratis) ut.push({ pris: 0, ik: d.ikon, namn: L(d.namn), text: L(d.text), id: 'ny-' + id, stall: id }); continue; }
       if(s.niva < d.niva) ut.push({ pris: d.pris, las: d.niva, ik: d.ikon, namn: L(d.namn), text: L(d.text) });
-      else if(egna.length < d.max(s.niva)) ut.push({ pris: k.pris, ik: d.ikon, namn: L(d.namn), text: L(d.text), id: 'ny-' + id, stall: id });
+      else if(egna.length < d.max(s.niva)) ut.push({ pris: k.pris, ik: d.ikon, namn: L(d.namn), text: L(d.text), id: 'ny-' + id, stall: id, ny: 1 });
     }
   } else {
     for(const [id, d] of Object.entries(D.SAKER)){ if(d.typ !== 'dekor') continue; const k = VA.sakKostar(id), n = VA.antal(id), txt = L(['+{0} charm · {1}/{2}', '+{0} trivsel · {1}/{2}'], d.triv, n, d.kop ? Math.max(1, VA.sakMax(id)) : D.MAXDEKOR);
@@ -69,10 +69,48 @@ function byggRader(flik){
       else if(n < D.MAXDEKOR) ut.push({ pris: k.pris, bilj: k.bilj, ik: d.ikon, bild: sakBild(id), namn: L(d.namn), text: txt, id: 'ny-' + id, stall: id });
     }
   }
-  return ut.sort((a, b) => (b.forst | 0) - (a.forst | 0) || (a.las != null) - (b.las != null) || (a.las ?? 0) - (b.las ?? 0) || a.pris - b.pris);
+  // u5: förrådet först, sedan det spelaren har råd med (mynt eller guldbiljetter), sedan det öppna och sist det låsta
+  const kan = (r) => r.las == null && (r.bilj ? s.bilj >= r.bilj : VA.har(r.pris)) ? 1 : 0;
+  return ut.sort((a, b) => (b.forst | 0) - (a.forst | 0) || (a.las != null) - (b.las != null) || kan(b) - kan(a) || (a.las ?? 0) - (b.las ?? 0) || a.pris - b.pris);
 }
+// u5: en tom lista säger att allt är byggt och visar vägen vidare (nästa nivå och personalen)
+function tomLista(flik){
+  const s = S(), nv = D.NIVAER[s.niva + 1], ut = [{ klart: flik }];
+  if(nv) ut.push({ vag: 'mal', namn: L(nv.oppnar), text: lasText(s.niva + 1) });
+  if(Object.entries(D.PERSONAL).some(([id, d]) => s.niva >= d.niva && VA.pers(id) < d.max)) ut.push({ vag: 'folk' });
+  return ut;
+}
+// ---------- vad går att bygga nu? (målradens «Nästa», nivårutan, kassaskåpet och butikens «räcker till») ----------
+// allt upplåst som kostar mynt, utom dekor: nya rum först (ny: 2), sedan nya diskar och ny personal (1), sist uppgraderingarna
+export function byggVal(){
+  const s = S(), ut = [];
+  for(const flik of ['rum', 'disk']) for(const r of byggRader(flik)){ if(r.las != null || !(r.pris > 0) || !(r.kop || r.stall)) continue; ut.push({ namn: r.namn, pris: r.pris, ruta: 'bygg', flik, ny: r.ny | 0 }); }
+  for(const [id, d] of Object.entries(D.PERSONAL)){ const n = VA.pers(id), pris = VA.anstPris(id); if(s.niva < d.niva || n >= d.max || !(pris > 0)) continue; ut.push({ namn: L(d.namn), pris, ruta: 'folk', ny: n ? 0 : 1, pers: 1 }); }
+  return ut.sort((a, b) => b.ny - a.ny || a.pris - b.pris);
+}
+// nästa steg: det finaste nya som pengarna räcker till, annars det billigaste att spara till ({ rad: false })
+export function nastaSteg(){
+  const l = byggVal(); if(!l.length) return null;
+  const rad = l.find(a => VA.har(a.pris)); if(rad) return { ...rad, rad: true };
+  return { ...l.reduce((a, b) => b.pris < a.pris ? b : a), rad: false };
+}
+// nyheterna på en nivå med pris och väg dit (det som redan är byggt eller inte kostar något får bara sitt namn)
+function nivaNytt(niva){
+  const s = S(); return D.NIVAER[niva].ger.map((a, i) => { const k = D.NIVANY[niva][i], o = { namn: L(a) }; if(!k || k === '-') return o; const [t, id] = k.split(':');
+    if(t === 'film') return { ...o, info: L(['Coming to your screens', 'Kommer i salongerna']) };
+    if(t === 'sal'){ const ns = VA.nastaSalong(); return ns && s.niva >= ns.niva ? { ...o, pris: ns.pris, ruta: 'bygg', flik: 'rum' } : o; }
+    if(t === 'rum') return !VA.harRum(id) && s.niva >= D.RUM[id].niva ? { ...o, pris: D.RUM[id].pris, ruta: 'bygg', flik: 'rum' } : o;
+    if(t === 'sak'){ const d = D.SAKER[id]; return s.niva >= d.niva && VA.antal(id) < VA.sakMax(id) ? { ...o, pris: VA.sakKostar(id).pris, ruta: 'bygg', flik: d.typ === 'disk' ? 'disk' : 'dekor' } : o; }
+    const d = D.PERSONAL[id]; return s.niva >= d.niva && VA.pers(id) < d.max ? { ...o, pris: VA.anstPris(id), ruta: 'folk' } : o; });
+}
+// pricken på Bygg: bara när något under Bygg går att köpa
+export const kanBygga = () => byggVal().some(a => a.ruta === 'bygg' && VA.har(a.pris));
+export const oppnaSteg = (v) => A.oppna(v.ruta, v.ruta === 'bygg' ? { flik: v.flik } : {});
 const sakBild = (id) => { const d = D.SAKER[id], b = G.sak(id, d.w, d.h, 1, 0).c; return b.height <= 24 && b.width <= 20 ? b : null; };
 function byggRad(r, x, y, w){
+  if(r.klart){ rad(x, y, w, { h: 64, ik: 'bock', namn: L(['Everything here is built', 'Allt här är byggt']), text: r.klart === 'disk' ? L(['Every counter is at its highest level.', 'Varje disk är på högsta nivån.']) : r.klart === 'rum' ? L(['Every room is built and fully upgraded.', 'Alla rum är byggda och fullt utbyggda.']) : '' }); return; }
+  if(r.vag === 'mal'){ rad(x, y, w, { h: 64, las: true, ik: 'las', namn: r.namn, text: r.text }); yta('las-' + r.namn, x, y, w, 60, () => A.oppna('mal')); return; }
+  if(r.vag === 'folk'){ rad(x, y, w, { h: 64, ik: 'folk', namn: L(['Staff', 'Folk']), text: L(['The staff works faster with every level.', 'Personalen blir snabbare för varje nivå.']), kn: { id: 'tillFolk', etikett: L(['Go to', 'Gå till']), farg: 'petrol', fn: () => A.oppna('folk') } }); return; }
   if(r.las != null){ rad(x, y, w, { h: 64, las: true, ik: 'las', namn: r.namn, text: lasText(r.las) }); yta('las-' + r.namn, x, y, w, 60, () => A.oppna('mal')); return; }   // K11: det låsta leder till vägen dit
   let kn = null;
   if(r.stall){ const bil = r.bilj; kn = bil ? { id: r.id, etikett: String(bil), ik: 'biljett', farg: S().bilj >= bil ? 'petrol' : 'gra', fn: () => { if(S().bilj < bil){ A.toast(L(['Golden tickets missing: {0}.', 'Guldbiljetter som saknas: {0}.'], bil - S().bilj)); A.nejSkak(); } else A.placera(r.stall); } }
@@ -85,8 +123,22 @@ function byggRad(r, x, y, w){
 const KOPIKON = { popcorn: 'biljett', startpaket: 'gava', biljettsack: 'mynt', rodamattan: 'premiar', dubbelkassa: 'kassa', valv: 'kassaskap', premiar: 'stjarna' };
 function butikRader(){ const s = S(), l = [];
   if(A.erbjAktivt()) l.push('startpaket');
-  l.push('premiar', 'dubbelkassa'); if(s.niva >= 3 || VA.kopt('valv')) l.push('valv'); l.push('rodamattan', 'biljettsack', 'popcorn'); return l; }
-const kopText = (k) => k === 'biljettsack' ? L(['{0} coins: about two hours of income.', '{0} mynt: ungefär två timmars intäkter.'], fmt(VA.sackMynt())) : L(PL.PRODUKTER[k].text);
+  // u3: erbjudandet först, sedan det populäraste, myntköpen med vad de räcker till, och allt-köpet sist
+  l.push('dubbelkassa', 'biljettsack', 'rodamattan', 'popcorn'); if(s.niva >= 3 || VA.kopt('valv')) l.push('valv'); l.push('premiar'); return l; }
+// vad en summa mynt räcker till, i spelets egna saker: «Salong 2, Silverduk och mer» (tomt om inget går att bygga för den)
+const rtMinne = new Map();
+export function rackerTill(mynt){
+  const nyckel = Math.round(mynt), m = rtMinne.get(nyckel); if(m && Math.abs(X.t - m.t) < 0.5) return m.v;
+  let kvar = mynt, fler = 0; const namn = [];
+  for(const a of byggVal()) if(a.pris <= kvar){ kvar -= a.pris; if(namn.length < 2) namn.push(a.namn); else fler++; }
+  const v = !namn.length ? '' : fler ? L(['{0} and more', '{0} och mer'], namn.join(' · ')) : namn.join(' · ');   // inte komma: sifferfonten tar «2,» som ett tal
+  if(rtMinne.size > 20) rtMinne.clear(); rtMinne.set(nyckel, { t: X.t, v }); return v;
+}
+// kassaskåpet: summan, vad den räcker till tillsammans med det spelaren redan har, och första steget att bygga för den
+function skapInfo(m){ const n = m.mynt * (m.dubbel ? 2 : 1), tot = S().mynt + n; return { n, rt: rackerTill(tot), steg: byggVal().find(a => a.pris <= tot) || null }; }
+const myntText = (mynt, annars) => { const rt = rackerTill(mynt); return rt ? L(['{0} coins: {1}.', '{0} mynt: {1}.'], fmt(mynt), rt) : annars; };
+const kopText = (k) => k === 'biljettsack' ? myntText(VA.sackMynt(), L(['{0} coins: about two hours of income.', '{0} mynt: ungefär två timmars intäkter.'], fmt(VA.sackMynt()))) // p5: Premiärpaketet säger också vad dess mynt räcker till
+  : k === 'startpaket' && rackerTill(15000) ? L(['15,000 coins: {0}. Plus 50 golden tickets, a golden popcorn machine and a poster.', '15 000 mynt: {0}. Dessutom 50 guldbiljetter, en guldpopcornmaskin och en affisch.'], rackerTill(15000)) : L(PL.PRODUKTER[k].text);
 // raden blir högre när texten behöver tre rader (tyska och finska)
 const butikRadH = (k, w) => k === 'premiar' || k === 'startpaket' || rader(kopText(k), w - 152, 11).length > 2 ? 72 : 64;
 const agt = (k) => PL.PRODUKTER[k].once && (VA.kopt(k) || !!S().kop[k]);
@@ -112,25 +164,25 @@ export const RUTOR = {
   bygg: { h: () => 660, titel: () => L(['Build', 'Bygg']), oppnad(m){ m.flik = m.flik || 'rum'; },
     rita(m, x, y, w, h){
       const s = S(), lager = Object.values(s.lager).some(n => n > 0);
-      m.bytt = (id) => { if(id === 'dekor' && !s.erbj.roda && !X.forstaPass && s.guide.klar && !VA.kopt('rodamattan')){ s.erbj.roda = Date.now(); A.oppna('erbj', { k: 'rodamattan' }); } };
+      m.bytt = (id) => { if(id === 'dekor' && !s.erbj.roda && !X.forstaPass && s.guide.klar && !VA.kopt('rodamattan')){ s.erbj.roda = Date.now(); A.oppnaOver('erbj', { k: 'rodamattan' }); } };   // m7: ovanpå Bygg, som ligger kvar på Dekor när erbjudandet stängs
       flikar(m, x, y, w, [['rum', L(['Rooms', 'Rum']), 'rum'], ['disk', L(['Counters', 'Diskar']), 'popcorn'], ['dekor', L(['Decor', 'Dekor']), 'dekor', lager]]);
       let ly = y + 52;
       if(m.flik === 'dekor'){ text(L(['Charm {0}/60: +{0} % stars from every guest', 'Trivsel {0}/60: +{0} % stjärnor från varje gäst'], VA.trivsel()), x + w / 2, ly + 8, { size: 12, bold: true, farg: C.gradde, align: 'center', max: w }); ly += 22; }
-      const l = byggRader(m.flik); lista(m, x, ly, w, y + h - ly, 64, l.length, (i, rx, ry, rw) => byggRad(l[i], rx, ry, rw));
+      let l = byggRader(m.flik); if(!l.length) l = tomLista(m.flik); lista(m, x, ly, w, y + h - ly, 64, l.length, (i, rx, ry, rw) => byggRad(l[i], rx, ry, rw));
     } },
   film: { h: () => 660, titel: () => L(['Films', 'Film']),
     rita(m, x, y, w, h){
-      const s = S(), prem = D.kvallensPremiar(), radH = 112;
+      const s = S(), efter = !R.premiar && new Date().getHours() >= D.PREMIAR_TILL, prem = D.kvallensPremiar(Date.now() + (efter ? 864e5 : 0)), radH = 112;   // u5: efter kl. 21 gäller morgondagens premiär
       const rd = [{ typ: 'info' }, ...D.GENRER.map(ge => ({ typ: 'genre', ge })), { typ: 'prem', fran: 0 }, { typ: 'prem', fran: 5 }];
       const visas = new Set(R.sal.map(r => r.film && r.film.id));
       const affRad = (filmer, rx, ry, rw) => { const steg = r2((rw - 16) / filmer.length); filmer.forEach((f, i) => { const har = !!s.affischer[f.id], px = rx + 8 + i * steg + r2((steg - 44) / 2), n = s.filmer[f.id] | 0;
-        rit(har ? G.affisch(f, false) : G.affischTom(), px, ry + 24); if(visas.has(f.id)) rit(G.ikonLiten('film'), px + 30, ry + 20);
+        rit(har ? G.affisch(f, false) : G.affischTom(), px, ry + 24); if(visas.has(f.id)) rit(G.ikonLiten('film'), px + 30, ry + 70);   // u5: «visas nu» i affischens hörn, inte över genrens rubrik
         if(har) rit(G.ikonLiten('bock'), px + 13, ry + 86); else text(Math.min(n, f.krav) + '/' + f.krav, px + 22, ry + 96, { size: 11, bold: true, align: 'center', farg: C.text2 });
         yta('aff-' + f.id, px - 4, ry + 22, 52, 82, () => A.toast(n >= 2 ? L(f.namn) + ' · ' + L(['shown {0} times', 'visad {0} gånger'], n) : har ? L(f.namn) : n ? L(f.namn) + ' · ' + n + '/' + f.krav : f.genre === 'premiar' ? L(['A premiere poster: be here between 18 and 21.', 'En premiäraffisch: var här mellan kl. 18 och 21.']) : L(['Not shown yet.', 'Inte visad än.']))); }); };
       lista(m, x, y, w, h, radH, rd.length, (i, rx, ry, rw) => { const r = rd[i];
         if(r.typ === 'info'){ papper(rx, ry, rw, radH - 4, { vald: R.premiar }); rit(G.affisch(prem), rx + 10, ry + 22);
-          text(R.premiar ? L(['Premiere now!', 'Premiär nu!']) : L(['Tonight\'s premiere at 18–21', 'Kvällens premiär kl. 18–21']), rx + 64, ry + 16, { size: 13, bold: true, max: rw - 74 }); text(L(prem.namn), rx + 64, ry + 34, { size: 13, bold: true, farg: C.sammet, max: rw - 74 });
-          stycke(L(['Double stars, double ticket prices and a poster you can only get tonight.', 'Dubbla stjärnor, dubbla biljettpriser och en affisch som bara går att få i kväll.']), rx + 64, ry + 52, rw - 74, { size: 11, farg: C.text2, maxRader: 4, lh: 13 }); }
+          text(R.premiar ? L(['Premiere now!', 'Premiär nu!']) : efter ? L(['Next premiere tomorrow at 18', 'Nästa premiär i morgon kl. 18']) : L(['Tonight\'s premiere at 18–21', 'Kvällens premiär kl. 18–21']), rx + 64, ry + 16, { size: 13, bold: true, max: rw - 74 }); text(L(prem.namn), rx + 64, ry + 34, { size: 13, bold: true, farg: C.sammet, max: rw - 74 });
+          stycke(efter ? L(['Double stars, double ticket prices and a poster you can only get that evening.', 'Dubbla stjärnor, dubbla biljettpriser och en affisch som bara går att få den kvällen.']) : L(['Double stars, double ticket prices and a poster you can only get tonight.', 'Dubbla stjärnor, dubbla biljettpriser och en affisch som bara går att få i kväll.']), rx + 64, ry + 52, rw - 74, { size: 11, farg: C.text2, maxRader: 4, lh: 13 }); }
         else if(r.typ === 'genre'){ const ge = r.ge, las = s.niva < ge.niva, fl = D.FILMER.filter(f => f.genre === ge.id), n = fl.filter(f => s.affischer[f.id]).length;
           papper(rx, ry, rw, radH - 4, { las, vald: n === 4 });
           text(L(ge.namn) + (las ? '' : ' · ' + n + '/4'), rx + 10, ry + 13, { size: 13, bold: true, max: rw - 150, farg: las ? '#6c5c4c' : C.text });
@@ -222,25 +274,45 @@ export const RUTOR = {
         if(nasta){ stapel(rx + 44, ry + 60, rw - 54, 12, s.stj / nv.stj); }
         else if(nu) text(L(['You are here', 'Du är här']), rx + 44, ry + 66, { size: 11, bold: true, farg: C.sammet }); });
     } },
-  niva: { h: (m) => 58 + 150 + D.NIVAER[m.niva].ger.length * 24 + 76, titel: (m) => L(['Level {0}!', 'Nivå {0}!'], m.niva + 1),
+  niva: { h: (m) => 58 + 150 + D.NIVAER[m.niva].ger.length * 36 + 76, titel: (m) => L(['Level {0}!', 'Nivå {0}!'], m.niva + 1),
     oppnad(m){ const n = 5 + m.niva * 3; S().bilj += n; m.bilj = n; A.flyg('bilj', V.W / 2, V.H / 2, n, 5); m.efter = () => A.glad('niva'); },
     rita(m, x, y, w, h){ const nv = D.NIVAER[m.niva];
       ik('premiar', x + w / 2 - 14, y + 2); text(L(nv.namn), x + w / 2, y + 46, { size: 22, bold: true, farg: C.guldL, align: 'center', max: w });
       text(L(['Level {0} of 10', 'Nivå {0} av 10'], m.niva + 1), x + w / 2, y + 72, { size: 13, farg: C.gradde, align: 'center' });
       textIk([L(['Reward:', 'Belöning:']) + ' +' + m.bilj, { ik: 'biljett' }], x + w / 2, y + 96, { size: 13, bold: true, farg: C.gradde, align: 'center' });
       text(L(['New:', 'Nytt:']), x + 8, y + 128, { size: 13, bold: true, farg: C.guldL });
-      nv.ger.forEach((a, i) => { rit(G.ikonLiten('stjarna'), x + 8, y + 142 + i * 24); text(L(a), x + 34, y + 152 + i * 24, { size: 13, bold: true, farg: C.gradde, max: w - 40 }); });
-      knapp('nivaBygg', x + r2(w / 2) - 110, y + h - 56, 220, 50, L(['Build now', 'Bygg nu']), () => A.oppna('bygg', { flik: 'rum' }), { farg: 'gron', ik: 'bygg', size: 16 });
+      // u2: priset vid varje nyhet, och knappen leder till det första som pengarna räcker till
+      const ny = nivaNytt(m.niva), rad = ny.find(a => a.pris != null && VA.har(a.pris)), spar = ny.filter(a => a.pris != null).sort((a, c) => a.pris - c.pris)[0];
+      ny.forEach((a, i) => { const ry = y + 140 + i * 36, kan = a.pris != null && VA.har(a.pris), under = a.info || (kan ? L(['You can afford it now', 'Du har råd nu']) : a.pris != null ? fmt(Math.min(S().mynt, a.pris - 1)) + '/' + fmt(a.pris) : null);
+        rit(G.ikonLiten('stjarna'), x + 8, ry + (under ? 2 : 8)); const pw = a.pris != null ? textIk([{ ik: 'mynt' }, fmt(a.pris)], x + w - 6, ry + 16, { size: 13, bold: true, farg: kan ? C.guldL : C.papper3, align: 'right' }) : 0;
+        text(a.namn, x + 34, ry + (under ? 10 : 16), { size: 13, bold: true, farg: C.gradde, max: w - 46 - pw });
+        if(under) text(under, x + 34, ry + 25, { size: 11, bold: kan, farg: kan ? '#c2e07a' : C.papper3, max: w - 46 - pw }); });
+      if(rad) knapp('nivaBygg', x + 4, y + h - 56, w - 8, 50, rad.namn + ' · ' + fmt(rad.pris), () => oppnaSteg(rad), { farg: 'gron', ik: rad.ruta === 'folk' ? 'folk' : 'bygg', size: 15 });
+      else if(spar) knapp('nivaBygg', x + 4, y + h - 56, w - 8, 50, L(['Save up for {0}', 'Spara till {0}'], spar.namn) + ' · ' + fmt(Math.min(S().mynt, spar.pris - 1)) + '/' + fmt(spar.pris), () => A.stang(), { farg: 'guld', size: 14 });
+      else knapp('nivaBygg', x + r2(w / 2) - 110, y + h - 56, 220, 50, L(['Continue', 'Fortsätt']), () => A.stang(), { farg: 'gron', size: 16 });
     } },
-  kassaskap: { h: (m) => 58 + 236 + (S().bilj >= 15 ? 52 : 0), titel: () => L(['The safe', 'Kassaskåpet']), kryss: false,
+  kassaskap: { h: (m) => { const i = skapInfo(m); return 58 + 236 + (i.rt ? 24 : 0) + (i.steg ? 54 : 0) + (S().bilj >= 15 && !m.dubbel ? 52 : 0) + (m.erbj ? 76 : 0); }, titel: () => L(['The safe', 'Kassaskåpet']), kryss: false,
+    // p2: raden om Dubbel biljettkassa visas aldrig i guiden eller första passet (K22, K23), och inte för den som äger köpet
+    oppnad(m){ m.erbj = m.extra > 0 && !X.forstaPass && S().guide.klar && !VA.kopt('dubbelkassa'); if(m.erbj) A.hStat('erbjudande_visat', { plats: 'kassaskap' }); },
     rita(m, x, y, w, h){
+      const info = skapInfo(m);
       ik('kassaskap', x + w / 2 - 14, y + 2); const tak = VA.kassaTim();
       stycke(L(['Welcome back! You were away for {0}. The staff put the takings in the safe.', 'Välkommen tillbaka! Du var borta i {0}. Personalen lade intäkterna i kassaskåpet.'], tidLang(m.sek)), x + w / 2, y + 62, w - 16, { size: 13, farg: C.gradde, align: 'center', mitt: true, lh: 16 });
       textIk([{ ik: 'mynt', stor: 1 }, '+' + fmt(m.mynt * (m.dubbel ? 2 : 1))], x + w / 2, y + 116, { size: 26, bold: true, farg: C.guldL, align: 'center' });
       text(m.full ? L(['The safe was full ({0} h). Come back sooner next time!', 'Kassaskåpet blev fullt ({0} h). Kom tillbaka tidigare nästa gång!'], tak) : L(['The safe holds {0} hours.', 'Kassaskåpet rymmer {0} timmar.'], tak), x + w / 2, y + 150, { size: 11, farg: C.papper2, align: 'center', max: w });
-      const ta = () => { const n = m.mynt * (m.dubbel ? 2 : 1); S().mynt += n; m.mynt = 0; A.flyg('mynt', V.W / 2, V.H / 2 - 40, n, 10); A.ljud('kassa'); A.spara(); A.stang(); };
-      knapp('skapTa', x + r2(w / 2) - 110, y + 172, 220, 50, L(['Collect', 'Hämta']), ta, { farg: 'gron', ik: 'mynt', size: 16 });
-      if(S().bilj >= 15 && !m.dubbel) knapp('skapDubbel', x + r2(w / 2) - 110, y + 230, 220, 44, L(['Double it for 15', 'Dubbla för 15']), () => { S().bilj -= 15; m.dubbel = true; A.ljud('kop'); }, { farg: 'petrol', ik: 'biljett', size: 13 });
+      const ta = (sedan) => { const n = m.mynt * (m.dubbel ? 2 : 1); S().mynt += n; m.mynt = 0; A.hStat('kassaskap', { plats: sedan ? 'bygg' : 'hamta', mynt: n, dubblat: m.dubbel ? 1 : 0, timmar: Math.round((m.sek || 0) / 360) / 10 }); A.flyg('mynt', V.W / 2, V.H / 2 - 40, n, 10); A.ljud('kassa'); A.spara(); if(sedan) m.efter = sedan; A.stang(); };
+      // m5: vad mynten räcker till, och en knapp som hämtar dem och öppnar rätt flik
+      let by = y + 172;
+      if(info.rt){ text(L(['Enough for: {0}', 'Räcker till: {0}'], info.rt), x + w / 2, by + 4, { size: 12, bold: true, farg: C.gradde, align: 'center', max: w - 8 }); by += 24; }
+      if(info.steg){ knapp('skapBygg', x + r2(w / 2) - 130, by, 260, 50, L(['Collect and build', 'Hämta och bygg']), () => ta(() => oppnaSteg(info.steg)), { farg: 'gron', ik: 'bygg', size: 16 }); by += 54;
+        knapp('skapTa', x + r2(w / 2) - 110, by + 2, 220, 44, L(['Collect', 'Hämta']), () => ta(), { farg: 'gradde', ik: 'mynt', size: 14 }); by += 54; }
+      else { knapp('skapTa', x + r2(w / 2) - 110, by, 220, 50, L(['Collect', 'Hämta']), () => ta(), { farg: 'gron', ik: 'mynt', size: 16 }); by += 58; }
+      if(S().bilj >= 15 && !m.dubbel) knapp('skapDubbel', x + r2(w / 2) - 110, by, 220, 44, L(['Double it for 15', 'Dubbla för 15']), () => { S().bilj -= 15; m.dubbel = true; A.ljud('kop'); }, { farg: 'petrol', ik: 'biljett', size: 13 });
+      if(S().bilj >= 15 && !m.dubbel) by += 52;
+      if(m.erbj && !VA.kopt('dubbelkassa')){ const ex = m.extra * (m.dubbel ? 2 : 1); by += 6; papper(x, by, w, 64); ik('kassa', x + 8, by + 18);
+        stycke(L(['With Double Box Office: +{0} more', 'Med Dubbel biljettkassa: +{0} till'], fmt(ex)), x + 44, by + 32, w - 44 - 112, { size: 12, bold: true, mitt: true, maxRader: 3, lh: 14 });
+        knapp('kop-dubbelkassa', x + w - 106, by + 10, 100, 44, PL.prisText('dubbelkassa'), async () => { const r = await A.kop('dubbelkassa', 'kassaskap');
+          if(r === 'ok'){ const n = m.mynt * (m.dubbel ? 2 : 1) + ex; m.mynt = 0; m.extra = 0; A.hStat('kassaskap', { plats: 'kop', mynt: n, dubblat: m.dubbel ? 1 : 0, timmar: Math.round((m.sek || 0) / 360) / 10 }); S().mynt += n; A.flyg('mynt', V.W / 2, V.H / 2 - 40, n, 10); A.spara(); } }, { farg: 'gron', size: 14 }); }   // köpet ger också det som stod i raden
     } },
   saknas: { h: (m) => 58 + 132 + (S().bilj >= 10 ? 54 : 0) + (m.kop ? 54 : 0) + 62, titel: () => L(['Not enough coins', 'För lite mynt']), paus: true,
     oppnad(m){ m.kop = !X.forstaPass && !X.saknasKop; if(m.kop) X.saknasKop = 1; },   // K22: köpet erbjuds högst en gång per pass, aldrig i första passet
@@ -269,6 +341,7 @@ export const RUTOR = {
       const inneh = start ? [L(['15,000 coins', '15 000 mynt']), L(['50 golden tickets', '50 guldbiljetter']), L(['A golden popcorn machine (popcorn ×3)', 'En guldpopcornmaskin (popcorn ×3)']), L(['The poster «First Premiere»', 'Affischen «Första premiären»'])]
         : [L(['A red carpet for the lobby', 'En röd matta till lobbyn']), L(['Golden ropes and a spotlight', 'Guldrep och en strålkastare']), L(['A photo wall for the guests', 'En fotovägg för publiken']), L(['+10 % stars from every guest, forever', '+10 % stjärnor från varje gäst, för alltid'])];
       inneh.forEach((t, i) => { rit(G.ikonLiten('bock'), x + 14, y + 46 + i * 26); text(t, x + 40, y + 55 + i * 26, { size: 13, bold: true, max: w - 54 }); });
+      if(start && rackerTill(15000)) text(L(['Enough for: {0}', 'Räcker till: {0}'], rackerTill(15000)), x + w / 2, y + 150, { size: 11, bold: true, farg: C.text2, align: 'center', max: w - 16 });   // p5
       text(start ? L(['One time only · {0} h left', 'Bara en gång · {0} h kvar'], Math.max(1, Math.ceil((72 * 3600e3 - (Date.now() - S().erbj.start)) / 3600e3))) : L(['One-time purchase. Stays with your Apple account.', 'Engångsköp. Följer ditt Apple-konto.']), x + w / 2, y + 170, { size: 11, bold: true, farg: C.sammet, align: 'center', max: w - 16 });
       knapp('kop-' + m.k, x + r2(w / 2) - 120, y + 212, 240, 54, PL.prisText(m.k), () => A.kop(m.k, 'erbjudande'), { farg: 'gron', size: 18 });
     } },
