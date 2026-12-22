@@ -334,4 +334,6 @@ export default {
   "in {0}": "om {0}",
   "You can afford it now": "Du har råd nå",
   "Coming to your screens": "Kommer i salene dine",
+  "{0} and more": "{0} og mer",
+  "{0} coins: {1}.": "{0} mynter: {1}.",
 };

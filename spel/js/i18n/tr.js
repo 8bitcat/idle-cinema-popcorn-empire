@@ -334,4 +334,6 @@ export default {
   "in {0}": "{0} sonra",
   "You can afford it now": "Şimdi paran yetiyor",
   "Coming to your screens": "Salonlarına geliyor",
+  "{0} and more": "{0} ve fazlası",
+  "{0} coins: {1}.": "{0} para: {1}.",
 };

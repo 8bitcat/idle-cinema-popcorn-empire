@@ -111,8 +111,19 @@ function byggRad(r, x, y, w){
 const KOPIKON = { popcorn: 'biljett', startpaket: 'gava', biljettsack: 'mynt', rodamattan: 'premiar', dubbelkassa: 'kassa', valv: 'kassaskap', premiar: 'stjarna' };
 function butikRader(){ const s = S(), l = [];
   if(A.erbjAktivt()) l.push('startpaket');
-  l.push('premiar', 'dubbelkassa'); if(s.niva >= 3 || VA.kopt('valv')) l.push('valv'); l.push('rodamattan', 'biljettsack', 'popcorn'); return l; }
-const kopText = (k) => k === 'biljettsack' ? L(['{0} coins: about two hours of income.', '{0} mynt: ungefär två timmars intäkter.'], fmt(VA.sackMynt())) : L(PL.PRODUKTER[k].text);
+  // u3: erbjudandet först, sedan det populäraste, myntköpen med vad de räcker till, och allt-köpet sist
+  l.push('dubbelkassa', 'biljettsack', 'rodamattan', 'popcorn'); if(s.niva >= 3 || VA.kopt('valv')) l.push('valv'); l.push('premiar'); return l; }
+// vad en summa mynt räcker till, i spelets egna saker: «Salong 2, Silverduk och mer» (tomt om inget går att bygga för den)
+const rtMinne = new Map();
+export function rackerTill(mynt){
+  const nyckel = Math.round(mynt), m = rtMinne.get(nyckel); if(m && Math.abs(X.t - m.t) < 0.5) return m.v;
+  let kvar = mynt, fler = 0; const namn = [];
+  for(const a of byggVal()) if(a.pris <= kvar){ kvar -= a.pris; if(namn.length < 2) namn.push(a.namn); else fler++; }
+  const v = !namn.length ? '' : fler ? L(['{0} and more', '{0} och mer'], namn.join(' · ')) : namn.join(' · ');   // inte komma: sifferfonten tar «2,» som ett tal
+  if(rtMinne.size > 20) rtMinne.clear(); rtMinne.set(nyckel, { t: X.t, v }); return v;
+}
+const myntText = (mynt, annars) => { const rt = rackerTill(mynt); return rt ? L(['{0} coins: {1}.', '{0} mynt: {1}.'], fmt(mynt), rt) : annars; };
+const kopText = (k) => k === 'biljettsack' ? myntText(VA.sackMynt(), L(['{0} coins: about two hours of income.', '{0} mynt: ungefär två timmars intäkter.'], fmt(VA.sackMynt()))) : L(PL.PRODUKTER[k].text);
 // raden blir högre när texten behöver tre rader (tyska och finska)
 const butikRadH = (k, w) => k === 'premiar' || k === 'startpaket' || rader(kopText(k), w - 152, 11).length > 2 ? 72 : 64;
 const agt = (k) => PL.PRODUKTER[k].once && (VA.kopt(k) || !!S().kop[k]);

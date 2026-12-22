@@ -334,4 +334,6 @@ export default {
   "in {0}": "dans {0}",
   "You can afford it now": "Tu as assez de pièces",
   "Coming to your screens": "Bientôt dans tes salles",
+  "{0} and more": "{0} et plus",
+  "{0} coins: {1}.": "{0} pièces : {1}.",
 };

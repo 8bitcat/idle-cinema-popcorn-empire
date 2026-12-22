@@ -334,4 +334,6 @@ export default {
   "in {0}": "over {0}",
   "You can afford it now": "Dit kun je nu betalen",
   "Coming to your screens": "Komt in je zalen",
+  "{0} and more": "{0} en meer",
+  "{0} coins: {1}.": "{0} munten: {1}.",
 };

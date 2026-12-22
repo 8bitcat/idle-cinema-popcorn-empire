@@ -334,4 +334,6 @@ export default {
   "in {0}": "{0} päästä",
   "You can afford it now": "Rahasi riittävät nyt",
   "Coming to your screens": "Tulossa saleihisi",
+  "{0} and more": "{0} ja muuta",
+  "{0} coins: {1}.": "{0} kolikkoa: {1}.",
 };

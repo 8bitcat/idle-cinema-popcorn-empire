@@ -334,4 +334,6 @@ export default {
   "in {0}": "in {0}",
   "You can afford it now": "Kannst du dir jetzt leisten",
   "Coming to your screens": "Kommt in deine Säle",
+  "{0} and more": "{0} und mehr",
+  "{0} coins: {1}.": "{0} Münzen: {1}.",
 };

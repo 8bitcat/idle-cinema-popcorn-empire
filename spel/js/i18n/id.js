@@ -334,4 +334,6 @@ export default {
   "in {0}": "{0} lagi",
   "You can afford it now": "Koinmu sudah cukup",
   "Coming to your screens": "Segera tayang di studiomu",
+  "{0} and more": "{0} dan lainnya",
+  "{0} coins: {1}.": "{0} koin: {1}.",
 };
