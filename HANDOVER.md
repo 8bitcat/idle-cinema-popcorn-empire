@@ -13,7 +13,7 @@
 1. Vänta på Apples beslut (tornet meddelar). Vid avslag: läs skälet, rätta, nytt bygge via BYGGKO (gör det i en git-worktree om någon annan ändrar i spel/), `node asc/asc-app.mjs bygge` + `skicka`.
 2. 1.0-rapporten är klar (22 dec): https://kingensdator.taildec823.ts.net/rapport/idle-cinema-popcorn-empire/. Carl valde alla 38 förslag 22 dec (planen står i BESLUT.md under «Carls val»).
    - Spår A (worktree `C:\GamesProjects\idle-cinema-sparA`, gren `sparA`): u1 u2 u3 u5 m7 m1 m2 m3 m5 p2 p5 m6 m9 a1 a2 p1.
-   - Spår B (worktree `C:\GamesProjects\idle-cinema-sparB`, gren `sparB`): u4+a4 u6 a3 a6 a7 a8+m8 a9.
+   - Spår B klart och mergat 22 dec (8d62b99): u4+a4 u6 a3 a6 a7 a8+m8 a9. Filmskript `spel/filmab.mjs`.
    - Sedan: merga sparA och sparB till master, kör `testa.cjs` + `i18n-koll`, ta bort worktrees. Spår C: s1–s8, m10 och p8 som «Titta på en trailer» utan reklam (gräns per dag) (s8 kräver serverändring).
    - p4 och p7 är nya köp och kräver bygge 1.0.1 + inskick. p4 «premiarkvall» ($1.99) är skapad i ASC 22 dec (READY_TO_SUBMIT, id 6850510774) med butiksbilden som granskningsbild: byt till en bild av köpet (`asc-iap.mjs bild <fil> premiarkvall`) när koden finns, och lägg det i Review Notes. p6 väntar på READY_FOR_SALE. p8 byggs utan reklam i spår C.
    - **Läge 22 dec:** inga delar klara än (p6 väntar på READY_FOR_SALE). Klart på master: självuppdateringsverktyget (4efe62a) och serverfixen «skriv bara vid ändring» (506b854, deployad). Stängs fönstret medan spåren pågår: ocommittat arbete ligger kvar i worktree-mapparna, så kolla `git -C <worktree> status` och `log master..<gren>` och fortsätt därifrån.
