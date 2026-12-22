@@ -430,4 +430,7 @@ export default {
   "Not yet": "Henüz değil",
   "Yes, move": "Evet, taşın",
   "Welcome to {0}!": "Hoş geldin: {0}!",
+  "The Christmas Projector": "Noel Projektörü",
+  "Midnight Fireworks": "Gece Yarısı Havai Fişekleri",
+  "Popcorn for Two": "İki Kişilik Patlamış Mısır",
 };

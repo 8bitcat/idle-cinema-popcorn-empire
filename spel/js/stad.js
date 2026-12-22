@@ -106,9 +106,9 @@ export function steg(dt){
 }
 
 // ---------- ritning: skylten på gatan och knappen vid kanten ----------
-function skylt(){ return G.minns('stad:skylt:' + utseende().id, () => { const P = ARK.Pix(40, 34), u = utseende(), tr = F.tra;
-  P.skugga(20, 32, 8, 2); P.rect(18, 14, 3, 18, tr[3]); P.rect(18, 14, 1, 18, tr[1]);
-  G.lada(P, 1, 2, 38, 14, [u.fasad[0], u.fasad[1], u.fasad[3]]); P.rect(3, 4, 34, 10, u.markis[0]); P.rect(3, 4, 34, 1, u.markis[2]); P.rect(3, 13, 34, 1, u.markis[1]);
+// gatuskylten sitter på husväggen längst till höger, så att gatan är fri och premiärens strålkastare inte skymmer den
+function skylt(){ return G.minns('stad:skylt:' + utseende().id, () => { const P = ARK.Pix(46, 13), u = utseende(), gu = F.guld;
+  G.lada(P, 1, 1, 44, 11, [gu[1], gu[2], gu[4]]); P.rect(3, 3, 40, 7, u.markis[0]); P.rect(3, 3, 40, 1, u.markis[2]); P.rect(3, 9, 40, 1, u.markis[1]);
   P.kontur(); return P.canvas(); }); }
 // en sak per stad: parasoll vid kusten, gaslykta i gamla stan, neonpalm i neonstaden och en snögran i bergsbyn
 function sak(){ return G.minns('stad:sak:' + utseende().id, () => { const P = ARK.Pix(24, 40), u = utseende();
@@ -125,8 +125,8 @@ function sak(){ return G.minns('stad:sak:' + utseende().id, () => { const P = AR
   P.kontur(); return P.canvas(); }); }
 export function lobby(lista, K){
   if(!(S().stad | 0)) return; const { sx, sy } = K, LR = VA.lobbyRader();
-  lista.push([LR + 1.3, () => { const x = sx(8.0), y = sy(LR + 1.3) - 64; rit(skylt(), x, y); text(stadNamn(), x + 40, y + 18, { size: 11, bold: true, farg: C.vit, align: 'center', max: 66 }); }]);
-  lista.push([LR + 1.2, () => rit(sak(), sx(10.2), sy(LR + 1.2) - 76)]);
+  lista.push([LR - 0.02, () => { const x = sx(9.1), y = sy(LR) - 6; rit(skylt(), x, y); text(stadNamn(), x + 46, y + 13, { size: 10, bold: true, farg: C.vit, align: 'center', max: 78 }); }]);
+  lista.push([LR + 1.2, () => rit(sak(), sx(10.3), sy(LR + 1.2) - 76)]);
 }
 // knappen «Ny stad» vid högerkanten (under festivalens) → höjden den tog
 export function sidknapp(y0){

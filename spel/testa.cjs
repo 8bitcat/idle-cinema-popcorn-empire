@@ -217,6 +217,22 @@ async function c2(b, port, tot, W = 390, H = 844){
   for(const st of [2, 3, 4]){ await ev((st) => { window.SPEL.S().stad = st; }, st); await lobbyn(); await bild('stad-' + st + '-lobbyn'); }
   await ev(() => { window.SPEL.S().stad = 1; });
 
+  // ---- s7: säsongspremiärerna styrs av datumet ----
+  const premId = (t) => ev((t) => window.SPEL.D.kvallensPremiar(new Date(t).getTime()).id, t);
+  const vantat = { '2026-12-19T19:00:00': /^premiar\d$/, '2026-12-20T19:00:00': /^sasong-jul$/, '2026-12-26T19:00:00': /^sasong-jul$/, '2026-12-27T19:00:00': /^premiar\d$/,
+    '2026-12-30T19:00:00': /^sasong-nyar$/, '2027-01-01T19:00:00': /^sasong-nyar$/, '2027-01-02T19:00:00': /^premiar\d$/, '2027-02-11T19:00:00': /^premiar\d$/,
+    '2027-02-12T19:00:00': /^sasong-valentin$/, '2027-02-14T19:00:00': /^sasong-valentin$/, '2027-02-15T19:00:00': /^premiar\d$/ };
+  for(const [t, re] of Object.entries(vantat)){ const id = await premId(t); if(!re.test(id)) fel.push(`premiären ${t} blev ${id}, väntade ${re}`); }
+  for(const [t, namn] of [['2026-12-24T19:00:00', 'jul'], ['2026-12-31T19:30:00', 'nyar'], ['2027-02-14T18:30:00', 'valentin']]){
+    await tid(t); await stang(); await spela(14); await stang();
+    const pr = await ev(() => ({ prem: window.SPEL.R().premiar, film: window.SPEL.R().sal.map(r => r.film && r.film.id) }));
+    if(!pr.prem || !pr.film.includes('sasong-' + namn)) fel.push(`ingen ${namn}premiär kl. ${t.slice(11, 16)}: ` + JSON.stringify(pr));
+    for(let v = 0; v < 20 && !(await ev((id) => !!window.SPEL.S().affischer[id], 'sasong-' + namn)); v++){ await spela(1); await stang(); }
+    if(!(await ev((id) => !!window.SPEL.S().affischer[id], 'sasong-' + namn))) fel.push(`affischen för ${namn}premiären kom inte`);
+    await lobbyn(); await bild('sasong-' + namn);
+  }
+  await tid('2026-12-26T15:00:00');
+
   await p.close();
   console.log(`\n== Spår C2 ${W}×${H} ==\nbilder: ${n}\nK1 under 44 pt: ${k1.size}${k1.size ? '\n  ' + [...k1.values()].join('\n  ') : ''}\nK2 utanför säker yta: ${k2.size}${k2.size ? '\n  ' + [...k2.values()].join('\n  ') : ''}\nfel: ${fel.length}${fel.length ? '\n  ' + fel.join('\n  ') : ''}`);
   tot.push({ fel, k1: [...k1.values()], k2: [...k2.values()] });

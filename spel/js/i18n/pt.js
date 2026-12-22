@@ -430,4 +430,7 @@ export default {
   "Not yet": "Ainda não",
   "Yes, move": "Sim, mudar",
   "Welcome to {0}!": "Bem-vindo a {0}!",
+  "The Christmas Projector": "O projetor de Natal",
+  "Midnight Fireworks": "Fogos da meia-noite",
+  "Popcorn for Two": "Pipoca para dois",
 };

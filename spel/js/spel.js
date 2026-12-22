@@ -13,7 +13,8 @@ import { cv, g, V, C, Q, r2, storlek, fmt, text, textBredd, stycke, rekt, rit, i
 import { RUTOR, nastaSteg, oppnaSteg, tidLang, kanBygga } from './rutor.js';
 import * as SC from './scen.js';
 import * as FE from './festival.js';
-import * as ST from './stad.js';   // s3/p7: veckans filmfestival och festivalpasset
+import * as ST from './stad.js';
+import * as SA from './sasong.js';   // s3/p7: veckans filmfestival och festivalpasset
 
 const S = () => VA.S;
 const TS = 32;
@@ -228,7 +229,7 @@ function ritaVarld(){
     if(G.PLATT[sak.id]) rita(); else lista.push([sak.y + d.h - 0.05, rita]);
     if(sak.trasig) lista.push([sak.y + d.h, () => rit(G.pratbubbla('ut'), sx(sak.x) + 4, sy(sak.y) - 62 - Math.abs(Math.sin(X.t * 4)) * 6)]);
   }
-  SC.lobby(lista, KX); FE.lobby(lista, KX); ST.lobby(lista, KX);
+  SC.lobby(lista, KX); FE.lobby(lista, KX); ST.lobby(lista, KX); SA.lobby(lista, KX);
   // salongerna
   for(const rum of R.rum){ if(!syns(rum.y0 - 2, rum.y0 + rum.rader)) continue;
     if(rum.typ === 'sal'){ const i = rum.i, ss = s.sal[i], r = R.sal[i], d = G.dukMatt(ss.duk);
@@ -509,7 +510,7 @@ function uppdatera(dt){
   X.t += dt;
   const pausad = X.modal && RUTOR[X.modal.typ].paus;
   if(!pausad){ let kvar = dt; while(kvar > 0){ const d = Math.min(0.05, kvar); VA.steg(d); kvar -= d; } }
-  guideSteg(); tipsKoll(dt); zoomSteg(dt); X.guideT = (X.guideT || 0) + dt; SC.steg(dt); FE.steg(dt); ST.steg(dt);
+  guideSteg(); tipsKoll(dt); zoomSteg(dt); X.guideT = (X.guideT || 0) + dt; SC.steg(dt); FE.steg(dt); ST.steg(dt); SA.steg(dt);
   if(X.delBlink > 0) X.delBlink -= dt;
   if(R.premiar && S().premBesok !== VA.idag()){ S().premBesok = VA.idag(); hStat('premiar_besok', { plats: 'n' + (S().niva + 1) }); }   // p1: spelaren är inne under kvällens premiär (en gång per dag)
   // a1: när sista stjärnan har landat står stapeln full och blinkar i 0,6 s, och sedan byter raden till nästa nivå

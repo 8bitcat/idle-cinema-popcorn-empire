@@ -430,4 +430,7 @@ export default {
   "Not yet": "Belum",
   "Yes, move": "Ya, pindah",
   "Welcome to {0}!": "Selamat datang ke {0}!",
+  "The Christmas Projector": "Projektor Krismas",
+  "Midnight Fireworks": "Bunga Api Tengah Malam",
+  "Popcorn for Two": "Popcorn untuk Berdua",
 };

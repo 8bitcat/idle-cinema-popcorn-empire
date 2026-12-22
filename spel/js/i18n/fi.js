@@ -430,4 +430,7 @@ export default {
   "Not yet": "Ei vielä",
   "Yes, move": "Kyllä, muutetaan",
   "Welcome to {0}!": "Tervetuloa: {0}!",
+  "The Christmas Projector": "Jouluprojektori",
+  "Midnight Fireworks": "Keskiyön ilotulitus",
+  "Popcorn for Two": "Popcornia kahdelle",
 };
