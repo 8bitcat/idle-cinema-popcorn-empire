@@ -349,4 +349,6 @@ export default {
   "Full houses: {0}/{1}": "Salles combles : {0}/{1}",
   "Small goal: reach it for a reward.": "Petit objectif : atteins-le pour une récompense.",
   "Goal reached! +{0} coins": "Objectif atteint ! +{0} pièces",
+  "Enough for: {0}": "Assez pour : {0}",
+  "Collect and build": "Prendre et bâtir",
 };

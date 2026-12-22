@@ -349,4 +349,6 @@ export default {
   "Full houses: {0}/{1}": "Dewan penuh: {0}/{1}",
   "Small goal: reach it for a reward.": "Sasaran kecil: capai untuk dapat ganjaran.",
   "Goal reached! +{0} coins": "Sasaran tercapai! +{0} syiling",
+  "Enough for: {0}": "Cukup untuk: {0}",
+  "Collect and build": "Kutip dan bina",
 };

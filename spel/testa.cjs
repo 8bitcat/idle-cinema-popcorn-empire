@@ -77,7 +77,7 @@ async function kor(b, port, W, H, tot){
   await oppna('kompisar'); await stang(); await oppna('fler'); await stang();
   await tryck(/^gava$/, 500); await bild('dagens-gava'); await tryck(/^gavaTa$/, 900, true); await stang();
   await tryck(/^mal$/, 500); await bild('vagen-till-palatset'); await stang();
-  await oppna('kassaskap', { mynt: 1240, dubbel: false }); await stang();
+  await oppna('kassaskap', { mynt: 1240, dubbel: false, sek: 7200 }); await stang();
   await oppna('saknas', { saknas: 900, pris: 1500 }); await stang();
   await oppna('notis'); await stang();
   await oppna('erbj', { k: 'startpaket' }, 'erbjudande-startpaket'); await stang();

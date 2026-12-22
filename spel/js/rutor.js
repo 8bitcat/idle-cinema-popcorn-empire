@@ -134,6 +134,8 @@ export function rackerTill(mynt){
   const v = !namn.length ? '' : fler ? L(['{0} and more', '{0} och mer'], namn.join(' · ')) : namn.join(' · ');   // inte komma: sifferfonten tar «2,» som ett tal
   if(rtMinne.size > 20) rtMinne.clear(); rtMinne.set(nyckel, { t: X.t, v }); return v;
 }
+// kassaskåpet: summan, vad den räcker till tillsammans med det spelaren redan har, och första steget att bygga för den
+function skapInfo(m){ const n = m.mynt * (m.dubbel ? 2 : 1), tot = S().mynt + n; return { n, rt: rackerTill(tot), steg: byggVal().find(a => a.pris <= tot) || null }; }
 const myntText = (mynt, annars) => { const rt = rackerTill(mynt); return rt ? L(['{0} coins: {1}.', '{0} mynt: {1}.'], fmt(mynt), rt) : annars; };
 const kopText = (k) => k === 'biljettsack' ? myntText(VA.sackMynt(), L(['{0} coins: about two hours of income.', '{0} mynt: ungefär två timmars intäkter.'], fmt(VA.sackMynt()))) : L(PL.PRODUKTER[k].text);
 // raden blir högre när texten behöver tre rader (tyska och finska)
@@ -288,15 +290,21 @@ export const RUTOR = {
       else if(spar) knapp('nivaBygg', x + 4, y + h - 56, w - 8, 50, L(['Save up for {0}', 'Spara till {0}'], spar.namn) + ' · ' + fmt(Math.min(S().mynt, spar.pris - 1)) + '/' + fmt(spar.pris), () => A.stang(), { farg: 'guld', size: 14 });
       else knapp('nivaBygg', x + r2(w / 2) - 110, y + h - 56, 220, 50, L(['Continue', 'Fortsätt']), () => A.stang(), { farg: 'gron', size: 16 });
     } },
-  kassaskap: { h: (m) => 58 + 236 + (S().bilj >= 15 ? 52 : 0), titel: () => L(['The safe', 'Kassaskåpet']), kryss: false,
+  kassaskap: { h: (m) => { const i = skapInfo(m); return 58 + 236 + (i.rt ? 24 : 0) + (i.steg ? 54 : 0) + (S().bilj >= 15 && !m.dubbel ? 52 : 0); }, titel: () => L(['The safe', 'Kassaskåpet']), kryss: false,
     rita(m, x, y, w, h){
+      const info = skapInfo(m);
       ik('kassaskap', x + w / 2 - 14, y + 2); const tak = VA.kassaTim();
       stycke(L(['Welcome back! You were away for {0}. The staff put the takings in the safe.', 'Välkommen tillbaka! Du var borta i {0}. Personalen lade intäkterna i kassaskåpet.'], tidLang(m.sek)), x + w / 2, y + 62, w - 16, { size: 13, farg: C.gradde, align: 'center', mitt: true, lh: 16 });
       textIk([{ ik: 'mynt', stor: 1 }, '+' + fmt(m.mynt * (m.dubbel ? 2 : 1))], x + w / 2, y + 116, { size: 26, bold: true, farg: C.guldL, align: 'center' });
       text(m.full ? L(['The safe was full ({0} h). Come back sooner next time!', 'Kassaskåpet blev fullt ({0} h). Kom tillbaka tidigare nästa gång!'], tak) : L(['The safe holds {0} hours.', 'Kassaskåpet rymmer {0} timmar.'], tak), x + w / 2, y + 150, { size: 11, farg: C.papper2, align: 'center', max: w });
-      const ta = () => { const n = m.mynt * (m.dubbel ? 2 : 1); S().mynt += n; m.mynt = 0; A.flyg('mynt', V.W / 2, V.H / 2 - 40, n, 10); A.ljud('kassa'); A.spara(); A.stang(); };
-      knapp('skapTa', x + r2(w / 2) - 110, y + 172, 220, 50, L(['Collect', 'Hämta']), ta, { farg: 'gron', ik: 'mynt', size: 16 });
-      if(S().bilj >= 15 && !m.dubbel) knapp('skapDubbel', x + r2(w / 2) - 110, y + 230, 220, 44, L(['Double it for 15', 'Dubbla för 15']), () => { S().bilj -= 15; m.dubbel = true; A.ljud('kop'); }, { farg: 'petrol', ik: 'biljett', size: 13 });
+      const ta = (sedan) => { const n = m.mynt * (m.dubbel ? 2 : 1); S().mynt += n; m.mynt = 0; A.flyg('mynt', V.W / 2, V.H / 2 - 40, n, 10); A.ljud('kassa'); A.spara(); if(sedan) m.efter = sedan; A.stang(); };
+      // m5: vad mynten räcker till, och en knapp som hämtar dem och öppnar rätt flik
+      let by = y + 172;
+      if(info.rt){ text(L(['Enough for: {0}', 'Räcker till: {0}'], info.rt), x + w / 2, by + 4, { size: 12, bold: true, farg: C.gradde, align: 'center', max: w - 8 }); by += 24; }
+      if(info.steg){ knapp('skapBygg', x + r2(w / 2) - 130, by, 260, 50, L(['Collect and build', 'Hämta och bygg']), () => ta(() => oppnaSteg(info.steg)), { farg: 'gron', ik: 'bygg', size: 16 }); by += 54;
+        knapp('skapTa', x + r2(w / 2) - 110, by + 2, 220, 44, L(['Collect', 'Hämta']), () => ta(), { farg: 'gradde', ik: 'mynt', size: 14 }); by += 54; }
+      else { knapp('skapTa', x + r2(w / 2) - 110, by, 220, 50, L(['Collect', 'Hämta']), () => ta(), { farg: 'gron', ik: 'mynt', size: 16 }); by += 58; }
+      if(S().bilj >= 15 && !m.dubbel) knapp('skapDubbel', x + r2(w / 2) - 110, by, 220, 44, L(['Double it for 15', 'Dubbla för 15']), () => { S().bilj -= 15; m.dubbel = true; A.ljud('kop'); }, { farg: 'petrol', ik: 'biljett', size: 13 });
     } },
   saknas: { h: (m) => 58 + 132 + (S().bilj >= 10 ? 54 : 0) + (m.kop ? 54 : 0) + 62, titel: () => L(['Not enough coins', 'För lite mynt']), paus: true,
     oppnad(m){ m.kop = !X.forstaPass && !X.saknasKop; if(m.kop) X.saknasKop = 1; },   // K22: köpet erbjuds högst en gång per pass, aldrig i första passet

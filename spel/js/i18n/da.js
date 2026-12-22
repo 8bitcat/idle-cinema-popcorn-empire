@@ -349,4 +349,6 @@ export default {
   "Full houses: {0}/{1}": "Fulde huse: {0}/{1}",
   "Small goal: reach it for a reward.": "Delmål: nå det og få en belønning.",
   "Goal reached! +{0} coins": "Delmål nået! +{0} mønter",
+  "Enough for: {0}": "Nok til: {0}",
+  "Collect and build": "Hent og byg",
 };

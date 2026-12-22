@@ -349,4 +349,6 @@ export default {
   "Full houses: {0}/{1}": "Täydet salit: {0}/{1}",
   "Small goal: reach it for a reward.": "Välitavoite: saavuta se ja saat palkinnon.",
   "Goal reached! +{0} coins": "Tavoite saavutettu! +{0} kolikkoa",
+  "Enough for: {0}": "Riittää: {0}",
+  "Collect and build": "Kerää ja rakenna",
 };

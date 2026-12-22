@@ -349,4 +349,6 @@ export default {
   "Full houses: {0}/{1}": "Volle zalen: {0}/{1}",
   "Small goal: reach it for a reward.": "Klein doel: haal het voor een beloning.",
   "Goal reached! +{0} coins": "Doel gehaald! +{0} munten",
+  "Enough for: {0}": "Genoeg voor: {0}",
+  "Collect and build": "Ophalen en bouwen",
 };

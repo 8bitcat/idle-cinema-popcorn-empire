@@ -151,6 +151,8 @@
  "Welcome back! You were away for {0}. The staff put the takings in the safe.": "Välkommen tillbaka! Du var borta i {0}. Personalen lade intäkterna i kassaskåpet.",
  "The safe was full ({0} h). Come back sooner next time!": "Kassaskåpet blev fullt ({0} h). Kom tillbaka tidigare nästa gång!",
  "The safe holds {0} hours.": "Kassaskåpet rymmer {0} timmar.",
+ "Enough for: {0}": "Räcker till: {0}",
+ "Collect and build": "Hämta och bygg",
  "Double it for 15": "Dubbla för 15",
  "Not enough coins": "För lite mynt",
  "You are {0} short": "Det fattas {0}",

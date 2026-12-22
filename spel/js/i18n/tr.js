@@ -349,4 +349,6 @@ export default {
   "Full houses: {0}/{1}": "Dolu salon: {0}/{1}",
   "Small goal: reach it for a reward.": "Küçük hedef: ulaş ve ödül kazan.",
   "Goal reached! +{0} coins": "Hedef tamam! +{0} para",
+  "Enough for: {0}": "Şuna yeter: {0}",
+  "Collect and build": "Topla ve inşa et",
 };
