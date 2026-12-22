@@ -432,5 +432,21 @@
  "Yes, move": "Ja, flytta",
  "The Christmas Projector": "Julprojektorn",
  "Midnight Fireworks": "Midnattsfyrverkeriet",
- "Popcorn for Two": "Popcorn för två"
+ "Popcorn for Two": "Popcorn för två",
+ "Best popcorn in town!": "Bästa popcornen i stan!",
+ "Lovely lobby!": "Vilken fin lobby!",
+ "Comfy seats!": "Sköna stolar!",
+ "Great posters!": "Snygga affischer!",
+ "Five stars!": "Fem stjärnor!",
+ "I will be back!": "Jag kommer igen!",
+ "{0} visited your cinema!": "{0} besökte din bio!",
+ "Reviews: {0}": "Recensioner: {0}",
+ "Your friends visited your cinema. Golden tickets: +{0}": "Dina kompisar besökte din bio. Guldbiljetter: +{0}",
+ "You have already reviewed this cinema today.": "Du har redan recenserat den här bion i dag.",
+ "Your friend's cinema has not opened its doors yet.": "Kompisens bio har inte öppnat dörrarna än.",
+ "Opening the doors…": "Öppnar dörrarna …",
+ "Screens: {0}": "Salonger: {0}",
+ "Your review today:": "Din recension i dag:",
+ "Leave a review. You both get golden tickets: +{0}": "Lämna en recension. Ni får båda guldbiljetter: +{0}",
+ "Review sent! Golden tickets: +{0}": "Recensionen är skickad! Guldbiljetter: +{0}"
 }

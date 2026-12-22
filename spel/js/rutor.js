@@ -160,6 +160,8 @@ function knappsats(m, x, y, w){
     else knapp('sif-' + t, bx, by, bw, 44, t, () => { if((m.kod || '').length < 6) m.kod = (m.kod || '') + t; }, { farg: 'gradde', size: 18, tyst: false }); });
 }
 
+// s8: besok.js ritar och gör raden i kompislistan tryckbar (besök kompisens bio)
+export const KROK = { kompisRad: null };
 export const RUTOR = {
   bygg: { h: () => 660, titel: () => L(['Build', 'Bygg']), oppnad(m){ m.flik = m.flik || 'rum'; },
     rita(m, x, y, w, h){
@@ -247,7 +249,7 @@ export const RUTOR = {
       if(!l.length) stycke(L(['No friends yet. Invite someone and compare your cinemas!', 'Inga kompisar än. Bjud in någon och jämför era biografer!']), x + w / 2, ly + 30, w - 20, { size: 12, farg: C.gradde, align: 'center', mitt: true });
       else lista(m, x, ly, w, y + h - ly - 46, 48, l.length, (i, rx, ry, rw) => { const v = l[i]; papper(rx, ry, rw, 44, { vald: v.inne }); ik(v.inne ? 'premiar' : 'kompis', rx + 6, ry + 8);
         text(v.namn || v.kod, rx + 40, ry + 15, { size: 13, bold: true, max: rw - 150 }); text(v.inne ? L(['Running the cinema right now', 'Driver sin bio just nu']) : L(['Level {0} · tickets today: {1}', 'Nivå {0} · biljetter i dag: {1}'], v.rang || 1, v.idag | 0), rx + 40, ry + 31, { size: 11, farg: C.text2, max: rw - 100 });
-        if(v.streak > 1){ rit(G.ikonLiten('eld'), rx + rw - 50, ry + 12); text(String(v.streak), rx + rw - 28, ry + 22, { size: 13, bold: true }); } });
+        if(v.streak > 1){ rit(G.ikonLiten('eld'), rx + rw - 50, ry + 12); text(String(v.streak), rx + rw - 28, ry + 22, { size: 13, bold: true }); } KROK.kompisRad?.(v, rx, ry, rw); });
       knapp('nykod', x + r2(w / 2) - 110, y + h - 42, 220, 36, L(['Reset my friend code', 'Nollställ min kompiskod']), async () => { const r = await PL.vanner.nollstall(); A.toast(r.ok ? L(['Done. You have a new code.', 'Klart. Du har en ny kod.']) : L(['No connection. Try again later.', 'Ingen kontakt. Försök igen senare.'])); m.lista = PL.vanner.cachad(); }, { farg: 'mork', size: 11 });
     } },
   gava: { h: () => 58 + 30 + 2 * 96 + 70, titel: () => L(['Daily gift', 'Dagens gåva']), paus: true,

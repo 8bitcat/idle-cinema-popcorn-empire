@@ -13,7 +13,10 @@ setTimeout(() => { console.error('tidsgräns'); process.exit(2); }, 420000);
 const VARLD = /^(kassa-|sak-|sal-|duk-)/;       // saker i världen följer kameran och får ligga under listerna
 // ingen trafik mot den riktiga servern: cinema.8bitcat.io svarar 500 i proven (spelet ska klara det och säga «Ingen kontakt»)
 const SERVER = /cinema\.8bitcat\.io/;
-const blockera = (p, svar) => p.route(SERVER, (r) => { const v = svar && svar(r.request()); return v ? r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(v) }) : r.fulfill({ status: 500, body: 'fel' }); });
+// CORS-huvudena behövs för att den låtsade servern ska nås från 127.0.0.1 (s8). Utan svar → 500, som förut.
+const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-headers': 'content-type', 'access-control-allow-methods': 'GET, POST, OPTIONS' };
+const blockera = (p, svar) => p.route(SERVER, (r) => { if(r.request().method() === 'OPTIONS') return r.fulfill({ status: 204, headers: CORS });
+  const v = svar && svar(r.request()); return v ? r.fulfill({ status: 200, contentType: 'application/json', headers: CORS, body: JSON.stringify(v) }) : r.fulfill({ status: 500, headers: CORS, body: 'fel' }); });
 
 async function kor(b, port, W, H, tot){
   const p = await b.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: SNABB ? 1 : 2 }), fel = [], tagg = LANG + '-' + W; await blockera(p);
@@ -232,6 +235,55 @@ async function c2(b, port, tot, W = 390, H = 844){
     await lobbyn(); await bild('sasong-' + namn);
   }
   await tid('2026-12-26T15:00:00');
+
+  // ---- s8: besök hos en vän (servern är låtsad här; den riktiga provas i server/test.mjs) ----
+  const BILD = { niva: 5, stad: 2, sal: [[4, 3], [4, 2], [3, 1]], rum: ['sal', 'sal', 'arkad', 'sal'], vh: 1,
+    dekor: [['kassa', 2, 0], ['popcorn', 6, 0], ['lask', 8, 0], ['palm', 1, 4], ['festpalm', 9, 4], ['matta', 4, 3], ['fontan', 2, 2]], aff: ['komedi0', 'sasong-jul', 'pass-rymd', 'premiar3'] };
+  let posts = 0;
+  Object.assign(svar, {
+    '/reg': () => ({ kod: '123456' }),
+    '/vanner': () => ({ kod: '123456', vanner: [{ kod: '654321', namn: 'Amber Fox', rang: 5, streak: 3, idag: null, inne: false }] }),
+    '/bild': (q) => q.method() === 'POST' ? (posts++, { ok: true, skrev: 1 }) : { ok: true, namn: 'Amber Fox', bild: BILD, t: 1 },
+    '/recension': () => ({ ok: true, dag: '2026-12-26' }),
+    '/recensioner': () => ({ ok: true, recensioner: [{ kod: '654321', namn: 'Amber Fox', fras: 4, t: 1000 }] }),
+  });
+  await ev(() => { localStorage.setItem('idlecinema.kod', '123456'); window.SPEL.X().ko.length = 0; window.SPEL.stang(); });
+  await oppna('kompisar', {}, 'kompisar'); await p.waitForTimeout(600); await bild('kompisar-lista');
+  await tryck(/^besok-654321$/, 900);
+  if(!(await ev(() => window.SPEL.X().modal?.typ === 'besok' && window.SPEL.X().modal.lage === 'ok'))) fel.push('besöket hos kompisen öppnades inte: ' + JSON.stringify(await ev(() => window.SPEL.X().modal && { typ: window.SPEL.X().modal.typ, lage: window.SPEL.X().modal.lage })));
+  await bild('besok-lobby');
+  const bj0 = await ev(() => window.SPEL.S().bilj);
+  await tryck(/^fras4$/, 700); await bild('besok-recension');
+  if(!(await ev((b) => window.SPEL.S().bilj === b + 5 && window.SPEL.X().modal?.skickad === 4, bj0))) fel.push('recensionen gav inte 5 guldbiljetter');
+  await stang(); await oppna('besok', { kod: '654321', namn: 'Amber Fox' }, 'besok-igen'); await p.waitForTimeout(600);
+  if((await kn()).some(k => /^fras\d$/.test(k.id))) fel.push('det går att recensera samma kompis två gånger samma dag');
+  await stang();
+  // recensionerna till spelaren: guldbiljetter en gång, sedan inget nytt
+  const BE = './js/besok.js', bj1 = await ev(() => { const s = window.SPEL.S(); if(s.besok) s.besok.sedan = 0; window.SPEL.X().ko.length = 0; return s.bilj; });   // spelets egen runda kan redan ha hämtat den
+  await ev(async (m) => { const be = await import(m); await be.hamtaRecensioner(true); }, BE); await p.waitForTimeout(300);
+  if(!(await ev((b) => window.SPEL.S().bilj === b + 5 && window.SPEL.X().ko.some(k => k.typ === 'belon'), bj1))) fel.push('recensionen från kompisen gav inga guldbiljetter');
+  await ev(() => { const x = window.SPEL.X(); const k = x.ko.find(k => k.typ === 'belon'); x.ko.length = 0; if(k) window.SPEL.oppna(k.typ, k.data); }); await p.waitForTimeout(450); await bild('ruta-recension-fick'); await stang();
+  await ev(async (m) => { const be = await import(m); await be.hamtaRecensioner(true); }, BE);
+  if(!(await ev((b) => window.SPEL.S().bilj === b + 5, bj1))) fel.push('samma recension gav guldbiljetter två gånger');
+  // ögonblicksbilden: högst en gång per 10 minuter och bara när den ändrats
+  await ev(() => { window.SPEL.S().besok.sistT = 0; window.SPEL.S().besok.sist = ''; });
+  await ev(async (m) => { const be = await import(m); await be.skickaBild(); await be.skickaBild(); }, BE);
+  if(posts !== 1) fel.push(`bilden skickades ${posts} gånger i rad (ska vara 1)`);
+  await ev(async (m) => { window.SPEL.S().besok.sistT = Date.now() - 11 * 60e3; const be = await import(m); await be.skickaBild(); }, BE);
+  if(posts !== 1) fel.push('en oförändrad bild skickades igen efter 10 minuter');
+  await ev(async (m) => { const s = window.SPEL.S(); s.besok.sistT = Date.now() - 11 * 60e3; s.mynt += 1; s.saker[0].x = s.saker[0].x === 2 ? 3 : 2; const be = await import(m); await be.skickaBild(); }, BE);
+  if(posts !== 2) fel.push('en ändrad bild skickades inte efter 10 minuter');
+  const storlek = await ev(async (m) => { const be = await import(m); return JSON.stringify(be.bild()).length; }, BE);
+  if(storlek > 2000) fel.push('ögonblicksbilden är för stor: ' + storlek);
+  // servern svarar 500 eller inte alls: «Ingen kontakt», och inget hänger
+  svar['/bild'] = () => null;
+  await oppna('besok', { kod: '654321', namn: 'Amber Fox' }, 'besok-500'); await p.waitForTimeout(700); await bild('besok-ingen-kontakt');
+  if(!(await ev(() => window.SPEL.X().modal?.lage === 'nat'))) fel.push('besöket visar inte Ingen kontakt när servern svarar 500');
+  await stang();
+  await p.route(/cinema\.8bitcat\.io\/bild/, () => {});   // svarar aldrig: klientens tidsgräns (4 s) tar över
+  await oppna('besok', { kod: '654321', namn: 'Amber Fox' }, 'besok-tyst'); await p.waitForTimeout(4600);
+  if(!(await ev(() => window.SPEL.X().modal?.lage === 'nat'))) fel.push('besöket hänger när servern inte svarar');
+  await stang(); await p.unroute(/cinema\.8bitcat\.io\/bild/);
 
   await p.close();
   console.log(`\n== Spår C2 ${W}×${H} ==\nbilder: ${n}\nK1 under 44 pt: ${k1.size}${k1.size ? '\n  ' + [...k1.values()].join('\n  ') : ''}\nK2 utanför säker yta: ${k2.size}${k2.size ? '\n  ' + [...k2.values()].join('\n  ') : ''}\nfel: ${fel.length}${fel.length ? '\n  ' + fel.join('\n  ') : ''}`);

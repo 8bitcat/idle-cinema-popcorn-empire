@@ -14,7 +14,8 @@ import { RUTOR, nastaSteg, oppnaSteg, tidLang, kanBygga } from './rutor.js';
 import * as SC from './scen.js';
 import * as FE from './festival.js';
 import * as ST from './stad.js';
-import * as SA from './sasong.js';   // s3/p7: veckans filmfestival och festivalpasset
+import * as SA from './sasong.js';
+import * as BE from './besok.js';   // s3/p7: veckans filmfestival och festivalpasset
 
 const S = () => VA.S;
 const TS = 32;
@@ -510,7 +511,7 @@ function uppdatera(dt){
   X.t += dt;
   const pausad = X.modal && RUTOR[X.modal.typ].paus;
   if(!pausad){ let kvar = dt; while(kvar > 0){ const d = Math.min(0.05, kvar); VA.steg(d); kvar -= d; } }
-  guideSteg(); tipsKoll(dt); zoomSteg(dt); X.guideT = (X.guideT || 0) + dt; SC.steg(dt); FE.steg(dt); ST.steg(dt); SA.steg(dt);
+  guideSteg(); tipsKoll(dt); zoomSteg(dt); X.guideT = (X.guideT || 0) + dt; SC.steg(dt); FE.steg(dt); ST.steg(dt); SA.steg(dt); BE.steg(dt);
   if(X.delBlink > 0) X.delBlink -= dt;
   if(R.premiar && S().premBesok !== VA.idag()){ S().premBesok = VA.idag(); hStat('premiar_besok', { plats: 'n' + (S().niva + 1) }); }   // p1: spelaren är inne under kvällens premiär (en gång per dag)
   // a1: när sista stjärnan har landat står stapeln full och blinkar i 0,6 s, och sedan byter raden till nästa nivå
