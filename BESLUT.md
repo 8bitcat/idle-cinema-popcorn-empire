@@ -121,3 +121,4 @@ Mätt med `node spel/testa.cjs --snabb --lang sv|de|fi` (390×844 och 430×932, 
 - m6: En nybyggd salong öppnar med en gratis premiärpublik på halva platserna (6 gäster går in genom korridoren en i taget), och biljetterna i kassan går först till den nya salongen tills dess första film har startat.
 - m9: Vid start för en spelare som har visat film (guiden klar) har varje salong publik på 60–100 % av platserna och en film som hunnit olika långt. Publiken har inte betalat, men visningen ger stjärnor och dricks som vanligt: en gratis visning per salong och start.
 - a1: Målraden står kvar på den gamla nivån tills sista stjärnan har landat. Då står «40/40», stapeln är full och blinkar i 0,6 s, och sedan byter raden till nästa nivå. Fanfaren och banderollen kommer som förut.
+- a2: Mynt och stjärnor som flyger från världen ritas under en öppen ruta. Belöningar som rutan själv delar ut (gåvan, nivån, kassaskåpet) flyger ovanpå som förut (K17).

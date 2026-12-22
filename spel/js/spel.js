@@ -102,10 +102,11 @@ function zoomSteg(dt){
 // ---------- effekter: det som flyger, dammar och firar ----------
 const malPos = { mynt: () => [78, V.ST + 31], bilj: () => [208, V.ST + 31], stj: () => [V.W - 40, V.ST + 82] };
 // n mynt/stjärnor/biljetter flyger i en båge från (x, y) på skärmen till sin räknare
-function flyg(typ, x, y, n, antal = 1){
+// a2: det som flyger från världen (under = 1) ritas under en öppen ruta; belöningar från rutan själv flyger ovanpå den
+function flyg(typ, x, y, n, antal = 1, under = 0){
   if(X.snabb || X.flyg.length > 46) return;
   antal = Math.max(1, Math.min(antal, 10)); const per = n / antal;
-  for(let i = 0; i < antal; i++) X.flyg.push({ typ, x, y, x0: x + (Math.random() - 0.5) * 30, y0: y + (Math.random() - 0.5) * 20, t: -i * 0.06, dur: 0.55 + Math.random() * 0.2, n: per, bx: (Math.random() - 0.5) * 120 });
+  for(let i = 0; i < antal; i++) X.flyg.push({ typ, x, y, x0: x + (Math.random() - 0.5) * 30, y0: y + (Math.random() - 0.5) * 20, t: -i * 0.06, dur: 0.55 + Math.random() * 0.2, n: per, bx: (Math.random() - 0.5) * 120, under });
 }
 A.flyg = flyg;
 const vantar = (typ) => { let s = 0; for(const f of X.flyg) if(f.typ === typ) s += f.n; return s; };
@@ -114,8 +115,8 @@ A.konfetti = konfetti;
 const fx = (o) => { if(!X.snabb && X.fx.length < 60) X.fx.push({ t: 0, ...o }); };
 let sistMyntLjud = 0;
 UT.ljud = (n) => { if(!X.snabb) ljud(n); };
-UT.mynt = (wx, wy, n, tyst) => { if(X.snabb) return; const [x, y] = Z(sx(wx), sy(wy)); if(y < hudH() - 20 || y > V.H - barH()){ return; } fx({ typ: 'tal', wx, wy, s: '+' + fmt(n), c: C.guldL }); flyg('mynt', x, y, n, 1); if(!tyst && X.t - sistMyntLjud > 0.12){ sistMyntLjud = X.t; ljud('kassa'); } };
-UT.stj = (wx, wy, n) => { if(X.snabb) return; const y = Math.max(hudH() + 30, Math.min(V.H - barH() - 30, sy(wy))); fx({ typ: 'tal', wx, wy: (y + X.cam.y) / TS, s: '+' + fmt(n), c: C.guldL, stor: 1, stj: 1 }); const [zx, zy] = Z(sx(wx), y); flyg('stj', zx, zy, n, Math.min(10, Math.max(3, n))); };
+UT.mynt = (wx, wy, n, tyst) => { if(X.snabb) return; const [x, y] = Z(sx(wx), sy(wy)); if(y < hudH() - 20 || y > V.H - barH()){ return; } fx({ typ: 'tal', wx, wy, s: '+' + fmt(n), c: C.guldL }); flyg('mynt', x, y, n, 1, 1); if(!tyst && X.t - sistMyntLjud > 0.12){ sistMyntLjud = X.t; ljud('kassa'); } };
+UT.stj = (wx, wy, n) => { if(X.snabb) return; const y = Math.max(hudH() + 30, Math.min(V.H - barH() - 30, sy(wy))); fx({ typ: 'tal', wx, wy: (y + X.cam.y) / TS, s: '+' + fmt(n), c: C.guldL, stor: 1, stj: 1 }); const [zx, zy] = Z(sx(wx), y); flyg('stj', zx, zy, n, Math.min(10, Math.max(3, n)), 1); };
 UT.prat = (gast, tecken) => { if(!X.snabb && X.prat.length < 10) X.prat.push({ g: gast, tecken, t: 1.3 }); };
 UT.damm = (wx, wy, n = 5) => { for(let i = 0; i < n; i++) fx({ typ: 'damm', wx: wx + (Math.random() - 0.5) * (n > 6 ? 8 : 1.6), wy: wy + (Math.random() - 0.5) * (n > 6 ? 4 : 0.8), t: -Math.random() * 0.3 }); UT.ljud('bygg'); };
 UT.glimt = (i) => { const rum = VA.salRum(i); for(let n = 0; n < 8; n++) fx({ typ: 'glimt', wx: 2 + Math.random() * 6, wy: rum.y0 + 1 + Math.random() * 4, t: -Math.random() * 0.4 }); };
@@ -444,8 +445,11 @@ function ritaRubrik(){
   for(let x = 8; x < V.W; x += 24) rekt(x, h - 6, 8, 4, C.guldD);
   stycke(L(BUTIKSRUBRIK[X.rubrik]), V.W / 2, h / 2 - 2, V.W - 40, { size: 30, bold: true, farg: C.gradde, kant: C.mork, align: 'center', lh: 34, maxRader: 2, mitt: true });
 }
+function ritaFlyg(under){
+  for(const f of X.flyg){ if(f.t < 0 || !!(f.under && X.modal) !== under) continue; const [tx, ty] = malPos[f.typ](), u = Math.min(1, f.t / f.dur), e = u * u * (3 - 2 * u), x = f.x0 + (tx - f.x0) * e + f.bx * Math.sin(u * Math.PI) * 0.5, y = f.y0 + (ty - f.y0) * e - Math.sin(u * Math.PI) * 70; rit(G.ikon(f.typ === 'stj' ? 'stjarna' : f.typ === 'bilj' ? 'biljett' : 'mynt'), x - 14, y - 14); }
+}
 function ritaOverst(dt){
-  for(const f of X.flyg){ if(f.t < 0) continue; const [tx, ty] = malPos[f.typ](), u = Math.min(1, f.t / f.dur), e = u * u * (3 - 2 * u), x = f.x0 + (tx - f.x0) * e + f.bx * Math.sin(u * Math.PI) * 0.5, y = f.y0 + (ty - f.y0) * e - Math.sin(u * Math.PI) * 70; rit(G.ikon(f.typ === 'stj' ? 'stjarna' : f.typ === 'bilj' ? 'biljett' : 'mynt'), x - 14, y - 14); }
+  ritaFlyg(false);
   // firandet av en ny nivå: en kort paus med banderoll innan rutan kommer
   if(X.fira && !X.modal){ const f = X.fira, a = Math.min(1, f.t * 5) * Math.min(1, (1.6 - f.t) * 4); if(a > 0){ g.globalAlpha = a; const w = V.W - 40, y = V.H * 0.36; skylt(20, y, w, 76, { fyll: C.sammet, kant: C.guld, kantL: C.guldL }); text(L(['Level {0}!', 'Nivå {0}!'], f.niva + 1), V.W / 2, y + 26, { size: 22, bold: true, farg: C.guldL, align: 'center' }); text(L(D.NIVAER[f.niva].namn), V.W / 2, y + 54, { size: 16, bold: true, farg: C.gradde, align: 'center', max: w - 20 }); g.globalAlpha = 1; } }
 }
@@ -529,7 +533,7 @@ function rita(dt){
   if(zl){ g.restore(); for(let i = kn0; i < KN.length; i++){ const k = KN[i]; k.x = zl.cx + (k.x - zl.px) * zl.k; k.y = zl.cy + (k.y - zl.py) * zl.k; k.w *= zl.k; k.h *= zl.k; } }
   for(const k of X.konf) rekt(k.x, k.y, k.s, k.s, k.c);   // K5: konfettin ligger över biografen men under räknarna och rutorna
   UI.lager = 1; ritaHud(); ritaTips(); ritaDragTips(); ritaPlacering();
-  ritaRuta(dt); ritaGuide(); ritaOverst(dt); ritaRubrik();
+  ritaFlyg(true); ritaRuta(dt); ritaGuide(); ritaOverst(dt); ritaRubrik();
 }
 function bild(nu){ const dt = Math.min(0.1, (nu - sist) / 1000); sist = nu; uppdatera(dt); rita(dt); requestAnimationFrame(bild); }
 
