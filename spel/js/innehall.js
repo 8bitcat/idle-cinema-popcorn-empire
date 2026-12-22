@@ -1,12 +1,14 @@
-// Idle Cinema – nytt innehåll (spår C1, rapporten 22 dec): salongsuppgraderingar som ger stjärnor (s2, m10).
+// Idle Cinema – nytt innehåll (spår C1, rapporten 22 dec): salongsuppgraderingar som ger stjärnor (s2, m10) och
+// dagens tre uppdrag (s1).
 // Allt nytt ligger här. varld.js anropar KROK, och spel.js och rutor.js har några få anrop hit.
 // Grafiken ritas i kod i Drömgården-stilen: 1 bildpunkt = 2×2, ljus uppifrån vänster, sel-out-kontur, varma färger.
 import { L } from './i18n.js';
 import * as G from './grafik.js';
+import * as D from './data.js';
 import * as VA from './varld.js';
 import { R, KROK, UT } from './varld.js';
-import { g, C, rit, rekt, A, X } from './ui.js';
-import { rad, prisKnapp, lasText } from './rutor.js';
+import { g, V, C, r2, fmt, text, textIk, stycke, rit, rekt, ik, ikL, biljett, papper, stapel, prick, knapp, yta, nedtryckt, A, X } from './ui.js';
+import { rad, prisKnapp, lasText, tidLang } from './rutor.js';
 
 const S = () => VA.S;
 const { Pix, mix } = window.ARK, F = G.F;
@@ -56,7 +58,7 @@ export function salongRad(i, x, y, w){
 }
 KROK.salStj = (i) => uppStj(i);
 // provspelaren köper nästa nivå när den är billigast (lite dyrare räknat, så att rader och dukar kommer först)
-KROK.bot = (val) => { for(let i = 0; i < S().sal.length; i++){ const d = UPPG[uppNiva(i)]; if(d && S().niva >= d.niva) val.push([uppPris(i) * 1.3, () => kopUpp(i)]); } };
+KROK.bot = (val) => { taAlla(); for(let i = 0; i < S().sal.length; i++){ const d = UPPG[uppNiva(i)]; if(d && S().niva >= d.niva) val.push([uppPris(i) * 1.3, () => kopUpp(i)]); } };
 
 // ---------- så syns uppgraderingarna i salongen ----------
 // 1 mjuka stolar: armstöd i guld · 2 högtalare vid duken · 3 en «3D»-skylt över duken · 4 stjärnor längs väggen och i
@@ -106,3 +108,89 @@ export function salEfter(rum, K){
     if(f === 3) continue; if(f === 0) rit(stjarnaLiten(), x0 + px * 2 - 4, y0 + py * 2 - 4); else rekt(x0 + px * 2, y0 + py * 2, 2, 2, C.guldL); }
   g.globalAlpha = 1;
 }
+
+// ======================= s1: dagens tre uppdrag =======================
+// Tre korta uppdrag om dagen. Vart och ett ger guldbiljetter, och när alla tre är hämtade kommer en stjärnbonus.
+// Uppdragen väljs ur datumet (samma för alla den dagen) och byts vid midnatt i telefonens tid. Målen räknas ut när
+// dagens uppdrag skapas, efter hur stor biografen är. varld.js räknar med KROK.hand(typ).
+const tio = (n) => Math.max(10, Math.round(n / 10) * 10);
+const UTYP = {
+  film: { text: D.DELTEXT.film, ik: 'film', mal: () => 4 + 4 * VA.antalSal() },
+  bilj: { text: D.DELTEXT.bilj, ik: 'kassa', mal: () => tio(VA.allaPlatser() * 3) },
+  popcorn: { text: ['Sell popcorn: {0}/{1}', 'Sälj popcorn: {0}/{1}'], ik: 'popcorn', mal: () => tio(VA.allaPlatser() * 1.6) },
+  lask: { text: ['Sell sodas: {0}/{1}', 'Sälj läsk: {0}/{1}'], ik: 'lask', mal: () => tio(VA.allaPlatser() * 1.2), finns: () => VA.antal('lask') > 0 },
+  godis: { text: ['Sell candy: {0}/{1}', 'Sälj godis: {0}/{1}'], ik: 'godis', mal: () => tio(VA.allaPlatser() * 0.8), finns: () => VA.antal('godis') > 0 },
+  dricks: { text: ['Collect tips: {0}/{1}', 'Hämta dricks: {0}/{1}'], ik: 'kvast', mal: () => 5, finns: () => VA.pers('stad') < 2 },
+  full: { text: D.DELTEXT.full, ik: 'stol', mal: () => 2 + (VA.antalSal() >> 1) },
+};
+const ALIAS = { guldpop: 'popcorn' };
+export const UBEL = [3, 4, 5];
+const strHash = (t) => { let h = 2166136261; for(let i = 0; i < t.length; i++) h = Math.imul(h ^ t.charCodeAt(i), 16777619); return h | 0; };
+function nya(dag, fro){
+  const r = window.ARK.rng(strHash(fro)), pool = Object.keys(UTYP).filter(k => !UTYP[k].finns || UTYP[k].finns()), l = [];
+  while(l.length < 3 && pool.length){ const k = pool.splice(Math.floor(r() * pool.length), 1)[0]; l.push({ typ: k, mal: UTYP[k].mal(), nu: 0, tagen: 0 }); }
+  const n = S().niva, nv = D.NIVAER, span = n + 1 < nv.length ? nv[n + 1].stj - nv[n].stj : 20000;
+  return { dag, l, stj: Math.max(5, Math.round(span * 0.03 / 5) * 5), bonus: 0 };
+}
+export function uppd(){ const s = S(), d = VA.idag(); if(!s.uppd || s.uppd.dag !== d) s.uppd = nya(d, d); return s.uppd; }
+let simDag = 0;
+// provspelaren (tools/sim.cjs) spelar många dagar på samma datum: varje ny speldag får nya uppdrag
+export function nyDag(){ S().uppd = nya(VA.idag(), VA.idag() + '#' + (++simDag)); }
+const kanTa = () => S().guide.klar && uppd().l.some(a => !a.tagen && a.nu >= a.mal);
+const sekKvar = () => { const n = new Date(), m = new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1); return Math.max(60, (m - n) / 1000); };
+KROK.hand = (typ) => {
+  if(!S().guide.klar) return; typ = ALIAS[typ] || typ;
+  for(const a of uppd().l) if(a.typ === typ && !a.tagen && a.nu < a.mal){ a.nu++;
+    if(a.nu >= a.mal && !X.snabb){ X.uppdBlink = 1.2; A.ljud?.('pling'); if(!X.modal) A.toast(L(['Task done! Collect it under Tasks.', 'Uppdraget är klart! Hämta det under Uppdrag.'])); } }
+};
+// stjärnor utan att de flyger från världen (rutan låter dem flyga från sig själv)
+function geStjHar(n){ const sn = X.snabb; X.snabb = true; VA.geStj(n, 5, 0); X.snabb = sn; }
+function ta(k){
+  const u = uppd(), a = u.l[k]; if(!a || a.tagen || a.nu < a.mal) return false;
+  a.tagen = 1; S().bilj += UBEL[k]; A.flyg?.('bilj', V.W / 2, V.H / 2, UBEL[k], 4); A.hStat?.('uppdrag', { plats: a.typ, niva: S().niva + 1 });
+  if(u.l.every(b => b.tagen) && !u.bonus){ u.bonus = 1; geStjHar(u.stj); A.flyg?.('stj', V.W / 2, V.H / 2 + 80, u.stj, 8); A.konfetti?.(V.W / 2, V.H * 0.45, 50); A.ljud?.('fanfar'); A.hStat?.('uppdrag_alla', { niva: S().niva + 1, stj: u.stj }); }
+  else A.ljud?.('pling');
+  A.spara?.(); return true;
+}
+function taAlla(){ if(!S().guide.klar) return; uppd().l.forEach((a, k) => ta(k)); }
+// uppdragsikonen: en skrivplatta med bockar (12×12 + kontur, ritas ×2 som spelets andra ikoner)
+const ikUppd = () => minns('ikUppd', () => { const P = Pix(14, 14);
+  bm(P, 1, 1, ['....eeee....', '..bbeEEebb..', '.blwwwwwwbB.', '.bwnwnkkwbB.', '.bwwnwwwwbB.', '.bwwwwwwwbB.', '.bwnwnkkwbB.', '.bwwnwwwwbB.', '.bwwwwwwwbB.', '.bwkkkkwwbB.', '.bWWWWWWWbB.', '.BBBBBBBBBB.'],
+    { b: F.tra[2], B: F.tra[4], l: F.tra[0], e: F.sten[1], E: F.sten[3], w: F.gradde[0], W: F.gradde[2], n: F.gron[1], k: F.mork[2] });
+  P.kontur(); return P.canvas(); });
+// i räknarna överst: knappen Uppdrag mellan guldbiljetterna och gåvan. Sviten (eld + dagar i rad) blir ett märke på gåvan.
+export function hud(gx, y0){
+  const s = S();
+  if(s.guide.klar){ const w = V.W >= 388 ? 50 : 44, x = gx - 4 - w, kan = kanTa(), ner = nedtryckt('uppdrag');
+    if(X.uppdBlink > 0) X.uppdBlink -= 1 / 60;
+    const bl = X.uppdBlink > 0 && Math.floor(X.uppdBlink * 8) & 1;
+    biljett(x, y0, w, 52, bl ? 'guld' : kan ? 'gron' : 'mork', { ner });
+    rit(ikUppd(), x + r2(w / 2) - 14, y0 + 4 + (ner ? 2 : 0) + (kan ? -Math.abs(Math.round(Math.sin(X.t * 4) * 2)) * 2 : 0));
+    text(L(['Tasks', 'Uppdrag']), x + w / 2, y0 + 40 + (ner ? 2 : 0), { size: 11, bold: true, farg: C.gradde, align: 'center', max: w - 6 });
+    yta('uppdrag', x - 2, y0, w + 2, 54, () => A.oppna('uppdrag')); }
+  if(s.dag.svit > 1){ const t = String(s.dag.svit), bx = gx - 2, by = y0 - 6, bw = 22 + t.length * 8;
+    rekt(bx + 2, by, bw - 4, 18, C.mork); rekt(bx, by + 2, bw, 14, C.mork); rekt(bx + 2, by + 2, bw - 4, 14, C.mork2);
+    ikL('eld', bx + 1, by); text(t, bx + 19, by + 9, { size: 11, bold: true, farg: C.guldL }); }
+}
+
+export const RUTOR = {
+  uppdrag: { h: () => 58 + 3 * 86 + 86 + 34, titel: () => L(['Today\'s tasks', 'Dagens uppdrag']), paus: true,
+    rita(m, x, y, w){
+      const u = uppd(), kw = 106;
+      u.l.forEach((a, k) => { const ry = y + k * 86, d = UTYP[a.typ], klar = a.nu >= a.mal, tw = w - 44 - kw - 8;
+        papper(x, ry, w, 80, { vald: klar && !a.tagen, las: !!a.tagen }); ik(a.tagen ? 'bock' : d.ik, x + 8, ry + 14);
+        text(L(d.text, fmt(Math.min(a.nu, a.mal)), fmt(a.mal)), x + 44, ry + 18, { size: 14, bold: true, max: tw, farg: a.tagen ? '#6c5c4c' : C.text });
+        stapel(x + 44, ry + 32, tw, 12, a.nu / a.mal, klar ? '#78b446' : C.guld);
+        textIk([L(['Reward:', 'Belöning:']) + ' +' + UBEL[k], { ik: 'biljett' }], x + 44, ry + 60, { size: 12, bold: true, farg: C.text2 });
+        if(a.tagen) text(L(['Collected', 'Hämtad']), x + w - 12, ry + 38, { size: 13, bold: true, farg: '#6c5c4c', align: 'right', max: kw });
+        else if(klar) knapp('uppd-' + k, x + w - kw - 6, ry + 16, kw, 46, L(['Collect', 'Hämta']), () => ta(k), { farg: 'gron', size: 14 });
+        else text(Math.floor(a.nu / a.mal * 100) + ' %', x + w - 12, ry + 38, { size: 13, bold: true, farg: C.text2, align: 'right' }); });
+      const by = y + 3 * 86, alla = !!u.bonus;
+      papper(x, by, w, 80, { vald: alla }); ik('stjarna', x + 8, by + 14);
+      textIk([L(['All three: {0}', 'Alla tre: {0}'], '+' + fmt(u.stj)), { ik: 'stjarna' }], x + 44, by + 18, { size: 14, bold: true, farg: C.text });
+      for(let k = 0; k < 3; k++){ const px = x + w - 84 + k * 26, t = u.l[k] && u.l[k].tagen; rekt(px, by + 8, 22, 22, C.mork); rekt(px + 2, by + 10, 18, 18, t ? '#78b446' : C.papper2); if(t) ikL('bock', px + 2, by + 10); }
+      stycke(alla ? L(['Bonus collected! New tasks tomorrow.', 'Bonusen är hämtad! Nya uppdrag i morgon.']) : L(['Collect all three tasks and the bonus stars are yours.', 'Hämta alla tre uppdragen så får du bonusstjärnorna.']), x + 44, by + 44, w - 52, { size: 11, farg: C.text2, maxRader: 2, lh: 13 });
+      text(L(['New tasks in {0}', 'Nya uppdrag om {0}'], tidLang(sekKvar())), x + w / 2, by + 100, { size: 12, bold: true, farg: C.gradde, align: 'center', max: w });
+    } },
+};
+window.SPEL_IN = { nyDag, uppd, ta };

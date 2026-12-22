@@ -76,6 +76,13 @@ async function kor(b, port, W, H, tot){
   await tryck(/^m-sprak$/, 500, true); await bild('meny-sprak'); await stang();
   await oppna('kompisar'); await stang(); await oppna('fler'); await stang();
   await tryck(/^gava$/, 500); await bild('dagens-gava'); await tryck(/^gavaTa$/, 900, true); await stang();
+  // s1: dagens uppdrag. Ett klart uppdrag ger guldbiljetter, och alla tre ger stjärnbonusen
+  // (gåvans ruta stänger sig själv 0,9 s efter hämtningen, så vänta in den först)
+  await p.waitForTimeout(1300); await tryck(/^uppdrag$/, 600); await bild('uppdrag'); if((await S()).modal !== 'uppdrag') fel.push('Uppdrag öppnades inte'); await stang(); await p.waitForTimeout(400);
+  { const f = await p.evaluate(() => { const u = window.SPEL_IN.uppd(); u.l.forEach(a => { a.nu = a.mal; }); const s = window.SPEL.S(); return { b: s.bilj, st: s.stj }; });
+    await tryck(/^uppdrag$/, 500); await bild('uppdrag-klara'); for(const k of [0, 1, 2]) await tryck(new RegExp('^uppd-' + k + '$'), 350);
+    const e = await p.evaluate(() => { const s = window.SPEL.S(), u = window.SPEL_IN.uppd(); return { b: s.bilj, st: s.stj, bonus: u.bonus, stj: u.stj }; });
+    if(e.b !== f.b + 12) fel.push(`uppdragen gav ${e.b - f.b} guldbiljetter, inte 12`); if(!e.bonus || e.st < f.st + e.stj) fel.push('stjärnbonusen för alla tre uppdragen kom inte'); await bild('uppdrag-hamtade'); await stang(); }
   await tryck(/^mal$/, 500); await bild('vagen-till-palatset'); await stang();
   await oppna('kassaskap', { mynt: 1240, dubbel: false, sek: 7200, extra: 800 }); if((await kn()).some(k => k.id === 'kop-dubbelkassa')) fel.push('köp i kassaskåpet under första passet (K23)'); await stang();
   await oppna('saknas', { saknas: 900, pris: 1500 }); await stang();

@@ -31,7 +31,7 @@ export const R = { folk: [], rum: [], sal: [], koer: new Map(), disk: new Map(),
 // spel.js hänger på ljud, flygande mynt och rutor här
 export const UT = { delmal(){}, ljud(){}, mynt(){}, stj(){}, prat(){}, affisch(){}, guldduk(){}, niva(){}, full(){}, damm(){}, glimt(){}, filmstart(){}, filmslut(){}, salt(){}, fullsatt(){} };
 // spår C1: innehall.js hänger på det nya innehållet här (salongsuppgraderingar m.m.)
-export const KROK = { salStj: () => 1, bot(){} };
+export const KROK = { salStj: () => 1, hand(){}, bot(){} };
 
 // ---------- mått ----------
 export const lobbyRader = () => 6 + (S.vanthall ? 2 : 0);
@@ -221,7 +221,7 @@ export function saljBiljett(q, manuell){
   q.folk.shift(); q.folk.forEach((f, k) => f.vag.push(q.slots[k])); g.ko = 0;
   g.sal = val; r.int += pris;
   if(nasta){ g.show = r.visning + 1; r.nasta++; } else { g.show = r.visning; const p = ledigPlats(val); g.rad = p[0]; g.plats = p[1]; r.plats[p[0]][p[1]] = g; r.res++; }
-  S.salda++; S.guide.salda++; if(S.idagDag !== idag()){ S.idagDag = idag(); S.idagSalda = 0; } S.idagSalda++;
+  S.salda++; S.guide.salda++; KROK.hand('bilj'); if(S.idagDag !== idag()){ S.idagDag = idag(); S.idagSalda = 0; } S.idagSalda++;
   tjana(pris, q.s.x + SAKER[q.s.id].w / 2, q.s.y - 0.55, false, 'k' + q.s.u); R.inkAccB += pris; UT.salt(q, manuell);
   // vad vill gästen ha? högst två diskar, den närmaste av varje sort
   g.vill = []; const sorter = {};
@@ -275,7 +275,7 @@ function slutaFilm(i){
   S.filmer[film.id] = (S.filmer[film.id] | 0) + 1;
   if(!S.affischer[film.id] && S.filmer[film.id] >= film.krav){ S.affischer[film.id] = 1; UT.affisch(film);
     if(film.genre !== 'premiar' && genreKlar(film.genre) && !S.guldduk[film.genre]){ S.guldduk[film.genre] = 1; UT.guldduk(film.genre); } }
-  if(full){ S.fullSal++; UT.full(i); }
+  KROK.hand('film'); if(full){ S.fullSal++; KROK.hand('full'); UT.full(i); }
   UT.filmslut(i, n, full);
   // nästa visning: de som kom för sent och de som väntar får platser
   r.visning++; r.lage = 'in'; r.t = 0; r.tin = 0; r.res = 0; r.nasta = 0; r.kort = false;
@@ -293,7 +293,7 @@ export function forfyll(){
 }
 export function stada(i, x, y){
   const s = S.sal[i]; if(!s.smuts && !s.dricks) return false; const rum = salRum(i);
-  tjana(s.dricks, x ?? 5.5, y ?? rum.y0 + 3); s.dricks = 0; s.smuts = 0; UT.glimt(i); UT.ljud('stad'); return true;
+  if(s.dricks) KROK.hand(x == null ? 'dricks' : 'stad'); tjana(s.dricks, x ?? 5.5, y ?? rum.y0 + 3); s.dricks = 0; s.smuts = 0; UT.glimt(i); UT.ljud('stad'); return true;
 }
 
 // ---------- ett steg i världen ----------
@@ -316,7 +316,7 @@ export function steg(dt){
   for(const q of R.koer.values()){ if(q.skak > 0) q.skak -= dt; if(!takt) continue; q.acc = Math.min(1.5, q.acc + takt * dt); while(q.acc >= 1){ if(saljBiljett(q, false) === 'ok') q.acc -= 1; else break; } }
   // diskarna
   for(const [u, k] of R.disk){ k.pop = Math.max(0, k.pop - dt); if(!k.q.length){ k.t = 0; continue; } k.t += dt;
-    if(k.t >= 0.9){ k.t = 0; const g = k.q.shift(), s = S.saker.find(a => a.u === u); k.q.forEach((f, j) => { f.vag = [[f.x, f.y0 + j * 0.5]]; }); if(s){ tjana(diskPris(s), s.x + SAKER[s.id].w / 2, s.y - 0.55, true, 'd' + u); k.pop = 0.6; if(s.id === 'popcorn' || s.id === 'guldpop'){ g.bar = 1; UT.ljud('popcorn'); } else UT.ljud('mynt'); } g.vill.shift(); vidare(g); } }
+    if(k.t >= 0.9){ k.t = 0; const g = k.q.shift(), s = S.saker.find(a => a.u === u); k.q.forEach((f, j) => { f.vag = [[f.x, f.y0 + j * 0.5]]; }); if(s){ tjana(diskPris(s), s.x + SAKER[s.id].w / 2, s.y - 0.55, true, 'd' + u); KROK.hand(s.id); k.pop = 0.6; if(s.id === 'popcorn' || s.id === 'guldpop'){ g.bar = 1; UT.ljud('popcorn'); } else UT.ljud('mynt'); } g.vill.shift(); vidare(g); } }
   // publiken
   for(let n = R.folk.length - 1; n >= 0; n--){ const g = R.folk[n];
     if(g.hopp > 0) g.hopp = Math.max(0, g.hopp - dt * 3); if(g.jubel > 0) g.jubel -= dt;

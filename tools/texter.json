@@ -365,5 +365,17 @@
  "Golden curtains": "Guldridå",
  "+{0} % stars from every guest here.": "+{0} % stjärnor från varje gäst här.",
  "Fully upgraded": "Fullt uppgraderad",
- "Stars from every guest: {0}": "Stjärnor från varje gäst: {0}"
+ "Stars from every guest: {0}": "Stjärnor från varje gäst: {0}",
+ "Sell popcorn: {0}/{1}": "Sälj popcorn: {0}/{1}",
+ "Sell sodas: {0}/{1}": "Sälj läsk: {0}/{1}",
+ "Sell candy: {0}/{1}": "Sälj godis: {0}/{1}",
+ "Collect tips: {0}/{1}": "Hämta dricks: {0}/{1}",
+ "Task done! Collect it under Tasks.": "Uppdraget är klart! Hämta det under Uppdrag.",
+ "Tasks": "Uppdrag",
+ "Today's tasks": "Dagens uppdrag",
+ "Collected": "Hämtad",
+ "All three: {0}": "Alla tre: {0}",
+ "Bonus collected! New tasks tomorrow.": "Bonusen är hämtad! Nya uppdrag i morgon.",
+ "Collect all three tasks and the bonus stars are yours.": "Hämta alla tre uppdragen så får du bonusstjärnorna.",
+ "New tasks in {0}": "Nya uppdrag om {0}"
 }

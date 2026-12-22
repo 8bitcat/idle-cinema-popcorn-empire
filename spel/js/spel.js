@@ -13,6 +13,7 @@ import { cv, g, V, C, Q, r2, storlek, fmt, text, textBredd, stycke, rekt, rit, i
 import { RUTOR, nastaSteg, oppnaSteg, tidLang, kanBygga } from './rutor.js';
 import * as SC from './scen.js';
 import * as IN from './innehall.js';   // spår C1: nytt innehåll (salongsuppgraderingar m.m.)
+Object.assign(RUTOR, IN.RUTOR);
 
 const S = () => VA.S;
 const TS = 32;
@@ -317,8 +318,8 @@ function ritaHud(){
   const gx = V.W - 56; biljett(gx, y0, 50, 52, VA.gavaKlar() ? 'rod' : 'mork', { ner: nedtryckt('gava') }); ik('gava', gx + 11, y0 + 4 + (VA.gavaKlar() ? -Math.abs(Math.round(Math.sin(X.t * 4) * 2)) * 2 : 0)); text(L(['Gift', 'Gåva']), gx + 25, y0 + 40, { size: 11, bold: true, farg: C.gradde, align: 'center', max: 44 });
   if(VA.gavaKlar()) prick(gx + 40, y0 - 2);
   yta('gava', gx - 2, y0, 54, 54, () => A.oppna('gava'));
-  // sviten
-  if(s.dag.svit > 1){ ik('eld', gx - 58, y0 + 12); text(String(s.dag.svit), gx - 28, y0 + 27, { size: 14, bold: true, farg: C.guldL }); }
+  // s1: knappen Uppdrag, och sviten som ett märke på gåvan (innehall.js)
+  IN.hud(gx, y0);
   // målet: nivån av tio och stapeln mot nästa
   // a1: målraden står kvar på den gamla nivån tills stjärnorna har landat och stapeln är full (X.visNiva går efter s.niva)
   if(X.visNiva == null || X.visNiva > s.niva) X.visNiva = s.niva;
