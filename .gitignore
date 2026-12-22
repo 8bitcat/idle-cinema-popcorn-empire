@@ -10,3 +10,4 @@ ios/App/build/
 spel/bilder/
 tools/ljud/__pycache__/
 server/.wrangler/
+tools/out/
