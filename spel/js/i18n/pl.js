@@ -328,4 +328,7 @@ export default {
   "From corner cinema to premiere palace": "Od kina za rogiem po pałac premier",
   "Collect film posters": "Zbieraj plakaty filmowe",
   "+{0} waiting outside": "+{0} czeka na zewnątrz",
+  "To the red carpet": "Na czerwony dywan",
+  "Tonight: {0}. Double stars until 21!": "Dziś wieczorem: {0}. Podwójne gwiazdki do 21!",
+  "Tonight: {0}. Triple stars until 21!": "Dziś wieczorem: {0}. Potrójne gwiazdki do 21!",
 };

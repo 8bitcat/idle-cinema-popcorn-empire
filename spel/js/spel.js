@@ -18,7 +18,7 @@ const TS = 32;
 const hudH = () => V.ST + 128, barH = () => V.SB + 68;
 const sx = (wx) => V.OX + wx * TS, sy = (wy) => wy * TS - X.cam.y;
 const camMin = () => R.topp * TS - hudH(), camMax = () => (VA.lobbyRader() + 4.5) * TS - (V.H - barH());
-const KX = { sx, sy };   // det scen.js behöver för att rita i världen
+const KX = { sx, sy, figur: (...a) => ritaFigur(...a), guldmatta: () => S().niva >= 9 || VA.kopt('rodamattan') };   // det scen.js behöver för att rita i världen
 const klampKam = (y) => Math.max(Math.min(camMin(), camMax()), Math.min(camMax(), y));
 window.addEventListener('resize', () => { storlek(); X.cam.y = klampKam(X.cam.y); });
 storlek();
@@ -433,7 +433,7 @@ function uppdatera(dt){
   X.t += dt;
   const pausad = X.modal && RUTOR[X.modal.typ].paus;
   if(!pausad){ let kvar = dt; while(kvar > 0){ const d = Math.min(0.05, kvar); VA.steg(d); kvar -= d; } }
-  guideSteg(); tipsKoll(dt); X.guideT = (X.guideT || 0) + dt;
+  guideSteg(); tipsKoll(dt); X.guideT = (X.guideT || 0) + dt; SC.steg(dt);
   // effekterna
   for(let i = X.flyg.length - 1; i >= 0; i--){ const f = X.flyg[i]; f.t += dt; if(f.t >= f.dur){ X.flyg.splice(i, 1); X.studs[f.typ] = 0.25; if(f.typ === 'mynt' && X.t - sistMyntLjud > 0.09){ sistMyntLjud = X.t; ljud('mynt'); } else if(f.typ === 'stj') ljud('pling'); } }
   for(const k of ['mynt', 'stj', 'bilj']) if(X.studs[k] > 0) X.studs[k] -= dt;

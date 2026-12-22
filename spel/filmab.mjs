@@ -40,7 +40,7 @@ if(scen === "film"){
   await ev(() => { window.SPEL.S().mynt += 5000; }); await tryck(/^flik-bygg$/); await shoot(12); await tryck(/^kop-rad-1$/); await ev(() => window.SPEL.stang()); await shoot(40, 2);
 } else if(scen === 'premiar'){
   await ev(() => { const SP = window.SPEL; SP.S().personal.kassa = 3; SP.VA.layout(); SP.X().cam.y = 99999; }); await shoot(30 * 34, 6);
-  await tryck(/^premOk$/); await shoot(30 * 6, 3);
+  await tryck(/^belonOk$/); await shoot(30 * 6, 3);
 } else {
   await ev(() => { const SP = window.SPEL; SP.ge(900000, 0, 2100); SP.X().fira = null; SP.X().ko.length = 0; SP.S().personal.kassa = 5; for(let i = 0; i < 12; i++) SP.bot({}); SP.X().fira = null; SP.X().ko.length = 0; SP.stang(); SP.spola(30); SP.X().fira = null; SP.X().ko.length = 0; SP.stang(); SP.X().cam.y = 99999; });
   await shoot(30 * 30, 10);

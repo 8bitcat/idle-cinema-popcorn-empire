@@ -4,7 +4,8 @@
 import { L } from './i18n.js';
 import * as G from './grafik.js';
 import * as VA from './varld.js';
-import { R } from './varld.js';
+import { R, DORR } from './varld.js';
+import * as D from './data.js';
 import { g, C, X, A, r2, rit, rekt, text, textBredd, ikL } from './ui.js';
 
 // ---------- ett tal per disk åt gången (u4/a4) ----------
@@ -24,6 +25,7 @@ export function lobby(lista, K){
     ys.forEach((y, i) => { lista.push([y, () => rit(G.repstolpe(), sx(x) - 8, sy(y) - 32)]);
       if(i){ const y0 = ys[i - 1]; lista.push([y0 + 0.01, () => rit(G.rep(Math.round((y - y0) * 16)), sx(x) - 2, sy(y0) - 24)]); } });
   }
+  premiarMark(lista, K);
 }
 
 // ---------- salongen: filmen på duken och ljuset (a3) ----------
@@ -84,10 +86,51 @@ function avtackning(rum, K){
     g.globalAlpha = Math.max(0, Math.min(1, u / 0.15, 1 - (f - 0.4) / 0.3)); rit(c, K.sx(5.5) - 26 + sk, K.sy(rum.y0 + 2.2) + f * f * 520); g.globalAlpha = 1; }
 }
 
+// ---------- premiärkvällen kl. 18–21 (a8, m8) ----------
+// Röda mattan rullas ut från dörren, två strålkastare sveper, fotografer blixtrar och publik står bakom repen.
+// premA = hur mycket av premiären som syns (0–1): tonar in när klockan slår 18 och ut kl. 21 (K16).
+let premA = 0;
+const FANS = [[-0.95, 1.5, 2, 0], [-1.0, 1.98, 2, 1], [-0.9, 2.45, 2, 0], [2.0, 1.5, 3, 1], [1.95, 2.4, 3, 0]];   // x från dörren, y från lobbyn, håll, fotograf
+const FANLOOK = [{ hud: 1, har: 2, fris: 1, troja: 4, byxa: 0 }, { hud: 3, har: 1, fris: 0, troja: 5, byxa: 2 }, { hud: 0, har: 3, fris: 3, troja: 7, byxa: 1 }, { hud: 2, har: 0, fris: 0, troja: 5, byxa: 2 }, { hud: 4, har: 1, fris: 2, troja: 1, byxa: 3 }];
+export function steg(dt){
+  const s = VA.S; premA = Math.max(0, Math.min(1, premA + (R.premiar ? dt : -dt) / 0.8));
+  // rutan «Premiär nu» en gång per kväll, i kön för rutor (K9) och aldrig i guiden
+  if(R.premiar && s.guide.klar && s.premVisad !== VA.idag() && !X.snabb){
+    const film = D.kvallensPremiar(), tre = s.niva >= 9;
+    A.ko('belon', { rubrik: L(['Premiere now!', 'Premiär nu!']), ik: 'premiar', knapp: L(['To the red carpet', 'Till röda mattan']), fn: () => A.visaLobby(),
+      text: tre ? L(['Tonight: {0}. Triple stars until 21!', 'I kväll: {0}. Tredubbla stjärnor till kl. 21!'], L(film.namn)) : L(['Tonight: {0}. Double stars until 21!', 'I kväll: {0}. Dubbla stjärnor till kl. 21!'], L(film.namn)) });
+    if(X.ko.some(k => k.typ === 'belon' && k.data.ik === 'premiar')){ s.premVisad = VA.idag(); A.hStat('premiar_visad'); A.spara(); }
+  }
+}
+function premiarMark(lista, K){
+  if(premA <= 0) return; const { sx, sy } = K, LR = VA.lobbyRader(), u = premA * premA * (3 - 2 * premA);
+  // mattan rullas ut (om biografen inte redan har den röda mattan)
+  if(!K.guldmatta()){ const c = G.gata(DORR, 1), x = sx(DORR) - 20, y = sy(LR) + 16, h = r2(76 * u);
+    g.save(); g.beginPath(); g.rect(x, y, 76, h); g.clip(); rit(c, sx(0), sy(LR)); g.restore();
+    if(u < 1){ rekt(x + 16, y + h - 4, 40, 8, C.sammetD); rekt(x + 16, y + h - 4, 40, 2, C.sammetL); rekt(x + 16, y + h + 2, 40, 2, C.guldD); } }   // rullen längst fram
+  if(u < 0.5) return;
+  const a = (u - 0.5) * 2;
+  for(const [n, dx] of [[0, -2.75], [1, 3.05]]){ const b = G.sak('stralkastare', 1, 1), wx = DORR + dx, wy = LR + 0.75;
+    lista.push([wy + 1, () => { g.globalAlpha = a; rit(b.c, sx(wx) - b.ox * 2, sy(wy) - b.oy * 2); g.globalAlpha = 1; }]); }
+  FANS.forEach(([dx, dy, dir, foto], n) => { const wx = DORR + 0.5 + dx, wy = LR + dy;
+    lista.push([wy, () => { g.globalAlpha = a; K.figur(FANLOOK[n], wx, wy, dir, 0, false, { jubel: !foto && Math.floor(X.t * 1.3 + n * 1.7) % 4 === 0 }); g.globalAlpha = 1; }]); });
+}
+function premiarLjus(K){
+  if(premA <= 0.5) return; const { sx, sy } = K, LR = VA.lobbyRader(), a = (premA - 0.5) * 2;
+  // strålkastarnas ljus sveper över fasaden: en kägla i fyra punkter höga skivor
+  for(const [n, dx] of [[0, -2.75], [1, 3.05]]){ const x0 = sx(DORR + dx + 0.5), y0 = sy(LR + 0.75) - 22, lut = Math.tan(Math.sin(X.t * 0.9 + n * 2.4) * 0.45 + (n ? -0.25 : 0.25));
+    for(let k = 0; k < 34; k++){ const w = r2(8 + k * 1.6); rekt(x0 + lut * k * 4 - w / 2, y0 - k * 4, w, 4, `rgba(255,248,236,${0.12 * a})`); } }
+  // fotoblixtar: en blixt i taget hos fotograferna, med ett kort sken
+  const tur = Math.floor(X.t / 0.55), fas = X.t / 0.55 - tur, foto = FANS.filter(f => f[3]), f = foto[(tur * 7 + (tur >> 2)) % foto.length];
+  if(fas < 0.22 && (tur * 13) % 5 !== 0){ const x = sx(DORR + 0.5 + f[0] + (f[2] === 2 ? 0.3 : -0.3)), y = sy(LR + f[1]) - 30;
+    if(fas < 0.1) rekt(x - 12, y - 12, 24, 24, 'rgba(255,248,236,.5)'); rit(G.glimt(), x - 7, y - 7); }
+}
+
 // ---------- det som ligger över publiken ----------
 let uteT = 0, uteN = 0, uteSyns = false;
 export function efter(K){
   const { sx, sy } = K, LR = VA.lobbyRader();
+  premiarLjus(K);
   // bubblan vid dörren: så många har biljett till nästa visning och väntar ute på gatan
   const syns = R.uteN > 0; if(syns !== uteSyns){ uteSyns = syns; uteT = X.t; } if(syns) uteN = R.uteN;
   const a = Math.max(0, Math.min(1, (X.t - uteT) / 0.2)), alfa = syns ? a : 1 - a;   // K16: tonar in och ut

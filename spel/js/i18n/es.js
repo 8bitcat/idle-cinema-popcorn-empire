@@ -328,4 +328,7 @@ export default {
   "On": "Sí",
   "Off": "No",
   "+{0} waiting outside": "+{0} esperan fuera",
+  "To the red carpet": "A la alfombra roja",
+  "Tonight: {0}. Double stars until 21!": "Esta noche: {0}. ¡Estrellas dobles hasta las 21!",
+  "Tonight: {0}. Triple stars until 21!": "Esta noche: {0}. ¡Estrellas triples hasta las 21!",
 };

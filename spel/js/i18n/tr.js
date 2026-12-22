@@ -328,4 +328,7 @@ export default {
   "The popcorn is getting cold! Your audience misses you.": "Mısırlar soğuyor! Seyircilerin seni özledi.",
   "A week without a film? The projector is warm and the seats are waiting.": "Filmsiz bir hafta mı? Projektör sıcak, koltuklar bekliyor.",
   "+{0} waiting outside": "+{0} dışarıda bekliyor",
+  "To the red carpet": "Kırmızı halıya",
+  "Tonight: {0}. Double stars until 21!": "Bu akşam: {0}. Saat 21'e kadar çift yıldız!",
+  "Tonight: {0}. Triple stars until 21!": "Bu akşam: {0}. Saat 21'e kadar üç kat yıldız!",
 };

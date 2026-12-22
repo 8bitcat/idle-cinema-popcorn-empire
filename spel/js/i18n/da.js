@@ -328,4 +328,7 @@ export default {
   "From corner cinema to premiere palace": "Fra kvartersbio til premierepalads",
   "Collect film posters": "Saml filmplakater",
   "+{0} waiting outside": "+{0} venter udenfor",
+  "To the red carpet": "Til den røde løber",
+  "Tonight: {0}. Double stars until 21!": "I aften: {0}. Dobbelte stjerner til kl. 21!",
+  "Tonight: {0}. Triple stars until 21!": "I aften: {0}. Tredobbelte stjerner til kl. 21!",
 };
