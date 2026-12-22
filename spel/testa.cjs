@@ -94,6 +94,8 @@ async function kor(b, port, W, H, tot){
   await oppna('affisch', { film: 'stum1' }); await stang();
   await oppna('guldduk', { genre: 'stum' }); await stang();
   await oppna('tack', { k: 'dubbelkassa' }); await stang();
+  await oppna('recension', { vt: 'kritik', namn: 'Vera Lind', nyckel: 'bra', stj: 120 }, 'recension-bra'); await stang();   // s4
+  await oppna('recension', { vt: 'stjarna', namn: 'Ruby Sterling', nyckel: 'bada', stj: 12 }, 'recension-bada'); await stang();
   const u = await p.evaluate(() => window.SPEL.S().saker.find(s => /popcorn/.test(s.id))?.u); if(u != null){ await oppna('sak', { u }); await stang(); }
   // andra passet: dekorfliken visar Röda mattan-erbjudandet en gång
   await p.reload(); await p.waitForFunction(() => window.SPEL, null, { timeout: 60000 }); await p.waitForTimeout(900); await bild('andra-passet-start'); await stang(); await p.waitForTimeout(300); await stang();

@@ -243,6 +243,7 @@ function ritaVarld(){
   for(const a of R.folk){ if(a.ute || sy(a.y) < topY || sy(a.y) > botY + 40) continue;
     if(a.lage === 'sitter') lista.push([a.y, () => ritaFigur(a.look, a.x, a.y, 1, 0, false, { utanSkugga: 1, jubel: a.jubel > 0, lyft: a.hopp > 0 ? Math.round(Math.sin(a.hopp * Math.PI) * 4) * 2 : 0 })]);
     else { const sitt = VA.sitter(a); lista.push([a.y + (sitt ? 0.1 : 0), () => ritaFigur(a.look, a.x, a.y, sitt ? a.sdir : a.dir, a.gt, a.gar, { bar: a.bar, sitt })]); } }
+  for(const a of R.folk) if(a.vip && !a.ute) lista.push([a.y + (a.lage !== 'sitter' && VA.sitter(a) ? 0.1 : 0) + 0.001, () => IN.vipPynt(a, KX)]);   // s4: stjärngästens hatt, glasögon och stjärna
   // personalen
   const st = R.stadare; if(st && VA.pers('stad')) lista.push([st.y, () => { ritaFigur(PERS[0], st.x, st.y, st.lage === 'stadar' ? (Math.floor(st.gt / 3) & 1 ? 2 : 3) : st.dir, st.gt, st.gar || st.lage === 'stadar', { pers: 1 }); rit(G.ikon('kvast'), sx(st.x) + 2, sy(st.y) - 34); }]);
   if(VA.pers('vakt')) lista.push([0.8, () => ritaFigur(PERS[1], 9.5, 0.8, 0, 0, false, { pers: 1 })]);

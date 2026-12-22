@@ -31,7 +31,7 @@ export const R = { folk: [], rum: [], sal: [], koer: new Map(), disk: new Map(),
 // spel.js hänger på ljud, flygande mynt och rutor här
 export const UT = { delmal(){}, ljud(){}, mynt(){}, stj(){}, prat(){}, affisch(){}, guldduk(){}, niva(){}, full(){}, damm(){}, glimt(){}, filmstart(){}, filmslut(){}, salt(){}, fullsatt(){} };
 // spår C1: innehall.js hänger på det nya innehållet här (salongsuppgraderingar m.m.)
-export const KROK = { salStj: () => 1, hand(){}, bot(){} };
+export const KROK = { salStj: () => 1, hand(){}, vill(){}, slut(){}, steg(){}, bot(){} };
 
 // ---------- mått ----------
 export const lobbyRader = () => 6 + (S.vanthall ? 2 : 0);
@@ -192,12 +192,12 @@ function ga(g, dt, fart){
 }
 const gangfart = () => GANGFART * (1 + 0.08 * pers('vakt')) * (R.premiar ? 1.15 : 1);
 function kortastKo(){ let b = null; for(const q of R.koer.values()) if(q.folk.length < q.slots.length && (!b || q.folk.length < b.folk.length)) b = q; return b; }
-function slappIn(naraDorren){
-  const q = kortastKo(); if(!q) return false;
+export function slappIn(naraDorren){   // → gästen (spår C1: stjärngästerna släpps in här)
+  const q = kortastKo(); if(!q) return null;
   const LR = lobbyRader(), hoger = Math.random() < 0.5, g = nyGast(naraDorren ? DORR + 0.5 + (Math.random() * 2 - 1) : (hoger ? 12.8 : -0.8), LR + 1.7 + (naraDorren ? Math.random() : 0));
   const idx = q.folk.length; q.folk.push(g); g.ko = q.s.u;
   g.vag = idx >= q.inne ? [q.slots[idx]] : [[DORR + 0.5, LR + 1.6], ...q.slots.slice(idx, q.inne).reverse()];
-  R.folk.push(g); return true;
+  R.folk.push(g); return g;
 }
 const sittande = (i) => R.sal[i].plats.reduce((a, r) => a + r.filter(g => g && g.lage === 'sitter').length, 0);
 function ledigPlats(i){ const r = R.sal[i], l = []; for(let a = 0; a < S.sal[i].rader; a++) for(let b = 0; b < PLATSER; b++) if(!r.plats[a][b]) l.push([a, b]); return l.length ? l[Math.random() * l.length | 0] : null; }
@@ -227,6 +227,7 @@ export function saljBiljett(q, manuell){
   g.vill = []; const sorter = {};
   for(const s of S.saker){ const d = SAKER[s.id]; if(d.typ !== 'disk' || !d.sal || s.trasig) continue; const sort = s.id === 'guldpop' ? 'popcorn' : s.id; const k = R.disk.get(s.u); if(!k || k.q.length >= 3) continue; if(!sorter[sort] || k.q.length < R.disk.get(sorter[sort].u).q.length || s.id === 'guldpop') sorter[sort] = s; }
   for(const s of Object.values(sorter)) if(Math.random() < SAKER[s.id].andel && g.vill.length < 2) g.vill.push(s.u);
+  KROK.vill(g);
   vidare(g); return 'ok';
 }
 function vidare(g){
@@ -270,7 +271,7 @@ function slutaFilm(i){
   const r = R.sal[i], s = S.sal[i], rum = salRum(i), film = r.film; let n = 0, full = true;
   for(let a = 0; a < s.rader; a++) for(let b = 0; b < PLATSER; b++){ const g = r.plats[a][b]; if(g && g.lage === 'sitter'){ n++; gaUt(g, (s.rader - 1 - a) * 0.5 + Math.abs(b - 0) * 0.12); } else full = false; }
   const stj = n * DUKSTJ[s.duk] * stjMult() * (s.smuts ? 0.6 : 1) * KROK.salStj(i);
-  geStj(Math.max(1, stj), 5.5, rum.y0 - 1);
+  geStj(Math.max(1, stj), 5.5, rum.y0 - 1); KROK.slut(i, r, s);
   s.dricks += Math.round(r.int * 0.15) + 1; s.smuts = Math.min(3, s.smuts + 1); r.int = 0; S.visningar++;
   S.filmer[film.id] = (S.filmer[film.id] | 0) + 1;
   if(!S.affischer[film.id] && S.filmer[film.id] >= film.krav){ S.affischer[film.id] = 1; UT.affisch(film);
@@ -355,7 +356,7 @@ export function steg(dt){
   // rummen som tjänar själva
   for(const typ of S.rum){ const d = RUM[typ]; if(!d || !d.ink) continue; const per = d.ink * NIVAMULT[S.niva] * (turbo() ? 2 : 1); R.pott[typ] = (R.pott[typ] || 0) + per * dt;
     if(R.pott[typ] >= per * 20){ const rum = R.rum.find(r => r.typ === typ); tjana(R.pott[typ], 3 + Math.random() * 5, rum.y0 + 2, true); R.pott[typ] = 0; } }
-  delKoll();
+  delKoll(); KROK.steg(dt);
   // intäkten per sekund (för kassaskåpet)
   R.inkT += dt; if(R.inkT >= 10){ const takt = R.inkAcc / R.inkT; S.ips = S.ips ? S.ips * 0.75 + takt * 0.25 : takt;
     const taktB = R.inkAccB / R.inkT; S.ipsB = S.ipsB != null ? S.ipsB * 0.75 + taktB * 0.25 : taktB; R.inkAcc = 0; R.inkAccB = 0; R.inkT = 0; }   // p2: biljetternas del av intäkten

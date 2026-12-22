@@ -22,11 +22,11 @@ const mjuk = (u) => { u = Math.max(0, Math.min(1, u)); return u * u * (3 - 2 * u
 // från varje gäst i just den salongen. Priserna går från tusental till miljarder, så att mynten alltid har något att
 // spara till, även efter Premiärpalatset.
 export const UPPG = [
-  { id: 'stolar', niva: 1, stj: 5, namn: ['Plush seats', 'Mjuka stolar'] },
-  { id: 'ljud', niva: 2, stj: 7, namn: ['Surround sound', 'Bättre ljud'] },
-  { id: '3d', niva: 4, stj: 9, namn: ['3D glasses', '3D-glasögon'] },
-  { id: 'tak', niva: 6, stj: 11, namn: ['Starry ceiling', 'Stjärntak'] },
-  { id: 'rida', niva: 8, stj: 14, namn: ['Golden curtains', 'Guldridå'] },
+  { id: 'stolar', niva: 1, stj: 3, namn: ['Plush seats', 'Mjuka stolar'] },
+  { id: 'ljud', niva: 2, stj: 5, namn: ['Surround sound', 'Bättre ljud'] },
+  { id: '3d', niva: 4, stj: 6, namn: ['3D glasses', '3D-glasögon'] },
+  { id: 'tak', niva: 6, stj: 8, namn: ['Starry ceiling', 'Stjärntak'] },
+  { id: 'rida', niva: 8, stj: 10, namn: ['Golden curtains', 'Guldridå'] },
 ];
 const UBAS = [4000, 150000, 5e6, 8e7, 1.2e9], USAL = [1, 1.5, 2.5, 4, 6];
 export const uppNiva = (i) => (S().sal[i] && S().sal[i].upp) | 0;
@@ -130,7 +130,7 @@ function nya(dag, fro){
   const r = window.ARK.rng(strHash(fro)), pool = Object.keys(UTYP).filter(k => !UTYP[k].finns || UTYP[k].finns()), l = [];
   while(l.length < 3 && pool.length){ const k = pool.splice(Math.floor(r() * pool.length), 1)[0]; l.push({ typ: k, mal: UTYP[k].mal(), nu: 0, tagen: 0 }); }
   const n = S().niva, nv = D.NIVAER, span = n + 1 < nv.length ? nv[n + 1].stj - nv[n].stj : 20000;
-  return { dag, l, stj: Math.max(5, Math.round(span * 0.03 / 5) * 5), bonus: 0 };
+  return { dag, l, stj: Math.max(5, Math.round(span * 0.02 / 5) * 5), bonus: 0 };
 }
 export function uppd(){ const s = S(), d = VA.idag(); if(!s.uppd || s.uppd.dag !== d) s.uppd = nya(d, d); return s.uppd; }
 let simDag = 0;
@@ -194,3 +194,85 @@ export const RUTOR = {
     } },
 };
 window.SPEL_IN = { nyDag, uppd, ta };
+
+// ======================= s4: stjärngäster och kritiker =======================
+// Då och då (var 5:e–9:e minut i spelet, från nivå 2) kommer en filmkritiker eller en filmstjärna. De köar och köper
+// biljett som alla andra, men vill alltid ha popcorn. Är salongen städad och har de fått sina popcorn när filmen tar
+// slut blir det en stor stjärnbonus och en fin recension. Annars en liten bonus och en recension som säger vad som fattades.
+const VIP = {
+  kritik: { look: { hud: 0, har: 4, fris: 0, troja: 5, byxa: 2 }, namn: ['Vera Lind', 'Greta Ray', 'Ingrid Noir', 'Ada Frame'], roll: ['film critic', 'filmkritiker'], tidning: ['The Evening Reel', 'Kvällsrullen'],
+    kom: ['A film critic is here! Tidy the screen and have the popcorn ready.', 'En filmkritiker har kommit! Städa salongen och ha popcornen redo.'],
+    bra: ['Spotless seats, fresh popcorn and a film that sparkles.', 'Skinande rena stolar, färska popcorn och en film som gnistrar.'] },
+  stjarna: { look: { hud: 2, har: 2, fris: 1, troja: 7, byxa: 0 }, namn: ['Lola Glitter', 'Mona Starr', 'Stella Velvet', 'Ruby Sterling'], roll: ['film star', 'filmstjärna'], tidning: ['Star Weekly', 'Stjärnveckan'],
+    kom: ['A film star is here! Tidy the screen and have the popcorn ready.', 'En filmstjärna har kommit! Städa salongen och ha popcornen redo.'],
+    bra: ['I felt like the guest of honour. I will be back!', 'Jag kände mig som hedersgäst. Jag kommer tillbaka!'] },
+};
+const OMDOME = {
+  smuts: [2, ['Popcorn on the floor from the last showing.', 'Popcorn på golvet från förra visningen.']],
+  utan: [3, ['A film without popcorn? I missed it the whole time.', 'Film utan popcorn? Jag saknade det hela tiden.']],
+  bada: [1, ['Messy seats and no popcorn. What a pity.', 'Stökiga stolar och inga popcorn. Synd.']],
+};
+let vipT = 150 + Math.random() * 60;
+KROK.steg = (dt) => {
+  const s = S(); if(!s.guide.klar || s.niva < 1 || R.folk.some(g => g.vip)) return;
+  vipT -= dt; if(vipT > 0) return;
+  const g = VA.slappIn(true); if(!g){ vipT = 8; return; }
+  vipT = 300 + Math.random() * 240; const typ = Math.random() < 0.5 ? 'kritik' : 'stjarna', d = VIP[typ];
+  g.vip = { typ, namn: d.namn[Math.random() * d.namn.length | 0] }; g.look = d.look;
+  if(!X.snabb){ A.toast?.(L(d.kom)); A.ljud?.('pling'); }
+};
+// stjärngästen vill alltid ha popcorn, och ställer sig i popcornkön även om den är lång
+KROK.vill = (g) => {
+  if(!g.vip) return; const s = VA.S.saker.filter(a => (a.id === 'popcorn' || a.id === 'guldpop') && !a.trasig).sort((a, b) => (b.id === 'guldpop') - (a.id === 'guldpop'))[0];
+  if(s && R.disk.get(s.u)) g.vill = [s.u, ...g.vill.filter(u => { const a = VA.S.saker.find(b => b.u === u); return a && a.id !== 'popcorn' && a.id !== 'guldpop'; })].slice(0, 2);
+};
+// när filmen är slut: hur var besöket?
+KROK.slut = (i, r, s) => {
+  for(const rad of r.plats) for(const g of rad){ if(!g || !g.vip || g.lage !== 'ut' || g.vip.klar) continue; g.vip.klar = 1;
+    const ren = !s.smuts, pop = !!g.bar, nyckel = ren && pop ? 'bra' : !ren && !pop ? 'bada' : !ren ? 'smuts' : 'utan';
+    const bas = VA.platser(i) * D.DUKSTJ[s.duk] * VA.stjMult() * uppStj(i), n = Math.max(5, Math.round(bas * (nyckel === 'bra' ? 3 : nyckel === 'bada' ? 0.5 : 1)));
+    const rum = VA.salRum(i); VA.geStj(n, 5.5, rum.y0 + 1); R.vipN = (R.vipN | 0) + 1;
+    A.hStat?.('vip', { plats: g.vip.typ + '_' + nyckel, niva: S().niva + 1, stj: n });
+    if(!X.snabb) A.ko?.('recension', { vt: g.vip.typ, namn: g.vip.namn, nyckel, stj: n }); }
+};
+// ---------- så ser de ut: en vanlig figur med hatt, glasögon och block (kritikern) eller solglasögon och boa (stjärnan)
+// Pyntet ritas ovanpå figuren med samma mått (16×24 bildpunkter, huvudet överst) och följer hur figuren står.
+function pynt(typ, dir, y0, yb){ return minns('vip:' + typ + dir + ':' + y0 + ':' + yb, () => { const P = Pix(16, 24), M = F.mork[2];
+  if(typ === 'kritik'){
+    P.rect(4, y0 - 1, 8, 2, F.petrol[3]); P.rect(5, y0 - 2, 6, 1, F.petrol[2]); P.px(8, y0 - 3, F.petrol[3]); P.px(5, y0 - 2, F.petrol[1]);   // baskern
+    if(dir === 0){ P.px(5, y0 + 4, M); P.px(7, y0 + 4, M); P.px(8, y0 + 4, M); P.px(10, y0 + 4, M); P.px(6, y0 + 3, M); P.px(9, y0 + 3, M); }   // runda glasögon
+    else if(dir === 2){ P.px(9, y0 + 3, M); P.px(11, y0 + 4, M); P.px(9, y0 + 5, M); }
+    if(dir !== 1){ const x = dir === 2 ? 9 : 11; P.rect(x, yb + 2, 3, 4, F.gradde[0]); P.rect(x, yb + 2, 3, 1, F.sammet[1]); P.px(x + 1, yb + 4, F.gradde[2]); }   // anteckningsblocket
+  } else {
+    if(dir === 0){ P.rect(5, y0 + 4, 2, 2, M); P.rect(9, y0 + 4, 2, 2, M); P.rect(7, y0 + 4, 2, 1, M); P.px(5, y0 + 4, F.lila[1]); P.px(9, y0 + 4, F.lila[1]); }   // solglasögonen
+    else if(dir === 2){ P.rect(9, y0 + 4, 3, 2, M); P.px(9, y0 + 4, F.lila[1]); }
+    P.rect(4, yb, 8, 1, F.guld[1]); P.rect(4, yb + 1, 2, 1, F.guld[2]); P.rect(10, yb + 1, 2, 1, F.guld[3]); P.px(5, yb, F.guld[0]); P.px(8, yb, F.guld[0]);   // boan i guld
+  }
+  P.kontur(); return P.canvas(); }); }
+// anropas från spel.js direkt efter att figuren ritats (samma ordning i djupet)
+export function vipPynt(a, K){
+  if(!a.vip || a.ute) return;
+  const sitter = a.lage === 'sitter', sitt = !sitter && VA.sitter(a), dir0 = sitter ? 1 : sitt ? a.sdir : a.dir, dir = dir0 === 3 ? 2 : dir0, gar = !sitter && a.gar, f = gar ? Math.floor(a.gt) % 4 : 0;
+  const jubel = sitter && a.jubel > 0, lyft = sitter && a.hopp > 0 ? Math.round(Math.sin(a.hopp * Math.PI) * 4) * 2 : 0;
+  const andas = !gar && !jubel && !lyft && (Math.floor(X.t * 1.6 + a.x * 2.3 + a.y * 1.1) & 3) === 0;
+  const s2 = sitt ? 3 : 0, y0 = 2 + s2 + ((!sitt && (f === 1 || f === 3)) || andas ? 1 : 0) - (jubel ? 1 : 0), yb = y0 + 8;
+  const x = K.sx(a.x) - 16, y = K.sy(a.y) - 44 - lyft; rit(pynt(a.vip.typ, dir, y0, yb), x, y, dir0 === 3);
+  // en guldstjärna svävar över huvudet så att gästen syns i vimlet. Stjärnan har också små glimtar runt sig.
+  const bob = Math.round(Math.sin(X.t * 3 + a.x) * 2) * 2; ikL('stjarna', x + 7, y - 26 + y0 * 2 + bob);
+  if(a.vip.typ === 'stjarna' && (Math.floor(X.t * 3 + a.x) % 3) === 0) rit(G.glimt(), x + (Math.floor(X.t * 3) & 1 ? -4 : 22), y + 6 + y0 * 2);
+}
+
+RUTOR.recension = { h: () => 58 + 290, titel: () => L(['The review is in!', 'Recensionen är här!']),
+  oppnad(m){ A.ljud?.(m.nyckel === 'bra' ? 'fanfar' : 'oj'); if(m.nyckel === 'bra') A.konfetti?.(V.W / 2, V.H * 0.4, 40); },
+  rita(m, x, y, w){
+    const d = VIP[m.vt], bra = m.nyckel === 'bra', betyg = bra ? 5 : OMDOME[m.nyckel][0];
+    papper(x, y, w, 200, { fyll: '#f6ecd6' }); rekt(x + 10, y + 34, w - 20, 2, C.text); rekt(x + 10, y + 38, w - 20, 2, C.text2);
+    text(L(d.tidning), x + w / 2, y + 20, { size: 18, bold: true, align: 'center', farg: C.text, max: w - 20 });
+    for(let k = 0; k < 5; k++) ik(k < betyg ? 'stjarna' : 'stjarnaGra', x + w / 2 - 80 + k * 32, y + 48);
+    stycke('«' + L(bra ? d.bra : OMDOME[m.nyckel][1]) + '»', x + w / 2, y + 112, w - 28, { size: 14, bold: true, align: 'center', mitt: true, maxRader: 3, lh: 17 });
+    text('– ' + m.namn + ', ' + L(d.roll), x + w / 2, y + 152, { size: 12, align: 'center', farg: C.text2, max: w - 20 });
+    if(!bra) stycke(L(['Next time: tidy the screen and keep the popcorn machine running.', 'Nästa gång: städa salongen och se till att popcornmaskinen går.']), x + w / 2, y + 180, w - 24, { size: 11, align: 'center', mitt: true, farg: C.sammet, maxRader: 2, lh: 13 });
+    textIk([L(['Bonus: {0}', 'Bonus: {0}'], '+' + fmt(m.stj)), { ik: 'stjarna' }], x + w / 2, y + 220, { size: 16, bold: true, farg: C.guldL, align: 'center' });
+    knapp('belonOk', x + r2(w / 2) - 100, y + 240, 200, 48, L(['Continue', 'Fortsätt']), () => A.stang(), { farg: 'gron', size: 15 });
+  } };
+window.SPEL_IN.vip = (typ = 'kritik') => { vipT = 0; KROK.steg(0); const g = R.folk.find(a => a.vip); if(g){ g.vip.typ = typ; g.look = VIP[typ].look; } return !!g; };
