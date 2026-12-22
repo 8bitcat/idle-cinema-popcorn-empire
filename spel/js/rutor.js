@@ -14,7 +14,7 @@ import { g, V, C, r2, fmt, text, textIk, textBredd, stycke, rader, rekt, rit, ik
 const S = () => VA.S;
 const nivaNamn = (n) => L(['Level {0}', 'Nivå {0}'], n + 1) + ' · ' + L(D.NIVAER[n].namn);
 const kvarTill = (n) => Math.max(0, D.NIVAER[n].stj - S().stj);
-const tidLang = (sek) => { const h = Math.floor(sek / 3600), m = Math.floor(sek % 3600 / 60); return h > 0 ? L(['{0} h {1} min', '{0} h {1} min'], h, m) : L(['{0} min', '{0} min'], Math.max(1, m)); };
+export const tidLang = (sek) => { const h = Math.floor(sek / 3600), m = Math.floor(sek % 3600 / 60); return h > 0 ? L(['{0} h {1} min', '{0} h {1} min'], h, m) : L(['{0} min', '{0} min'], Math.max(1, m)); };
 
 // en lista som går att dra i. Tonas ut nertill och säger hur många rader som är kvar.
 function lista(m, x, y, w, h, radH, n, ritaRad){
@@ -50,8 +50,8 @@ function byggRader(flik){
     for(let i = 0; i < s.sal.length; i++){ const ss = s.sal[i], namn = L(['Screen {0}', 'Salong {0}'], i + 1);
       if(ss.rader < D.MAXRADER) ut.push({ pris: D.radPris(i, ss.rader), ik: 'stol', namn: namn + ': ' + L(['seat row {0}', 'stolsrad {0}'], ss.rader + 1), text: L(['+6 seats. More guests at every showing.', '+6 platser. Fler i publiken på varje visning.']), id: 'kop-rad-' + i, kop: () => VA.kopRad(i), efter: () => { if(guide){ A.stang(); A.visaRum(VA.salRum(i)); } } });
       if(ss.duk < D.MAXDUK) ut.push({ pris: D.dukPris(i, ss.duk), ik: 'duk', namn: namn + ': ' + L(D.DUKNAMN[ss.duk + 1]), text: L(['Tickets ×{0} and more stars.', 'Biljetterna ×{0} och fler stjärnor.'], (D.DUKMULT[ss.duk + 1] / D.DUKMULT[ss.duk]).toFixed(1).replace('.', LANG === 'en' ? '.' : ',')), id: 'kop-duk-' + i, kop: () => VA.kopDuk(i) }); }
-    const ns = VA.nastaSalong(); if(ns) ut.push({ pris: ns.pris, las: s.niva < ns.niva ? ns.niva : null, ik: 'rum', namn: L(['Screen {0}', 'Salong {0}'], ns.i + 1), text: L(['A new screen room with 12 seats.', 'En ny salong med 12 platser.']), id: 'kop-sal', kop: () => VA.kopSalong(), efter: (r) => A.avtack(r.rum) });
-    for(const [typ, d] of Object.entries(D.RUM)) if(!VA.harRum(typ)) ut.push({ pris: d.pris, las: s.niva < d.niva ? d.niva : null, ik: d.ikon, namn: L(d.namn), text: L(d.text), id: 'kop-rum-' + typ, kop: () => VA.kopRum(typ), efter: (r) => A.avtack(r.rum) });
+    const ns = VA.nastaSalong(); if(ns) ut.push({ pris: ns.pris, las: s.niva < ns.niva ? ns.niva : null, ik: 'rum', namn: L(['Screen {0}', 'Salong {0}'], ns.i + 1), text: L(['A new screen room with 12 seats.', 'En ny salong med 12 platser.']), id: 'kop-sal', ny: 2, kop: () => VA.kopSalong(), efter: (r) => A.avtack(r.rum) });
+    for(const [typ, d] of Object.entries(D.RUM)) if(!VA.harRum(typ)) ut.push({ pris: d.pris, las: s.niva < d.niva ? d.niva : null, ik: d.ikon, namn: L(d.namn), text: L(d.text), id: 'kop-rum-' + typ, ny: 2, kop: () => VA.kopRum(typ), efter: (r) => A.avtack(r.rum) });
   } else if(flik === 'disk'){
     for(const [id, d] of Object.entries(D.SAKER)){ if(d.typ !== 'disk') continue; const egna = s.saker.filter(a => a.id === id);
       for(const a of egna){ if(a.trasig){ ut.push({ pris: -1, ik: d.ikon, namn: L(d.namn), text: L(['Broken. Tap it in the lobby to fix it.', 'Trasig. Tryck på den i lobbyn så lagas den.']) }); continue; }
@@ -59,7 +59,7 @@ function byggRader(flik){
       const k = VA.sakKostar(id);
       if(d.kop){ if(k.gratis) ut.push({ pris: 0, ik: d.ikon, namn: L(d.namn), text: L(d.text), id: 'ny-' + id, stall: id }); continue; }
       if(s.niva < d.niva) ut.push({ pris: d.pris, las: d.niva, ik: d.ikon, namn: L(d.namn), text: L(d.text) });
-      else if(egna.length < d.max(s.niva)) ut.push({ pris: k.pris, ik: d.ikon, namn: L(d.namn), text: L(d.text), id: 'ny-' + id, stall: id });
+      else if(egna.length < d.max(s.niva)) ut.push({ pris: k.pris, ik: d.ikon, namn: L(d.namn), text: L(d.text), id: 'ny-' + id, stall: id, ny: 1 });
     }
   } else {
     for(const [id, d] of Object.entries(D.SAKER)){ if(d.typ !== 'dekor') continue; const k = VA.sakKostar(id), n = VA.antal(id), txt = L(['+{0} charm · {1}/{2}', '+{0} trivsel · {1}/{2}'], d.triv, n, d.kop ? Math.max(1, VA.sakMax(id)) : D.MAXDEKOR);
@@ -71,6 +71,21 @@ function byggRader(flik){
   }
   return ut.sort((a, b) => (b.forst | 0) - (a.forst | 0) || (a.las != null) - (b.las != null) || (a.las ?? 0) - (b.las ?? 0) || a.pris - b.pris);
 }
+// ---------- vad går att bygga nu? (målradens «Nästa», nivårutan, kassaskåpet och butikens «räcker till») ----------
+// allt upplåst som kostar mynt, utom dekor: nya rum först (ny: 2), sedan nya diskar och ny personal (1), sist uppgraderingarna
+export function byggVal(){
+  const s = S(), ut = [];
+  for(const flik of ['rum', 'disk']) for(const r of byggRader(flik)){ if(r.las != null || !(r.pris > 0) || !(r.kop || r.stall)) continue; ut.push({ namn: r.namn, pris: r.pris, ruta: 'bygg', flik, ny: r.ny | 0 }); }
+  for(const [id, d] of Object.entries(D.PERSONAL)){ const n = VA.pers(id), pris = VA.anstPris(id); if(s.niva < d.niva || n >= d.max || !(pris > 0)) continue; ut.push({ namn: L(d.namn), pris, ruta: 'folk', ny: n ? 0 : 1, pers: 1 }); }
+  return ut.sort((a, b) => b.ny - a.ny || a.pris - b.pris);
+}
+// nästa steg: det finaste nya som pengarna räcker till, annars det billigaste att spara till ({ rad: false })
+export function nastaSteg(){
+  const l = byggVal(); if(!l.length) return null;
+  const rad = l.find(a => VA.har(a.pris)); if(rad) return { ...rad, rad: true };
+  return { ...l.reduce((a, b) => b.pris < a.pris ? b : a), rad: false };
+}
+export const oppnaSteg = (v) => A.oppna(v.ruta, v.ruta === 'bygg' ? { flik: v.flik } : {});
 const sakBild = (id) => { const d = D.SAKER[id], b = G.sak(id, d.w, d.h, 1, 0).c; return b.height <= 24 && b.width <= 20 ? b : null; };
 function byggRad(r, x, y, w){
   if(r.las != null){ rad(x, y, w, { h: 64, las: true, ik: 'las', namn: r.namn, text: lasText(r.las) }); yta('las-' + r.namn, x, y, w, 60, () => A.oppna('mal')); return; }   // K11: det låsta leder till vägen dit

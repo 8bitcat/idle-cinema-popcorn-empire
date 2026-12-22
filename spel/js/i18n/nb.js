@@ -26,7 +26,6 @@ export default {
   "Level {0}/10": "Nivå {0}/10",
   "to {0}": "til {0}",
   "The Premiere Palace is yours! Collect every poster.": "Premierepalasset er ditt! Samle alle plakatene.",
-  "PREMIERE NOW: {0} · double stars until 21": "PREMIERE NÅ: {0} · doble stjerner til kl. 21",
   "Tonight's premiere at 18: {0}": "Kveldens premiere kl. 18: {0}",
   "Next premiere tomorrow at 18": "Neste premiere i morgen kl. 18",
   "Build": "Bygg",
@@ -326,5 +325,12 @@ export default {
   "Roll the film – the crowd goes wild": "Rull filmen – publikum jubler",
   "Build your cinema room by room": "Bygg kinoen rom for rom",
   "From corner cinema to premiere palace": "Fra nabolagskino til premierepalass",
-  "Collect film posters": "Samle filmplakater"
+  "Collect film posters": "Samle filmplakater",
+  "Next: hire {0}": "Neste: ansett {0}",
+  "Next: build {0}": "Neste: bygg {0}",
+  "Next: {0}": "Neste: {0}",
+  "Save up for {0}": "Spar til: {0}",
+  "PREMIERE NOW: {0}": "PREMIERE NÅ: {0}",
+  "{0} left": "{0} igjen",
+  "in {0}": "om {0}",
 };
