@@ -331,4 +331,5 @@ export default {
   "To the red carpet": "Ke karpet merah",
   "Tonight: {0}. Double stars until 21!": "Malam ini: {0}. Bintang ganda sampai pukul 21!",
   "Tonight: {0}. Triple stars until 21!": "Malam ini: {0}. Bintang tiga kali lipat sampai pukul 21!",
+  "Full house!": "Penuh!",
 };

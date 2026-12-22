@@ -60,7 +60,20 @@ export function morker(rum, K){
       for(let k = 0; k < n; k++){ const u = 1 - k / n, w = r2(10 + (d.w * 2 - 10) * u); rekt(px - w / 2, py + 2 - (n - k) * 4 + 4, w, 4, rgba(0xfff8ec, a)); if((k & 3) === (Math.floor(X.t * 8) & 3)) rekt(px - w / 2, py + 2 - (n - k) * 4 + 4, w, 2, rgba(0xfff8ec, a * 0.6)); } }
   }
   rit(G.projektor(film && r.t >= NEDR), px - 18, py);
-  avtackning(rum, K);
+  avtackning(rum, K); fullsatt(rum, K);
+}
+// «Fullsatt!» (a9): en ljusskylt tänds mitt i salongen när sista platsen fylls, och sitter sedan kvar som en liten
+// skylt under namnraden tills visningen är slut
+function fullsatt(rum, K){
+  const i = rum.i, r = R.sal[i]; if(r.fullV !== r.visning || r.fullT == null) return;
+  const u = R.t - r.fullT, stor = u < 2.2, s = L(['Full house!', 'Fullsatt!']), size = stor ? 18 : 11;
+  const w = r2(Math.min(stor ? 220 : 110, textBredd(s, size, true) + (stor ? 44 : 22))), h = stor ? 44 : 22;
+  const x = r2(stor ? K.sx(5.5) - w / 2 : K.sx(10) - w - 4), y = r2(stor ? K.sy(rum.y0 + 2.6) - Math.min(1, u / 0.15) * 8 : K.sy(rum.y0) + 30);
+  g.globalAlpha = u < 0.45 ? (Math.floor(u * 16) & 1 ? 1 : 0.45) * Math.min(1, u / 0.1) : stor ? Math.min(1, (2.2 - u) / 0.2 + 0.001) : Math.min(1, (u - 2.2) / 0.2);   // lysröret tänds med ett par blinkningar
+  rekt(x + 2, y, w - 4, h, C.mork); rekt(x, y + 2, w, h - 4, C.mork); rekt(x + 2, y + 2, w - 4, h - 4, C.guldD); rekt(x + 2, y + 2, w - 4, 2, C.guld); rekt(x + 4, y + 4, w - 8, h - 8, C.sammet); rekt(x + 4, y + 4, w - 8, 2, C.sammetL);
+  const steg = stor ? 12 : 10; for(let bx = x + 6; bx < x + w - 6; bx += steg){ const pa = ((bx / steg | 0) + Math.floor(X.t * 4)) & 1; rekt(bx, y, 4, 2, pa ? C.guldL : C.guldDD); rekt(bx, y + h - 2, 4, 2, pa ? C.guldDD : C.guldL); }
+  text(s, x + w / 2, y + h / 2, { size, bold: true, farg: C.guldL, kant: stor ? C.mork : null, align: 'center', max: w - 14 });
+  g.globalAlpha = 1;
 }
 
 // ---------- ny salong: låset faller, ridån går upp och stolarna fälls ner en rad i taget (a7, K18) ----------

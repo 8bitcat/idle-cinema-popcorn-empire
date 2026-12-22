@@ -331,4 +331,5 @@ export default {
   "To the red carpet": "Kırmızı halıya",
   "Tonight: {0}. Double stars until 21!": "Bu akşam: {0}. Saat 21'e kadar çift yıldız!",
   "Tonight: {0}. Triple stars until 21!": "Bu akşam: {0}. Saat 21'e kadar üç kat yıldız!",
+  "Full house!": "Salon dolu!",
 };

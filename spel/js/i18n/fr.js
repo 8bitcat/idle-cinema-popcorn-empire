@@ -331,4 +331,5 @@ export default {
   "To the red carpet": "Au tapis rouge",
   "Tonight: {0}. Double stars until 21!": "Ce soir : {0}. Étoiles doublées jusqu'à 21 h !",
   "Tonight: {0}. Triple stars until 21!": "Ce soir : {0}. Étoiles triplées jusqu'à 21 h !",
+  "Full house!": "Salle comble !",
 };

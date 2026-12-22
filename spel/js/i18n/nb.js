@@ -331,4 +331,5 @@ export default {
   "To the red carpet": "Til den røde løperen",
   "Tonight: {0}. Double stars until 21!": "I kveld: {0}. Doble stjerner til kl. 21!",
   "Tonight: {0}. Triple stars until 21!": "I kveld: {0}. Tredoble stjerner til kl. 21!",
+  "Full house!": "Fullt hus!",
 };

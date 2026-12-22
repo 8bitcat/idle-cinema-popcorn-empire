@@ -2,6 +2,7 @@
 //   node spel/filmab.mjs film      en visning från start till slut: ridå, nedräkning, sex scener, sken, fullsatt
 //   node spel/filmab.mjs salong    Salong 2 byggs: låset faller, ridån går upp och stolarna fälls ner
 //   node spel/filmab.mjs premiar   klockan går från 17:59 till premiären kl. 18: röd matta, strålkastare, blixtar, ruta
+//   node spel/filmab.mjs fullsatt  sista platsen fylls: skylten «Fullsatt!» tänds och publiken applåderar
 //   node spel/filmab.mjs lobby     kön längs repet, bänkarna och «väntar ute» med två fulla salonger
 // Bildrutorna hamnar i spel/bilder/film/frames/<scen>/ och en bildremsa i spel/bilder/film/<scen>-remsa.jpg.
 import { createRequire } from 'node:module';
@@ -34,6 +35,10 @@ const kam = (rum) => ev((i) => { const SP = window.SPEL, r = i < 0 ? null : SP.V
 if(scen === "film"){
   await ev(() => { const SP = window.SPEL; SP.S().sal[0].rader = 3; SP.S().personal.kassa = 4; SP.VA.layout(); SP.spola(14); SP.X().ko.length = 0; SP.stang(); }); await kam(0);
   for(let i = 0; i < 30 * 40; i++){ const s = await ev(() => { const r = window.SPEL.R().sal[0]; return { lage: r.lage, vis: r.visning, t: r.t }; }); if(s.vis >= 3 && s.lage === 'in' && s.t > 1.5) break; if(s.lage === 'in') await tryck(/^duk-0$/); await shoot(1, 2); }
+} else if(scen === 'fullsatt'){
+  await ev(() => { const SP = window.SPEL; SP.S().personal.kassa = 4; SP.VA.layout(); SP.spola(6); SP.X().ko.length = 0; SP.stang(); }); await kam(0);
+  let full = 0; for(let i = 0; i < 30 * 60 && full < 130; i++){ if(full || await ev(() => { const r = window.SPEL.R().sal[0]; return r.fullV === r.visning && r.fullT != null; })) full++; await shoot(1, full ? 5 : 1000); }
+  console.log('fullsatt efter', n - full, 'bildrutor');
 } else if(scen === 'salong'){
   await ev(() => { const SP = window.SPEL; SP.ge(900, 0, 45); SP.X().fira = null; SP.X().ko.length = 0; }); await shoot(6);
   await ev(() => { window.SPEL.X().fira = null; window.SPEL.X().ko.length = 0; window.SPEL.stang(); }); await tryck(/^flik-bygg$/); await shoot(12); await tryck(/^kop-sal$/); await shoot(150, 2);

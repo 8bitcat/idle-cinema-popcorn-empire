@@ -97,6 +97,7 @@ UT.glimt = (i) => { const rum = VA.salRum(i); for(let n = 0; n < 8; n++) fx({ ty
 UT.salt = (q, manuell) => { q.skak = 0.18; if(manuell) UT.ljud('biljett'); };
 UT.filmstart = () => { UT.ljud('gong'); setTimeout(() => UT.ljud('projektor'), 700); };
 UT.filmslut = (i, n, full) => { if(n >= 6) UT.ljud('jubel'); };
+UT.fullsatt = () => UT.ljud('jubel');
 UT.full = (i) => { if(S().fullSal === 1) hStat('full_salong'); if(S().guide.klar) gladtOgonblick('fullt'); };
 UT.affisch = (film) => { S().nytt.film = 1; A.ko('affisch', { film: film.id }); };
 UT.guldduk = (genre) => { A.ko('guldduk', { genre }); };

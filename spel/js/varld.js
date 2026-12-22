@@ -29,7 +29,7 @@ export const R = { folk: [], rum: [], sal: [], koer: new Map(), disk: new Map(),
   stadare: null, pott: {}, nid: 1, premiar: false, premT: 0,
   sitt: [], vbank: [], rep: [], mjuk: new Set(), block2: new Set(), uteN: 0 };   // bänkplatser, väggbänkar, guldrep, rutor man helst går runt, och hur många som väntar ute
 // spel.js hänger på ljud, flygande mynt och rutor här
-export const UT = { ljud(){}, mynt(){}, stj(){}, prat(){}, affisch(){}, guldduk(){}, niva(){}, full(){}, damm(){}, glimt(){}, filmstart(){}, filmslut(){}, salt(){} };
+export const UT = { ljud(){}, mynt(){}, stj(){}, prat(){}, affisch(){}, guldduk(){}, niva(){}, full(){}, damm(){}, glimt(){}, filmstart(){}, filmslut(){}, salt(){}, fullsatt(){} };
 
 // ---------- mått ----------
 export const lobbyRader = () => 6 + (S.vanthall ? 2 : 0);
@@ -303,7 +303,9 @@ export function steg(dt){
       case 'viddisk': if(g.vag.length && ga(g, dt, fart)) g.dir = 1; break;
       case 'vantar': if(g.ute) break; if(ga(g, dt, fart)){ if(g.utat) g.ute = true; else if(g.sits) g.dir = g.sdir; else { g.t += dt; if(g.t > 3){ g.t = 0; g.dir = Math.random() * 4 | 0; } } } break;
       case 'vantarGa': g.t -= dt; if(g.t <= 0) gaTillPlats(g); break;
-      case 'tillsal': if(ga(g, dt, fart)){ g.lage = 'sitter'; g.dir = 1; const r = R.sal[g.sal]; if(r.tin === 0) r.tin = 0.01; } break;
+      case 'tillsal': if(ga(g, dt, fart)){ g.lage = 'sitter'; g.dir = 1; const r = R.sal[g.sal]; if(r.tin === 0) r.tin = 0.01;
+        // sista platsen fylls: skylten «Fullsatt!» tänds och publiken applåderar (en gång per visning)
+        if(r.fullV !== r.visning && sittande(g.sal) >= platser(g.sal)){ r.fullV = r.visning; r.fullT = R.t; for(const rad of r.plats) for(const a of rad) if(a && a.lage === 'sitter') a.jubel = 0.8 + Math.random() * 0.9; UT.fullsatt(g.sal); } } break;
       case 'ut': if(g.t > 0){ g.t -= dt; break; } if(ga(g, dt, fart * 1.15)) R.folk.splice(n, 1); break;
     }
   }
