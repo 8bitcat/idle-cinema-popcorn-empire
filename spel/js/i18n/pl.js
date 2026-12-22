@@ -404,4 +404,12 @@ export default {
   "Right genre!": "Trafiony gatunek!",
   "Poster collected": "Plakat zdobyty",
   "Poster: {0}": "Plakat: {0}",
+  "Watch a trailer: double it": "Obejrzyj zwiastun: podwój",
+  "Reward: double coins from the safe": "Nagroda: podwójne monety z sejfu",
+  "Watch a trailer: +{0} coins": "Obejrzyj zwiastun: +{0} monet",
+  "Reward: {0} coins": "Nagroda: {0} monet",
+  "Trailer": "Zwiastun",
+  "Coming soon": "Wkrótce",
+  "Thanks for watching!": "Dzięki za obejrzenie!",
+  "Trailers left today: {0}": "Zwiastuny na dziś: {0}",
 };

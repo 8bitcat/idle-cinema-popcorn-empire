@@ -404,4 +404,12 @@ export default {
   "Right genre!": "Genre tepat!",
   "Poster collected": "Poster sudah didapat",
   "Poster: {0}": "Poster: {0}",
+  "Watch a trailer: double it": "Tonton trailer: gandakan",
+  "Reward: double coins from the safe": "Imbalan: koin dari brankas jadi dua kali lipat",
+  "Watch a trailer: +{0} coins": "Tonton trailer: +{0} koin",
+  "Reward: {0} coins": "Imbalan: {0} koin",
+  "Trailer": "Trailer",
+  "Coming soon": "Segera tayang",
+  "Thanks for watching!": "Terima kasih sudah menonton!",
+  "Trailers left today: {0}": "Sisa trailer hari ini: {0}",
 };

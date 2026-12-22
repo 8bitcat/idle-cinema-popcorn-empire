@@ -48,7 +48,7 @@
  "Cancel": "Avbryt",
  "Place here": "Ställ här",
  "Step {0} of {1}": "Steg {0} av {1}",
- "Skip": "Hoppa över",
+ "Skip": "Hoppa ur",
  "Sell tickets and popcorn": "Sälj biljetter och popcorn",
  "Roll the film – the crowd goes wild": "Rulla filmen – publiken jublar",
  "Build your cinema room by room": "Bygg din bio rum för rum",
@@ -403,5 +403,13 @@
  "Shows the film that is closest to a new poster.": "Visar filmen som är närmast en ny affisch.",
  "Right genre!": "Rätt genre!",
  "Poster collected": "Affischen är din",
- "Poster: {0}": "Affisch: {0}"
+ "Poster: {0}": "Affisch: {0}",
+ "Watch a trailer: double it": "Se en trailer: dubbla",
+ "Reward: double coins from the safe": "Belöning: dubbla mynt ur kassaskåpet",
+ "Watch a trailer: +{0} coins": "Se en trailer: +{0} mynt",
+ "Reward: {0} coins": "Belöning: {0} mynt",
+ "Trailer": "Trailer",
+ "Coming soon": "Snart på bio",
+ "Thanks for watching!": "Tack för att du tittade!",
+ "Trailers left today: {0}": "Trailers kvar i dag: {0}"
 }

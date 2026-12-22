@@ -293,7 +293,7 @@ export const RUTOR = {
       else if(spar) knapp('nivaBygg', x + 4, y + h - 56, w - 8, 50, L(['Save up for {0}', 'Spara till {0}'], spar.namn) + ' · ' + fmt(Math.min(S().mynt, spar.pris - 1)) + '/' + fmt(spar.pris), () => A.stang(), { farg: 'guld', size: 14 });
       else knapp('nivaBygg', x + r2(w / 2) - 110, y + h - 56, 220, 50, L(['Continue', 'Fortsätt']), () => A.stang(), { farg: 'gron', size: 16 });
     } },
-  kassaskap: { h: (m) => { const i = skapInfo(m); return 58 + 236 + (i.rt ? 24 : 0) + (i.steg ? 54 : 0) + (S().bilj >= 15 && !m.dubbel ? 52 : 0) + (m.erbj ? 76 : 0); }, titel: () => L(['The safe', 'Kassaskåpet']), kryss: false,
+  kassaskap: { h: (m) => { const i = skapInfo(m); return 58 + 236 + (i.rt ? 24 : 0) + (i.steg ? 54 : 0) + (S().bilj >= 15 && !m.dubbel ? 52 : 0) + IN.trailerH(m, 'kassaskap') + (m.erbj ? 76 : 0); }, titel: () => L(['The safe', 'Kassaskåpet']), kryss: false,
     // p2: raden om Dubbel biljettkassa visas aldrig i guiden eller första passet (K22, K23), och inte för den som äger köpet
     oppnad(m){ m.erbj = m.extra > 0 && !X.forstaPass && S().guide.klar && !VA.kopt('dubbelkassa'); if(m.erbj) A.hStat('erbjudande_visat', { plats: 'kassaskap' }); },
     rita(m, x, y, w, h){
@@ -311,12 +311,13 @@ export const RUTOR = {
       else { knapp('skapTa', x + r2(w / 2) - 110, by, 220, 50, L(['Collect', 'Hämta']), () => ta(), { farg: 'gron', ik: 'mynt', size: 16 }); by += 58; }
       if(S().bilj >= 15 && !m.dubbel) knapp('skapDubbel', x + r2(w / 2) - 110, by, 220, 44, L(['Double it for 15', 'Dubbla för 15']), () => { S().bilj -= 15; m.dubbel = true; A.ljud('kop'); }, { farg: 'petrol', ik: 'biljett', size: 13 });
       if(S().bilj >= 15 && !m.dubbel) by += 52;
+      by = IN.trailerKnapp(m, x, by, w, 'kassaskap');   // p8
       if(m.erbj && !VA.kopt('dubbelkassa')){ const ex = m.extra * (m.dubbel ? 2 : 1); by += 6; papper(x, by, w, 64); ik('kassa', x + 8, by + 18);
         stycke(L(['With Double Box Office: +{0} more', 'Med Dubbel biljettkassa: +{0} till'], fmt(ex)), x + 44, by + 32, w - 44 - 112, { size: 12, bold: true, mitt: true, maxRader: 3, lh: 14 });
         knapp('kop-dubbelkassa', x + w - 106, by + 10, 100, 44, PL.prisText('dubbelkassa'), async () => { const r = await A.kop('dubbelkassa', 'kassaskap');
           if(r === 'ok'){ const n = m.mynt * (m.dubbel ? 2 : 1) + ex; m.mynt = 0; m.extra = 0; A.hStat('kassaskap', { plats: 'kop', mynt: n, dubblat: m.dubbel ? 1 : 0, timmar: Math.round((m.sek || 0) / 360) / 10 }); S().mynt += n; A.flyg('mynt', V.W / 2, V.H / 2 - 40, n, 10); A.spara(); } }, { farg: 'gron', size: 14 }); }   // köpet ger också det som stod i raden
     } },
-  saknas: { h: (m) => 58 + 132 + (S().bilj >= 10 ? 54 : 0) + (m.kop ? 54 : 0) + 62, titel: () => L(['Not enough coins', 'För lite mynt']), paus: true,
+  saknas: { h: (m) => 58 + 132 + (S().bilj >= 10 ? 54 : 0) + IN.trailerH(m, 'saknas') + (m.kop ? 54 : 0) + 62, titel: () => L(['Not enough coins', 'För lite mynt']), paus: true,
     oppnad(m){ m.kop = !X.forstaPass && !X.saknasKop; if(m.kop) X.saknasKop = 1; },   // K22: köpet erbjuds högst en gång per pass, aldrig i första passet
     rita(m, x, y, w, h){
       const s = S(), min = Math.max(1, Math.ceil(m.saknas / VA.ipsNu() / 60)), vis = Math.max(1, Math.ceil(min * 60 / (D.FILMTID + D.INSLAPP)));
@@ -324,6 +325,7 @@ export const RUTOR = {
       stycke(min > 600 ? L(['Build more seats and bigger screens first, then this comes within reach.', 'Bygg fler platser och större dukar först, så kommer det här inom räckhåll.']) : L(['That is about {0} of play, or {1} showings. The safe also fills up while you are away.', 'Det är ungefär {0} spel, eller {1} visningar. Kassaskåpet fylls också medan du är borta.'], tidLang(min * 60), vis), x + w / 2, y + 74, w - 16, { size: 13, farg: C.gradde, align: 'center', mitt: true, lh: 16 });
       let by = y + 122;
       if(s.bilj >= 10){ const n = Math.round(VA.ipsKop() * 600); knapp('vaxla', x + 6, by, w - 12, 46, L(['Swap 10 golden tickets for {0} coins', 'Växla 10 guldbiljetter mot {0} mynt'], fmt(n)), () => { s.bilj -= 10; s.mynt += n; A.flyg('mynt', V.W / 2, V.H / 2, n, 8); A.ljud('kop'); A.spara(); if(n >= m.saknas) A.stang(); else m.saknas -= n; }, { farg: 'petrol', size: 12 }); by += 54; }
+      by = IN.trailerKnapp(m, x, by, w, 'saknas');   // p8
       if(m.kop){ knapp('kop-biljettsack', x + 6, by, w - 12, 46, L(['Ticket Sack: +{0} coins · {1}', 'Biljettsäck: +{0} mynt · {1}'], fmt(VA.sackMynt()), PL.prisText('biljettsack')), () => A.kop('biljettsack', 'saknas_' + (m.plats || '')), { farg: 'gron', size: 12 }); by += 54; }
       knapp('saknasOk', x + r2(w / 2) - 100, by + 4, 200, 46, L(['Keep playing', 'Spela vidare']), () => A.stang(), { farg: 'guld', size: 14 });
     } },

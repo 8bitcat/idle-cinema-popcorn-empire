@@ -79,13 +79,19 @@ async function kor(b, port, W, H, tot){
   // s1: dagens uppdrag. Ett klart uppdrag ger guldbiljetter, och alla tre ger stjärnbonusen
   // (gåvans ruta stänger sig själv 0,9 s efter hämtningen, så vänta in den först)
   await p.waitForTimeout(1300); await stang(); await tryck(/^uppdrag$/, 600); await bild('uppdrag'); if((await S()).modal !== 'uppdrag') fel.push('Uppdrag öppnades inte'); await stang(); await p.waitForTimeout(400);
-  { const f = await p.evaluate(() => { const u = window.SPEL_IN.uppd(); u.l.forEach(a => { a.nu = a.mal; }); const s = window.SPEL.S(); return { b: s.bilj, st: s.stj }; });
+  { const f = await p.evaluate(() => { const u = window.SPEL_IN.uppd(); u.l.forEach(a => { a.nu = a.mal; a.tagen = 0; }); u.bonus = 0;   /* provspelaren (bot) kan redan ha hämtat något */ const s = window.SPEL.S(); return { b: s.bilj, st: s.stj }; });
     await stang(); await tryck(/^uppdrag$/, 500); await bild('uppdrag-klara'); for(const k of [0, 1, 2]) await tryck(new RegExp('^uppd-' + k + '$'), 350);
     const e = await p.evaluate(() => { const s = window.SPEL.S(), u = window.SPEL_IN.uppd(); return { b: s.bilj, st: s.stj, bonus: u.bonus, stj: u.stj }; });
     if(e.b !== f.b + 12) fel.push(`uppdragen gav ${e.b - f.b} guldbiljetter, inte 12`); if(!e.bonus || e.st < f.st + e.stj) fel.push('stjärnbonusen för alla tre uppdragen kom inte'); await bild('uppdrag-hamtade'); await stang(); }
   await tryck(/^mal$/, 500); await bild('vagen-till-palatset'); await stang();
   await oppna('kassaskap', { mynt: 1240, dubbel: false, sek: 7200, extra: 800 }); if((await kn()).some(k => k.id === 'kop-dubbelkassa')) fel.push('köp i kassaskåpet under första passet (K23)'); await stang();
   await oppna('saknas', { saknas: 900, pris: 1500 }); await stang();
+  // p8: trailern. I kassaskåpet dubblar den mynten; i «För lite mynt» går den att hoppa ur utan att något händer
+  await oppna('kassaskap', { mynt: 1000, dubbel: false, sek: 7200, extra: 0 }, 'kassaskap-trailer'); await tryck(/^trailer-kassaskap$/, 900); await bild('trailer');
+  await p.evaluate(() => { window.SPEL.X().modal.t0 -= 30; }); await p.waitForTimeout(200); await bild('trailer-klar'); await tryck(/^belonOk$/, 500);
+  { const m = await p.evaluate(() => { const m = window.SPEL.X().modal; return m && { typ: m.typ, dubbel: m.dubbel }; }); if(!m || m.typ !== 'kassaskap' || !m.dubbel) fel.push('trailern dubblade inte kassaskåpet: ' + JSON.stringify(m)); } await stang();
+  { const m0 = await p.evaluate(() => window.SPEL.S().mynt); await oppna('saknas', { saknas: 900, pris: 1500 }, 'saknas-trailer'); await tryck(/^trailer-saknas$/, 600); await tryck(/^trailerHoppa$/, 500);
+    const e = await p.evaluate(() => ({ typ: window.SPEL.X().modal && window.SPEL.X().modal.typ, n: window.SPEL.S().trailer.n })); if(e.typ !== 'saknas' || e.n !== 1) fel.push('Hoppa ur i trailern: ' + JSON.stringify(e)); await stang(); }
   await oppna('notis'); await stang();
   await oppna('erbj', { k: 'startpaket' }, 'erbjudande-startpaket'); await stang();
   await oppna('erbj', { k: 'rodamattan' }, 'erbjudande-rodamattan'); await stang();

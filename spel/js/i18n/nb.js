@@ -404,4 +404,12 @@ export default {
   "Right genre!": "Riktig sjanger!",
   "Poster collected": "Plakaten er din",
   "Poster: {0}": "Plakat: {0}",
+  "Watch a trailer: double it": "Se en trailer: doble",
+  "Reward: double coins from the safe": "Belønning: dobbelt så mange mynter fra safen",
+  "Watch a trailer: +{0} coins": "Se en trailer: +{0} mynter",
+  "Reward: {0} coins": "Belønning: {0} mynter",
+  "Trailer": "Trailer",
+  "Coming soon": "Snart på kino",
+  "Thanks for watching!": "Takk for at du så på!",
+  "Trailers left today: {0}": "Trailere igjen i dag: {0}",
 };

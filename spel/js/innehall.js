@@ -336,3 +336,47 @@ export function lobby(lista, K){
     if(!ny || (Math.floor((R.t - stallT) * 10) & 1)) rit(G.affisch(r.film, S().guldduk[r.film.genre]), x + 8, y + 6);
     if(rattGenre(0) && (Math.floor(X.t * 2) & 1)) rit(stjarnaLiten(), x + 46, y - 2); }]);
 }
+
+// ======================= p8: titta på en trailer (utan reklam) =======================
+// Ingen reklamleverantör, ingen spårning: «trailern» är en kort film ritad i spelet (filmrutorna från grafik.js) med
+// nedräkning och tre filmer, ungefär 11 sekunder. Den ger en belöning där den erbjuds (dubbla kassaskåpet, eller mynt
+// när pengarna inte räcker), högst tre gånger om dagen. Den behövs aldrig, och «Hoppa ur» kostar ingenting.
+const PUBLIK = [{ hud: 1, har: 0, fris: 0, troja: 0, byxa: 0 }, null, { hud: 3, har: 2, fris: 1, troja: 4, byxa: 1 }, { hud: 0, har: 3, fris: 2, troja: 6, byxa: 0 }, null, { hud: 4, har: 1, fris: 3, troja: 2, byxa: 3 }];
+const TR_MAX = 3, TR_NEDR = 1.8, TR_FILM = 3.2, TR_N = 3, TR_TID = TR_NEDR + TR_N * TR_FILM;
+const trDag = () => { const s = S(); if(!s.trailer || s.trailer.dag !== VA.idag()) s.trailer = { dag: VA.idag(), n: 0 }; return s.trailer; };
+export const trailerKvar = () => Math.max(0, TR_MAX - trDag().n);
+export const trailerH = (m, plats) => S().guide.klar && trailerKvar() > 0 && !(plats === 'kassaskap' && m.dubbel) ? 54 : 0;
+// knappen i kassaskåpet och i «För lite mynt» (rutor.js). → nästa lediga y
+export function trailerKnapp(m, x, by, w, plats){
+  if(!trailerH(m, plats)) return by;
+  let etikett, belon, ge;
+  if(plats === 'kassaskap'){ etikett = L(['Watch a trailer: double it', 'Se en trailer: dubbla']); belon = L(['Reward: double coins from the safe', 'Belöning: dubbla mynt ur kassaskåpet']); ge = () => { m.dubbel = true; }; }
+  else { const n = Math.max(20, Math.round(VA.ipsNu() * 300));   // fem minuters intäkt etikett = L(['Watch a trailer: +{0} coins', 'Se en trailer: +{0} mynt'], fmt(n)); belon = L(['Reward: {0} coins', 'Belöning: {0} mynt'], fmt(n));
+    ge = (t) => { S().mynt += n; A.flyg?.('mynt', V.W / 2, V.H / 2, n, 8); if(n >= m.saknas) t.allt = 1; else m.saknas -= n; }; }
+  knapp('trailer-' + plats, x + 6, by, w - 12, 46, etikett, () => A.oppnaOver('trailer', { plats, ge, belon }), { farg: 'petrol', ik: 'film', size: 12 });
+  return by + 54;
+}
+RUTOR.trailer = { h: () => 58 + 322, titel: () => L(['Trailer', 'Trailer']), paus: true, kryss: false,
+  oppnad(m){ m.t0 = X.t; const l = VA.oppnaFilmer().slice(), ut = [D.kvallensPremiar()]; while(ut.length < TR_N && l.length) ut.push(l.splice(Math.random() * l.length | 0, 1)[0]); m.filmer = ut; A.ljud?.('projektor'); },
+  rita(m, x, y, w){
+    const t = X.t - m.t0, klar = t >= TR_TID, ph = 196;
+    if(klar && !m.klar){ m.klar = 1; trDag().n++; m.ge?.(m); A.ljud?.('fanfar'); A.hStat?.('trailer', { plats: m.plats, niva: S().niva + 1 }); A.spara?.(); }
+    // en liten salong: ridå, duk och stolsrader
+    rekt(x, y, w, ph, '#241a22'); const d = G.dukMatt(4), sw = d.w * 2, sh = d.h * 2, dx = r2(x + (w - sw) / 2), dy = y + 22;
+    rekt(dx - 6, dy - 6, sw + 12, sh + 12, C.mork3); rekt(dx - 4, dy - 4, sw + 8, sh + 8, C.mork);
+    const k = Math.max(0, Math.min(TR_N - 1, Math.floor((t - TR_NEDR) / TR_FILM))), f = m.filmer[k], u = ((t - TR_NEDR) - k * TR_FILM) / TR_FILM;
+    const fas = t < TR_NEDR ? -(3 - Math.min(2, Math.floor(t / 0.6))) : klar ? 10 : Math.min(5, Math.floor(u * 6)) * 2 + (Math.floor(t * 3) & 1);
+    rit(G.filmruta(f, 4, fas), dx, dy);
+    const rb = 12, rida = G.rida(rb, d.h + 8); rit(rida, dx - rb * 2 - 4, dy - 8); rit(rida, dx + sw + 4, dy - 8, true);
+    const sr = G.stolsrad(false, 2), sx0 = r2(x + (w - sr.width * 2) / 2), sy0 = y + ph - 34;
+    for(const [n, l] of PUBLIK.entries()) if(l) rit(G.figur(l, 1, 0, { jubel: klar && ((Math.floor(X.t * 4) + n) & 1) }), sx0 + n * 32, sy0 - 14);   // publiken bakifrån
+    rit(sr, sx0, sy0);
+    const rub = t < TR_NEDR ? L(['Coming soon', 'Snart på bio']) : klar ? L(['Thanks for watching!', 'Tack för att du tittade!']) : L(f.namn);
+    text(rub, x + w / 2, dy + sh + 26, { size: 16, bold: true, farg: C.guldL, align: 'center', max: w - 16 });
+    if(t >= TR_NEDR && !klar) text(f.genre === 'premiar' ? L(['Tonight\'s premiere', 'Kvällens premiär']) : L(D.GENRER.find(g => g.id === f.genre).namn), x + w / 2, dy + sh + 48, { size: 12, farg: C.papper3, align: 'center', max: w - 16 });
+    stapel(x, y + ph + 8, w, 12, Math.min(1, t / TR_TID), klar ? '#78b446' : C.guld);
+    text(m.belon || '', x + w / 2, y + ph + 34, { size: 13, bold: true, farg: C.gradde, align: 'center', max: w });
+    text(L(['Trailers left today: {0}', 'Trailers kvar i dag: {0}'], trailerKvar()), x + w / 2, y + ph + 54, { size: 11, farg: C.papper2, align: 'center', max: w });
+    if(!klar) knapp('trailerHoppa', x + r2(w / 2) - 90, y + ph + 70, 180, 44, L(['Skip', 'Hoppa ur']), () => { A.hStat?.('trailer_hoppa', { plats: m.plats }); A.stang(); }, { farg: 'gradde', size: 14 });
+    else knapp('belonOk', x + r2(w / 2) - 100, y + ph + 68, 200, 48, L(['Continue', 'Fortsätt']), () => { if(m.allt) m.under = null; A.stang(); }, { farg: 'gron', size: 15 });
+  } };

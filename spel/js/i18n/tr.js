@@ -404,4 +404,12 @@ export default {
   "Right genre!": "Doğru tür!",
   "Poster collected": "Afiş kazanıldı",
   "Poster: {0}": "Afiş: {0}",
+  "Watch a trailer: double it": "Fragman izle: ikiye katla",
+  "Reward: double coins from the safe": "Ödül: kasadan iki kat para",
+  "Watch a trailer: +{0} coins": "Fragman izle: +{0} para",
+  "Reward: {0} coins": "Ödül: {0} para",
+  "Trailer": "Fragman",
+  "Coming soon": "Yakında",
+  "Thanks for watching!": "İzlediğin için teşekkürler!",
+  "Trailers left today: {0}": "Bugün kalan fragman: {0}",
 };

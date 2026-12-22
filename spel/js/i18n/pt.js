@@ -404,4 +404,12 @@ export default {
   "Right genre!": "Gênero certo!",
   "Poster collected": "Cartaz conquistado",
   "Poster: {0}": "Cartaz: {0}",
+  "Watch a trailer: double it": "Assista a um trailer: dobre",
+  "Reward: double coins from the safe": "Prêmio: o dobro de moedas do cofre",
+  "Watch a trailer: +{0} coins": "Assista a um trailer: +{0} moedas",
+  "Reward: {0} coins": "Prêmio: {0} moedas",
+  "Trailer": "Trailer",
+  "Coming soon": "Em breve",
+  "Thanks for watching!": "Obrigado por assistir!",
+  "Trailers left today: {0}": "Trailers restantes hoje: {0}",
 };

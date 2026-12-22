@@ -404,4 +404,12 @@ export default {
   "Right genre!": "Oikea lajityyppi!",
   "Poster collected": "Juliste kerätty",
   "Poster: {0}": "Juliste: {0}",
+  "Watch a trailer: double it": "Katso traileri: tuplaa",
+  "Reward: double coins from the safe": "Palkinto: tuplasti kolikoita kassakaapista",
+  "Watch a trailer: +{0} coins": "Katso traileri: +{0} kolikkoa",
+  "Reward: {0} coins": "Palkinto: {0} kolikkoa",
+  "Trailer": "Traileri",
+  "Coming soon": "Tulossa pian",
+  "Thanks for watching!": "Kiitos katsomisesta!",
+  "Trailers left today: {0}": "Trailereita jäljellä tänään: {0}",
 };

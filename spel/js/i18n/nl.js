@@ -404,4 +404,12 @@ export default {
   "Right genre!": "Juist genre!",
   "Poster collected": "Poster verzameld",
   "Poster: {0}": "Poster: {0}",
+  "Watch a trailer: double it": "Bekijk een trailer: verdubbel",
+  "Reward: double coins from the safe": "Beloning: dubbele munten uit de kluis",
+  "Watch a trailer: +{0} coins": "Bekijk een trailer: +{0} munten",
+  "Reward: {0} coins": "Beloning: {0} munten",
+  "Trailer": "Trailer",
+  "Coming soon": "Binnenkort",
+  "Thanks for watching!": "Bedankt voor het kijken!",
+  "Trailers left today: {0}": "Trailers over vandaag: {0}",
 };

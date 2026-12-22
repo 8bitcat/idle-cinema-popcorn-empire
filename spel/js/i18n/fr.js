@@ -404,4 +404,12 @@ export default {
   "Right genre!": "Bon genre !",
   "Poster collected": "Affiche obtenue",
   "Poster: {0}": "Affiche : {0}",
+  "Watch a trailer: double it": "Voir une bande-annonce : doubler",
+  "Reward: double coins from the safe": "Récompense : deux fois plus de pièces du coffre",
+  "Watch a trailer: +{0} coins": "Voir une bande-annonce : +{0} pièces",
+  "Reward: {0} coins": "Récompense : {0} pièces",
+  "Trailer": "Bande-annonce",
+  "Coming soon": "Prochainement",
+  "Thanks for watching!": "Merci d’avoir regardé !",
+  "Trailers left today: {0}": "Bandes-annonces restantes aujourd’hui : {0}",
 };
