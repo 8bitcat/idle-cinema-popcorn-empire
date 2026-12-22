@@ -45,7 +45,9 @@ export const turbo = () => S.turbo > Date.now();
 export function trivsel(){ let t = 0; for(const s of S.saker) t += SAKER[s.id].triv || 0; return Math.min(60, t); }
 export function stjMult(){
   let m = 1 + trivsel() / 100; for(const r of S.rum) if(RUM[r]) m += RUM[r].stj / 100; if(S.vanthall) m += RUM.vanthall.stj / 100;
-  m *= 1 + PERSONAL.vakt.stj[pers('vakt')] / 100; if(kopt('rodamattan')) m *= 1.1; if(R.premiar) m *= S.niva >= 9 ? 3 : 2; return m;
+  m *= 1 + PERSONAL.vakt.stj[pers('vakt')] / 100; if(kopt('rodamattan')) m *= 1.1; if(R.premiar) m *= S.niva >= 9 ? 3 : 2;
+  if(S.stad) m *= 1 + 0.5 * S.stad;   // s6: varje ny stad ger ×1,5, ×2 … för alltid (stad.js)
+  return m;
 }
 const gulddukar = () => Object.keys(S.guldduk).length;
 export function biljettPris(i, kassaN = 1){

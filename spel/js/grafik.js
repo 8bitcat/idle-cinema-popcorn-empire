@@ -179,7 +179,7 @@ export const dukMatt = (n) => ({ w: DUK_W[n], h: DUK_H[n], x: 88 - DUK_W[n] / 2,
 
 // Ett rums bakgrund (192 bildpunkter bred): vägg 2 rutor + golv `rader` rutor. Marken har ingen kontur.
 export function rumBild(typ, o = {}){
-  const rader = o.rader || 6, k = `rum:${typ}:${rader}:${o.duk | 0}:${o.guld | 0}:${o.matta | 0}`;
+  const rader = o.rader || 6, k = `rum:${typ}:${rader}:${o.duk | 0}:${o.guld | 0}:${o.matta | 0}` + krok.nyckel();
   return minns(k, () => {
     const H = (2 + rader) * T, P = Pix(192, H);
     sidovagg(P, 0, 0, H); sidovagg(P, 176, 0, H);
@@ -263,12 +263,12 @@ export function rumBild(typ, o = {}){
       P.skugga(72, 128, 11, 3); lada(P, 62, 108, 20, 18, [F.sammet[0], F.sammet[1], F.sammet[3]]); for(let i = 0; i < 24; i += 4) P.rect(60 + i, 104, 2, 4, (i & 4) ? F.gradde[0] : F.sammet[1]); P.rect(66, 112, 12, 6, F.guld[0]); P.rect(66, 112, 12, 1, F.gradde[0]);
     }
     if(typ !== 'tak') valv(P, 160, 0); else { P.rect(160, 0, 16, 32, F.natt[2]); korridor(P, 160, 20, 12); P.rect(160, 18, 16, 2, F.sten[2]); }
-    return P.canvas();
+    krok.rum?.(P, typ); return P.canvas();
   });
 }
 // gatan utanför: husväggens topp med dörröppning, trottoar, entrétak med lampor och asfalt. guld = röda mattan (nivå 10 eller köpet)
 export function gata(dorrX, matta){
-  return minns('gata:' + dorrX + ':' + (matta | 0), () => {
+  return minns('gata:' + dorrX + ':' + (matta | 0) + krok.nyckel(), () => {
     const H = 72, P = Pix(192, H), dx = dorrX * T, st = F.sten, gr = F.gron;
     // husväggens topp och tröskeln
     P.rect(0, 0, 192, 8, F.mork[1]); P.rect(0, 0, 192, 1, F.mork[0]); P.rect(0, 7, 192, 1, K);
@@ -304,15 +304,15 @@ export function gata(dorrX, matta){
     // krukväxter vid entrén
     for(const x of [dx - 30, dx + 34]){ P.skugga(x + 5, 21, 6, 2); P.rect(x + 1, 13, 8, 8, PAL.tak[1]); P.rect(x + 1, 13, 8, 1, PAL.tak[0]); P.rect(x + 1, 13, 1, 8, PAL.tak[0]); P.rect(x + 8, 13, 1, 8, PAL.tak[2]); P.rect(x + 1, 20, 8, 1, PAL.tak[3]); P.rect(x + 2, 16, 6, 1, PAL.tak[2]);
       P.ellips(x + 5, 8, 5, 5, gr[3]); P.ellips(x + 5, 8, 4, 4, gr[2]); P.ellips(x + 4, 7, 3, 3, gr[1]); P.px(x + 3, 5, gr[0]); P.px(x + 4, 5, gr[0]); P.px(x + 2, 7, gr[0]); P.px(x + 7, 10, gr[4]); P.px(x + 6, 6, F.rosa[1]); P.px(x + 3, 9, F.rosa[0]); }
-    return P.canvas();
+    krok.gata?.(P, dx); return P.canvas();
   });
 }
 // entrétaket (ritas över folk som går in): randig markis med blinkande lampor, två rutor
 export function entretak(fas){
-  return minns('entre:' + (fas & 1), () => { const P = Pix(64, 14);
+  return minns('entre:' + (fas & 1) + krok.nyckel(), () => { const P = Pix(64, 14);
     for(let i = 0; i < 62; i++) P.rect(1 + i, 1, 1, 9, ((i >> 2) & 1) ? F.sammet[1] : F.gradde[1]); P.rect(1, 1, 62, 1, F.gradde[0]); P.rect(1, 9, 62, 1, F.sammet[3]);
     P.rect(1, 10, 62, 3, F.mork[1]); for(let i = 0; i < 10; i++) P.rect(4 + i * 6, 11, 2, 1, ((i + fas) & 1) ? F.guld[0] : F.guld[4]);
-    P.kontur(); return P.canvas(); });
+    krok.entre?.(P); P.kontur(); return P.canvas(); });
 }
 
 // ---------- stolar ----------
@@ -630,4 +630,7 @@ export function appikon(){
 // ---------- för nya moduler (festival.js, stad.js, sasong.js): ritverktygen och nya motiv och saker ----------
 export { bm, BP, lada, minns };
 export const nyaMotiv = (m) => Object.assign(MOTIV, m);
+// s6: stad.js färgar om gatan, rummens ytterväggar, lobbyns tapet och entrétaket i varje ny stad.
+// krok.nyckel() ingår i cachenycklarna, så varje stad får egna bilder.
+export const krok = { nyckel: () => '', gata: null, rum: null, entre: null };
 export function nySak(id, h, rita, platt){ SAKRIT[id] = rita; SAKH[id] = h; if(platt) PLATT[id] = 1; }

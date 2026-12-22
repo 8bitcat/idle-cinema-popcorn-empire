@@ -198,6 +198,25 @@ async function c2(b, port, tot, W = 390, H = 844){
   await ev(() => { const VA = window.SPEL.VA; for(const id of ['festmatta', 'festskylt', 'festpalm']){ const pt = VA.forstaPlats(id); if(pt) VA.stallSak(id, pt[0], pt[1]); } });
   await lobbyn(); await bild('pass-dekor-lobbyn');
 
+  // ---- s6: en ny stad efter Premiärpalatset ----
+  if((await kn()).some(k => k.id === 'stad')) fel.push('knappen Ny stad syns före nivå 10');
+  const fore = await ev(() => ({ bilj: window.SPEL.S().bilj, aff: Object.keys(window.SPEL.S().affischer).length, kop: Object.keys(window.SPEL.S().kop).length, stjM: window.SPEL.VA.stjMult() }));
+  await ev(() => { const s = window.SPEL.S(); s.stj = 155000; s.niva = 9; }); await p.waitForTimeout(1800);
+  if(!(await ev(() => window.SPEL.X().modal?.typ === 'stad'))) fel.push('rutan En ny stad visades inte på nivå 10');
+  await bild('stad-ruta');
+  await tryck(/^stadFlytta$/, 400); await bild('stad-saker');
+  await tryck(/^stadJa$/, 900);
+  const efter = await ev(() => { const s = window.SPEL.S(); return { stad: s.stad, niva: s.niva, mynt: s.mynt, sal: s.sal.length, bilj: s.bilj, aff: Object.keys(s.affischer).length, kop: Object.keys(s.kop).length, palm: s.lager.festpalm | 0, matta: s.lager.festmatta | 0, skylt: s.lager.festskylt | 0, saker: s.saker.length, stjM: window.SPEL.VA.stjMult(), folk: window.SPEL.R().folk.length }; });
+  if(efter.stad !== 1 || efter.niva !== 0 || efter.sal !== 1 || efter.saker !== 2) fel.push('flytten började inte om: ' + JSON.stringify(efter));
+  if(efter.bilj < fore.bilj || efter.aff !== fore.aff || efter.kop !== fore.kop) fel.push('flytten tappade guldbiljetter, affischer eller köp: ' + JSON.stringify({ fore, efter }));
+  if(!(efter.palm > 0 && efter.matta > 0 && efter.skylt > 0)) fel.push('dekoren från festivalen och passet följde inte med: ' + JSON.stringify(efter));
+  await bild('stad-valkommen');
+  await stang(); await spela(6); await stang();
+  if(!(await ev(() => window.SPEL.R().folk.length > 0 && window.SPEL.S().visningar > 0))) fel.push('ingen publik i den nya staden');
+  await lobbyn(); await bild('stad-1-lobbyn');
+  for(const st of [2, 3, 4]){ await ev((st) => { window.SPEL.S().stad = st; }, st); await lobbyn(); await bild('stad-' + st + '-lobbyn'); }
+  await ev(() => { window.SPEL.S().stad = 1; });
+
   await p.close();
   console.log(`\n== Spår C2 ${W}×${H} ==\nbilder: ${n}\nK1 under 44 pt: ${k1.size}${k1.size ? '\n  ' + [...k1.values()].join('\n  ') : ''}\nK2 utanför säker yta: ${k2.size}${k2.size ? '\n  ' + [...k2.values()].join('\n  ') : ''}\nfel: ${fel.length}${fel.length ? '\n  ' + fel.join('\n  ') : ''}`);
   tot.push({ fel, k1: [...k1.values()], k2: [...k2.values()] });
