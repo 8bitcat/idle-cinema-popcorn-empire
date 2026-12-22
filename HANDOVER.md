@@ -7,7 +7,6 @@
   - Grafiken ligger i rita.js, ikoner.js, figurer.js, rum.js, saker.js och filmbild.js. grafik.js exporterar dem vidare.
   - Ny appikon och startbild ligger i bygge 4. Nya App Store-bilder på 15 språk och köpens granskningsbild ligger i `app/store/`, **inte uppladdade än**: de laddas upp med 1.0.1.
   - Bilder: `node tools/omritning.cjs fore|efter [regex]`. «fore» kräver `git archive 3d09eb2 spel | tar -x -C .tmp-fore`.
-- **1.0.1 bygge 3 är VALID och IN_BETA_TESTING** (22 dec 11:28), Carl INSTALLED. Inskickskoll gav 0 fel (logg `bygg-1.0.1.log`).
 - **Rapportvalet: 36 av 38 klara**, allt mergat i master och committat (senast b39447e):
   - Spår A 3e3ec56: UX, flöde och butik.
   - Spår B 8d62b99: lobby, grafik och animationer.
@@ -21,7 +20,7 @@
   - skriver bara vid ändring (506b854)
   - s8-vägarna /bild och /recension(er)
   - bakåtkompatibel med 1.0
-- **Inget pågår.** Ingen vakt, ingen loop och inget köjobb. Inget är publicerat som självuppdatering.
+- **Inget pågår** (kollat igen 22 dec efter att byggjobbet job-000438 blev klart; allt efter bygget är gjort). Ingen vakt, ingen loop och inget köjobb. Inget är publicerat som självuppdatering.
 
 ## Väntar på
 - **Apple, beslutet om 1.0.** Tornet väcker.
