@@ -146,7 +146,7 @@ export const RUTOR = {
         const full = n >= d.max, pris = VA.anstPris(id);
         rad(x, ry, w, { h: 92, ik: d.ikon, namn: L(d.namn) + ' · ' + (n ? L(['level {0}/{1}', 'nivå {0}/{1}'], n, d.max) : L(['not hired', 'inte anställd'])), text: L(d.text, varde(Math.min(d.max, n + (full ? 0 : 1)))) + (n && !full ? ' ' + L(['Now: {0}.', 'Nu: {0}.'], varde(n)) : ''),
           kn: full ? null : prisKnapp('anst-' + id, pris, () => VA.anstall(id), () => A.hStat('anstallt', { plats: id })), hoger: full ? L(['Max level', 'Högsta nivån']) : null });
-        rit(G.figur({ hud: (i + 1) % 5, har: (i * 2 + 1) % 6, fris: i % 2, troja: 0, byxa: 0 }, 0, 0, { pers: 1 }), x + 6, ry + 40); });
+        rit(G.figur({ hud: (i + 1) % 5, har: (i * 2 + 1) % 6, fris: i % 2, troja: 0, byxa: 0 }, 0, 0, { pers: 1 }), x + 2, ry + 14); });
     } },
   butik: { h: (m, w) => 58 + butikRader().reduce((a, k) => a + butikRadH(k, w), 0) + 92, titel: () => L(['Shop', 'Butik']), paus: true,
     rita(m, x, y, w, h){
