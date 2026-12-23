@@ -20,42 +20,46 @@ const mjuk = (u) => { u = Math.max(0, Math.min(1, u)); return u * u * (3 - 2 * u
 
 // ======================= s2 + m10: salongsuppgraderingar =======================
 // Varje salong får fem nivåer i tur och ordning. Varje nivå öppnas på en spelnivå (0-räknad) och ger fler stjärnor
-// från varje gäst i just den salongen. Priserna går från tusental till miljarder, så att mynten alltid har något att
-// spara till, även efter Premiärpalatset.
+// från varje gäst i just den salongen. Varje nivå byggs i fyra delar (balansen 23 dec 2026), så att det alltid finns
+// något att köpa inom några minuter. sal.upp = hela nivåer (syns i salongen), sal.uppDel = delar klara på nästa (0–3).
 export const UPPG = [
-  { id: 'stolar', niva: 1, stj: 3, namn: ['Plush seats', 'Mjuka stolar'] },
-  { id: 'ljud', niva: 2, stj: 5, namn: ['Surround sound', 'Bättre ljud'] },
-  { id: '3d', niva: 4, stj: 6, namn: ['3D glasses', '3D-glasögon'] },
+  { id: 'stolar', niva: 1, stj: 4, namn: ['Plush seats', 'Mjuka stolar'] },
+  { id: 'ljud', niva: 2, stj: 4, namn: ['Surround sound', 'Bättre ljud'] },
+  { id: '3d', niva: 4, stj: 8, namn: ['3D glasses', '3D-glasögon'] },
   { id: 'tak', niva: 6, stj: 8, namn: ['Starry ceiling', 'Stjärntak'] },
-  { id: 'rida', niva: 8, stj: 10, namn: ['Golden curtains', 'Guldridå'] },
+  { id: 'rida', niva: 8, stj: 12, namn: ['Golden curtains', 'Guldridå'] },
 ];
-const UBAS = [4000, 150000, 5e6, 8e7, 1.2e9], USAL = [1, 1.5, 2.5, 4, 6];
+export const DELAR = 4;
+const UBAS = [1000, 37500, 3e5, 1.25e6, 4e6], USAL = [1, 1.2, 1.4, 1.7, 2], UDEL = [0.7, 0.9, 1.1, 1.3];
 export const uppNiva = (i) => (S().sal[i] && S().sal[i].upp) | 0;
-export const uppPris = (i, u = uppNiva(i)) => Math.round(UBAS[u] * USAL[i] / 100) * 100;
-export const uppStj = (i) => { let m = 1; for(let u = 0; u < uppNiva(i); u++) m += UPPG[u].stj / 100; return m; };
+export const uppDel = (i) => uppNiva(i) < UPPG.length ? (S().sal[i] && S().sal[i].uppDel) | 0 : 0;
+export const uppPris = (i, u = uppNiva(i), n = uppDel(i)) => Math.round(UBAS[u] * USAL[i] * UDEL[n] / 100) * 100;
+export const uppStj = (i) => { let m = 1; for(let u = 0; u < uppNiva(i); u++) m += UPPG[u].stj / 100; const d = uppDel(i); if(d) m += UPPG[uppNiva(i)].stj * d / DELAR / 100; return m; };
 const procent = (i) => Math.round((uppStj(i) - 1) * 100);
 export function kopUpp(i){
-  const u = uppNiva(i), d = UPPG[u]; if(!d) return { ok: false }; if(S().niva < d.niva) return { ok: false, las: d.niva };
-  const pris = uppPris(i, u); if(S().mynt < pris) return { ok: false, saknas: Math.ceil(pris - S().mynt), pris };
-  S().mynt -= pris; S().sal[i].upp = u + 1; return { ok: true, pris };
+  const u = uppNiva(i), n = uppDel(i), d = UPPG[u]; if(!d) return { ok: false }; if(S().niva < d.niva) return { ok: false, las: d.niva };
+  const pris = uppPris(i, u, n); if(S().mynt < pris) return { ok: false, saknas: Math.ceil(pris - S().mynt), pris };
+  S().mynt -= pris; if(n + 1 < DELAR) S().sal[i].uppDel = n + 1; else { S().sal[i].uppDel = 0; S().sal[i].upp = u + 1; } return { ok: true, pris };
 }
 function efterUpp(i){
-  const rum = VA.salRum(i), u = uppNiva(i); if(rum){ UT.damm(5.5, rum.y0 - 0.6, 8); R.sal[i].uppT = R.t; }
-  A.hStat('salong_uppg', { plats: 's' + (i + 1) + '_' + UPPG[u - 1].id, niva: S().niva + 1, pris: uppPris(i, u - 1) });
+  const rum = VA.salRum(i), u = uppNiva(i); if(rum) UT.damm(5.5, rum.y0 - 0.6, 8);
+  if(uppDel(i)) return; if(rum) R.sal[i].uppT = R.t;   // hela nivån är klar: nu syns den i salongen
+  A.hStat('salong_uppg', { plats: 's' + (i + 1) + '_' + UPPG[u - 1].id, niva: S().niva + 1, pris: UBAS[u - 1] * USAL[i] * DELAR });
 }
 const salNamn = (i) => L(['Screen {0}', 'Salong {0}'], i + 1);
-const uppText = (i, d) => L(['+{0} % stars from every guest here.', '+{0} % stjärnor från varje gäst här.'], d.stj) + (uppNiva(i) ? ' ' + L(['Now: {0}.', 'Nu: {0}.'], '+' + procent(i) + ' %') : '');
+const uppNamn = (i, d) => L(d.namn) + ' ' + (uppDel(i) + 1) + '/' + DELAR;
+const uppText = (i, d) => L(['+{0} % stars from every guest here.', '+{0} % stjärnor från varje gäst här.'], d.stj / DELAR) + (uppNiva(i) || uppDel(i) ? ' ' + L(['Now: {0}.', 'Nu: {0}.'], '+' + procent(i) + ' %') : '');
 // raderna i Bygg · Rum (nästa nivå för varje salong). De räknas också i «Nästa», nivårutan och «räcker till».
 export function byggRader(i, ut){
   const d = UPPG[uppNiva(i)]; if(!d) return;
-  ut.push({ pris: uppPris(i), las: S().niva < d.niva ? d.niva : null, ik: 'stjarna', namn: salNamn(i) + ': ' + L(d.namn), text: uppText(i, d), id: 'upp-sal-' + i, kop: () => kopUpp(i), efter: () => efterUpp(i) });
+  ut.push({ pris: uppPris(i), las: S().niva < d.niva ? d.niva : null, ik: 'stjarna', namn: salNamn(i) + ': ' + uppNamn(i, d), text: uppText(i, d), id: 'upp-sal-' + i, kop: () => kopUpp(i), efter: () => efterUpp(i) });
 }
 // raden i salongens egen ruta
 export function salongRad(i, x, y, w){
   const d = UPPG[uppNiva(i)];
   if(!d) rad(x, y, w, { h: 64, ik: 'stjarna', namn: L(['Fully upgraded', 'Fullt uppgraderad']), text: L(['Stars from every guest: {0}', 'Stjärnor från varje gäst: {0}'], '+' + procent(i) + ' %') });
   else if(S().niva < d.niva) rad(x, y, w, { h: 64, las: true, ik: 'las', namn: L(d.namn), text: lasText(d.niva) });
-  else rad(x, y, w, { h: 64, ik: 'stjarna', namn: L(d.namn), text: uppText(i, d), kn: prisKnapp('upp-sal-' + i, uppPris(i), () => kopUpp(i), () => efterUpp(i)) });
+  else rad(x, y, w, { h: 64, ik: 'stjarna', namn: uppNamn(i, d), text: uppText(i, d), kn: prisKnapp('upp-sal-' + i, uppPris(i), () => kopUpp(i), () => efterUpp(i)) });
 }
 KROK.salStj = (i) => uppStj(i) * (rattGenre(i) ? PROG_STJ : 1);   // s2 och s5
 // provspelaren köper nästa nivå när den är billigast (lite dyrare räknat, så att rader och dukar kommer först)

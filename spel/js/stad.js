@@ -84,7 +84,7 @@ export function nyStad(){
   const s = S(), fore = s.stad | 0;
   // dekor från köp, guldbiljetter och festivaler följer med i förrådet
   for(const sak of s.saker){ const d = D.SAKER[sak.id]; if(d && (d.kop || d.bilj)) s.lager[sak.id] = (s.lager[sak.id] | 0) + 1; }
-  Object.assign(s, { stad: fore + 1, mynt: 200, stj: 0, niva: 0, rum: ['sal'], sal: [{ rader: 2, duk: 0, smuts: 0, dricks: 0 }], vanthall: 0, personal: {}, gratisAnst: 0, ips: 0,
+  Object.assign(s, { stad: fore + 1, mynt: 200, stj: 0, niva: 0, rum: ['sal'], sal: [{ rader: 2, duk: 0, smuts: 0, dricks: 0 }], vanthall: 0, personal: {}, gratisAnst: 0, ips: 0, spelat: 0, skapForst: 0,
     saker: [{ u: s.nid++, id: 'kassa', x: 2, y: 0, n: 1 }, { u: s.nid++, id: 'popcorn', x: 6, y: 0, n: 1 }], stadVisad: fore + 1 });
   delete s.ipsB;
   R.folk.length = 0; R.sal.length = 0; R.koer = new Map(); R.disk = new Map(); R.stadare = null; R.pott = {}; R.uteN = 0; R.inkAcc = 0; R.inkAccB = 0; R.inkT = 0;

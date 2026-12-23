@@ -57,7 +57,7 @@ function byggRader(flik){
   } else if(flik === 'disk'){
     for(const [id, d] of Object.entries(D.SAKER)){ if(d.typ !== 'disk') continue; const egna = s.saker.filter(a => a.id === id);
       for(const a of egna){ if(a.trasig){ ut.push({ pris: -1, ik: d.ikon, namn: L(d.namn), text: L(['Broken. Tap it in the lobby to fix it.', 'Trasig. Tryck på den i lobbyn så lagas den.']) }); continue; }
-        if(a.n < 5) ut.push({ pris: VA.uppPris(a), ik: 'uppgr', namn: L(d.namn) + ' · ' + L(['level {0}', 'nivå {0}'], a.n + 1), text: id === 'kassa' ? L(['A finer box office: +{0} % per ticket.', 'En finare kassa: +{0} % per biljett.'], Math.round((D.KASSAMULT[a.n + 1] / D.KASSAMULT[a.n] - 1) * 100)) : L(['Sells for {0} coins instead of {1}.', 'Säljer för {0} mynt i stället för {1}.'], fmt(VA.diskPris({ ...a, n: a.n + 1 })), fmt(VA.diskPris(a))), id: 'upp-' + a.u, kop: () => VA.uppSak(a.u) }); }
+        if(a.n < D.MAXDISK) ut.push({ pris: VA.uppPris(a), ik: 'uppgr', namn: L(d.namn) + ' · ' + L(['level {0}', 'nivå {0}'], a.n + 1), text: id === 'kassa' ? L(['A finer box office: +{0} % per ticket.', 'En finare kassa: +{0} % per biljett.'], Math.round((D.KASSAMULT[a.n + 1] / D.KASSAMULT[a.n] - 1) * 100)) : L(['Sells for {0} coins instead of {1}.', 'Säljer för {0} mynt i stället för {1}.'], fmt(VA.diskPris({ ...a, n: a.n + 1 })), fmt(VA.diskPris(a))), id: 'upp-' + a.u, kop: () => VA.uppSak(a.u) }); }
       const k = VA.sakKostar(id);
       if(d.kop){ if(k.gratis) ut.push({ pris: 0, ik: d.ikon, namn: L(d.namn), text: L(d.text), id: 'ny-' + id, stall: id }); continue; }
       if(s.niva < d.niva) ut.push({ pris: d.pris, las: d.niva, ik: d.ikon, namn: L(d.namn), text: L(d.text) });
@@ -115,7 +115,7 @@ function byggRad(r, x, y, w){
   if(r.vag === 'folk'){ rad(x, y, w, { h: 64, ik: 'folk', namn: L(['Staff', 'Folk']), text: L(['The staff works faster with every level.', 'Personalen blir snabbare för varje nivå.']), kn: { id: 'tillFolk', etikett: L(['Go to', 'Gå till']), farg: 'petrol', fn: () => A.oppna('folk') } }); return; }
   if(r.las != null){ rad(x, y, w, { h: 64, las: true, ik: 'las', namn: r.namn, text: lasText(r.las) }); yta('las-' + r.namn, x, y, w, 60, () => A.oppna('mal')); return; }   // K11: det låsta leder till vägen dit
   let kn = null;
-  if(r.stall){ const bil = r.bilj; kn = bil ? { id: r.id, etikett: String(bil), ik: 'biljett', farg: S().bilj >= bil ? 'petrol' : 'gra', fn: () => { if(S().bilj < bil){ A.toast(L(['Golden tickets missing: {0}.', 'Guldbiljetter som saknas: {0}.'], bil - S().bilj)); A.nejSkak(); } else A.placera(r.stall); } }
+  if(r.stall){ const bil = r.bilj; kn = bil ? { id: r.id, etikett: String(bil), ik: 'biljett', farg: S().bilj >= bil ? 'petrol' : 'gra', fn: () => { if(S().bilj < bil){ window.balans8?.valutaSlut(); A.toast(L(['Golden tickets missing: {0}.', 'Guldbiljetter som saknas: {0}.'], bil - S().bilj)); A.nejSkak(); } else A.placera(r.stall); } }
     : { id: r.id, etikett: r.pris === 0 ? L(['Place', 'Ställ ut']) : fmt(r.pris), ik: r.pris === 0 ? null : 'mynt', farg: r.pris === 0 ? 'gron' : VA.har(r.pris) ? 'guld' : 'gra', fn: () => { if(!VA.har(r.pris)) A.saknas({ saknas: Math.ceil(r.pris - S().mynt) }, r.id); else A.placera(r.stall); } }; }
   else if(r.kop) kn = prisKnapp(r.id, r.pris, r.kop, r.efter);
   rad(x, y, w, { h: 64, ik: r.ik, namn: r.namn, text: r.text, kn });
@@ -170,7 +170,7 @@ export const RUTOR = {
   bygg: { h: () => 660, titel: () => L(['Build', 'Bygg']), oppnad(m){ m.flik = m.flik || 'rum'; },
     rita(m, x, y, w, h){
       const s = S(), lager = Object.values(s.lager).some(n => n > 0);
-      m.bytt = (id) => { if(id === 'dekor' && !s.erbj.roda && !X.forstaPass && s.guide.klar && !VA.kopt('rodamattan')){ s.erbj.roda = Date.now(); A.oppnaOver('erbj', { k: 'rodamattan' }); } };   // m7: ovanpå Bygg, som ligger kvar på Dekor när erbjudandet stängs
+      m.bytt = (id) => { if(id === 'dekor' && !s.erbj.roda && s.guide.klar && !VA.kopt('rodamattan') && A.farErbjuda('permanent')){ s.erbj.roda = Date.now(); A.oppnaOver('erbj', { k: 'rodamattan' }); } };   // m7: ovanpå Bygg, som ligger kvar på Dekor när erbjudandet stängs
       flikar(m, x, y, w, [['rum', L(['Rooms', 'Rum']), 'rum'], ['disk', L(['Counters', 'Diskar']), 'popcorn'], ['dekor', L(['Decor', 'Dekor']), 'dekor', lager]]);
       let ly = y + 52;
       if(m.flik === 'dekor'){ text(L(['Charm {0}/60: +{0} % stars from every guest', 'Trivsel {0}/60: +{0} % stjärnor från varje gäst'], VA.trivsel()), x + w / 2, ly + 8, { size: 12, bold: true, farg: C.gradde, align: 'center', max: w }); ly += 22; }
@@ -259,7 +259,7 @@ export const RUTOR = {
   gava: { h: () => 58 + 30 + 2 * 96 + 70, titel: () => L(['Daily gift', 'Dagens gåva']), paus: true,
     rita(m, x, y, w){
       const s = S(), klar = VA.gavaKlar(), nu = s.dag.kort % 7, cw = r2((w - 18) / 4), svit = s.dag.svit;
-      ik('eld', x + 2, y - 4); text(svit > 1 ? L(['Streak: {0} days in a row · +{1} % coins', 'Svit: {0} dagar i rad · +{1} % mynt'], svit, VA.svitBonus(klar ? svit + 1 : svit)) : L(['Come back every day: +10 % coins per day in a row', 'Kom tillbaka varje dag: +10 % mynt per dag i rad']), x + 34, y + 10, { size: 12, bold: true, farg: C.gradde, max: w - 36 });
+      ik('eld', x + 2, y - 4); text(svit > 1 ? L(['Gifts collected: {0} · +{1} % coins', 'Hämtade gåvor: {0} · +{1} % mynt'], svit, VA.svitBonus(klar ? svit + 1 : svit)) : L(['Every gift you collect: +10 % coins in the next one', 'Varje gåva du hämtar: +10 % mynt i nästa']), x + 34, y + 10, { size: 12, bold: true, farg: C.gradde, max: w - 36 });
       for(let i = 0; i < 7; i++){ const k = VA.dagensKort(i), cx = x + (i < 4 ? i * (cw + 6) : r2((w - 3 * cw - 12) / 2) + (i - 4) * (cw + 6)), cy = y + 30 + (i < 4 ? 0 : 96), tagen = i < (klar ? nu : (nu === 0 && s.dag.kort > 0 ? 7 : nu)), idagK = klar && i === nu;
         const dx = idagK && m.skak > 0 ? (Math.floor(X.t * 30) & 1 ? 4 : -4) : 0;
         papper(cx + dx, cy, cw, 90, { vald: idagK, las: tagen }); text(L(['Day {0}', 'Dag {0}'], i + 1), cx + cw / 2 + dx, cy + 13, { size: 11, bold: true, align: 'center', farg: tagen ? '#6c5c4c' : C.text });
@@ -299,13 +299,14 @@ export const RUTOR = {
     } },
   kassaskap: { h: (m) => { const i = skapInfo(m); return 58 + 236 + (i.rt ? 24 : 0) + (i.steg ? 54 : 0) + (S().bilj >= 15 && !m.dubbel ? 52 : 0) + IN.trailerH(m, 'kassaskap') + (m.erbj ? 76 : 0); }, titel: () => L(['The safe', 'Kassaskåpet']), kryss: false,
     // p2: raden om Dubbel biljettkassa visas aldrig i guiden eller första passet (K22, K23), och inte för den som äger köpet
-    oppnad(m){ m.erbj = m.extra > 0 && !X.forstaPass && S().guide.klar && !VA.kopt('dubbelkassa'); if(m.erbj) A.hStat('erbjudande_visat', { plats: 'kassaskap' }); },
+    oppnad(m){ m.erbj = m.extra > 0 && S().guide.klar && !VA.kopt('dubbelkassa') && A.farErbjuda('permanent', true); if(m.erbj) A.hStat('erbjudande_visat', { plats: 'kassaskap' }); },
     rita(m, x, y, w, h){
       const info = skapInfo(m);
-      ik('kassaskap', x + w / 2 - 14, y + 2); const tak = VA.kassaTim();
+      ik('kassaskap', x + w / 2 - 14, y + 2);
       stycke(L(['Welcome back! You were away for {0}. The staff put the takings in the safe.', 'Välkommen tillbaka! Du var borta i {0}. Personalen lade intäkterna i kassaskåpet.'], tidLang(m.sek)), x + w / 2, y + 62, w - 16, { size: 13, farg: C.gradde, align: 'center', mitt: true, lh: 16 });
       textIk([{ ik: 'mynt', stor: 1 }, '+' + fmt(m.mynt * (m.dubbel ? 2 : 1))], x + w / 2, y + 116, { size: 26, bold: true, farg: C.guldL, align: 'center' });
-      text(m.full ? L(['The safe was full ({0} h). Come back sooner next time!', 'Kassaskåpet blev fullt ({0} h). Kom tillbaka tidigare nästa gång!'], tak) : L(['The safe holds {0} hours.', 'Kassaskåpet rymmer {0} timmar.'], tak), x + w / 2, y + 150, { size: 11, farg: C.papper2, align: 'center', max: w });
+      // balansen 23 dec 2026: skåpet rymmer det spelaren tjänar medan den spelar. Det gamla skåpet (timmar) finns kvar hos den som köpte Dubbel biljettkassa före ändringen
+      text(m.gammalt ? L(['The safe holds {0} hours.', 'Kassaskåpet rymmer {0} timmar.'], VA.kassaTim()) : VA.kopt('dubbelkassa') ? L(['The safe holds twice what you earn while playing.', 'Kassaskåpet rymmer dubbelt så mycket som du tjänar när du spelar.']) : L(['The safe holds as much as you earn while playing.', 'Kassaskåpet rymmer lika mycket som du tjänar när du spelar.']), x + w / 2, y + 150, { size: 11, farg: C.papper2, align: 'center', max: w });
       const ta = (sedan) => { const n = m.mynt * (m.dubbel ? 2 : 1); S().mynt += n; m.mynt = 0; A.hStat('kassaskap', { plats: sedan ? 'bygg' : 'hamta', mynt: n, dubblat: m.dubbel ? 1 : 0, timmar: Math.round((m.sek || 0) / 360) / 10 }); A.flyg('mynt', V.W / 2, V.H / 2 - 40, n, 10); A.ljud('kassa'); A.spara(); if(sedan) m.efter = sedan; A.stang(); };
       // m5: vad mynten räcker till, och en knapp som hämtar dem och öppnar rätt flik
       let by = y + 172;
@@ -322,7 +323,7 @@ export const RUTOR = {
           if(r === 'ok'){ const n = m.mynt * (m.dubbel ? 2 : 1) + ex; m.mynt = 0; m.extra = 0; A.hStat('kassaskap', { plats: 'kop', mynt: n, dubblat: m.dubbel ? 1 : 0, timmar: Math.round((m.sek || 0) / 360) / 10 }); S().mynt += n; A.flyg('mynt', V.W / 2, V.H / 2 - 40, n, 10); A.spara(); } }, { farg: 'gron', size: 14 }); }   // köpet ger också det som stod i raden
     } },
   saknas: { h: (m) => 58 + 132 + (S().bilj >= 10 ? 54 : 0) + IN.trailerH(m, 'saknas') + (m.kop ? 54 : 0) + 62, titel: () => L(['Not enough coins', 'För lite mynt']), paus: true,
-    oppnad(m){ m.kop = !X.forstaPass && !X.saknasKop; if(m.kop) X.saknasKop = 1; },   // K22: köpet erbjuds högst en gång per pass, aldrig i första passet
+    oppnad(m){ m.kop = A.farErbjuda('valuta'); if(m.kop) A.hStat('erbjudande_visat', { plats: 'biljettsack' }); },   // K22: högst ett erbjudande per pass, aldrig i första passet
     rita(m, x, y, w, h){
       const s = S(), min = Math.max(1, Math.ceil(m.saknas / VA.ipsNu() / 60)), vis = Math.max(1, Math.ceil(min * 60 / (D.FILMTID + D.INSLAPP)));
       textIk([L(['You are {0} short', 'Det fattas {0}'], fmt(m.saknas)), { ik: 'mynt' }], x + w / 2, y + 22, { size: 18, bold: true, farg: C.guldL, align: 'center' });
@@ -357,10 +358,10 @@ export const RUTOR = {
     rita(m, x, y, w, h){
       const s = S().saker.find(a => a.u === m.u); if(!s){ A.stang(); return; } const d = D.SAKER[s.id], b = G.sak(s.id, d.w, d.h, s.n, 0).c, bw = r2((w - 8) / 2);
       papper(x, y, w, 96); rit(b, x + 14 + (b.width < 30 ? 16 : 0), y + r2((92 - b.height * 2) / 2));
-      if(d.typ === 'disk'){ text(L(['Level {0} of 5', 'Nivå {0} av 5'], s.n), x + 96, y + 18, { size: 14, bold: true });
+      if(d.typ === 'disk'){ text(L(['Level {0} of 10', 'Nivå {0} av 10'], s.n), x + 96, y + 18, { size: 14, bold: true });
         stycke(s.id === 'kassa' ? (VA.pers('kassa') ? L(['The cashier sells {0} tickets per second.', 'Kassörskan säljer {0} biljetter i sekunden.'], String(D.PERSONAL.kassa.takt[VA.pers('kassa')]).replace('.', LANG === 'en' ? '.' : ',')) : L(['Tap the box office to sell a ticket. A cashier does it for you.', 'Tryck på kassan för att sälja en biljett. En kassörska gör det åt dig.'])) : L(['Sells for {0} coins each.', 'Säljer för {0} mynt styck.'], fmt(VA.diskPris(s))), x + 96, y + 40, w - 108, { size: 12, farg: C.text2, maxRader: 3, lh: 14 }); }
       else { text(L(['+{0} charm', '+{0} trivsel'], d.triv), x + 96, y + 18, { size: 14, bold: true }); stycke(L(['Charm gives more stars from every guest.', 'Trivsel ger fler stjärnor från varje gäst.']), x + 96, y + 40, w - 108, { size: 12, farg: C.text2, lh: 14 }); }
-      if(d.typ === 'disk' && s.n < 5){ const k = prisKnapp('sakUpp', VA.uppPris(s), () => VA.uppSak(s.u)); knapp(k.id, x, y + 106, w, 48, L(['Upgrade', 'Uppgradera']) + ' · ' + k.etikett, k.fn, { farg: k.farg, ik: 'uppgr', size: 14 }); }
+      if(d.typ === 'disk' && s.n < D.MAXDISK){ const k = prisKnapp('sakUpp', VA.uppPris(s), () => VA.uppSak(s.u)); knapp(k.id, x, y + 106, w, 48, L(['Upgrade', 'Uppgradera']) + ' · ' + k.etikett, k.fn, { farg: k.farg, ik: 'uppgr', size: 14 }); }
       else if(s.id === 'kassa' || d.typ === 'disk') text(L(['Highest level', 'Högsta nivån']), x + w / 2, y + 130, { size: 13, bold: true, farg: C.gradde, align: 'center' });
       knapp('sakFlytta', x, y + 162, d.typ === 'dekor' || s.id === 'kassa' ? bw : w, 46, L(['Move', 'Flytta']), () => A.placera(s.id, s.u), { farg: 'gradde', ik: 'flytta', size: 13 });
       if(d.typ === 'dekor') knapp('sakLager', x + bw + 8, y + 162, bw, 46, L(['Store away', 'Till förrådet']), () => { VA.tillLager(s.u); A.spara(); A.stang(); }, { farg: 'gradde', ik: 'lada', size: 12 });

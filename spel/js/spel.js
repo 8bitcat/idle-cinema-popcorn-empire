@@ -10,7 +10,7 @@ import * as VA from './varld.js';
 import { R, UT, DORR, KORR } from './varld.js';
 import * as PL from './plattform.js';
 import { tyg, list, lampor, cv, g, V, C, Q, r2, storlek, fmt, text, textBredd, stycke, rekt, rit, ik, biljett, skylt, stapel, prick, knapp, yta, KN, UI, A, X, nedtryckt, textIk, ikL } from './ui.js';
-import { RUTOR, nastaSteg, oppnaSteg, tidLang, kanBygga } from './rutor.js';
+import { RUTOR, nastaSteg, oppnaSteg, tidLang, kanBygga, byggVal } from './rutor.js';
 import * as SC from './scen.js';
 import * as FE from './festival.js';
 import * as ST from './stad.js';
@@ -41,6 +41,14 @@ const klampKam = (y) => Math.max(Math.min(camMin(), camMax()), Math.min(camMax()
 window.addEventListener('resize', () => { storlek(); X.cam.y = klampKam(X.cam.y); });
 storlek();
 X.forstaPass = S().sessioner === 0;
+// balansen 23 dec 2026: högst ett köperbjudande per pass, och i den här ordningen: först Premiärpaketet, sedan det som gäller för alltid
+// (kassaskåpets rad och Röda mattan), sist Biljettsäcken. Ett nytt pass börjar också när spelaren har varit borta i en timme.
+// varannan = bara vartannat pass (kassaskåpet öppnas först i varje pass och skulle annars alltid ta platsen)
+A.farErbjuda = (sort, varannan) => {
+  const s = S(), startSett = !!s.erbj.start || !!s.kop.startpaket || VA.kopt('premiar'), permSett = !!s.erbj.perm || !!s.erbj.roda || (VA.kopt('dubbelkassa') && VA.kopt('rodamattan'));
+  if(X.forstaPass || X.erbjudet || (sort !== 'start' && !startSett) || (sort === 'valuta' && !permSett) || (varannan && (s.sessioner + (X.atervand | 0)) % 2)) return false;
+  X.erbjudet = sort; if(sort === 'permanent') s.erbj.perm = Date.now(); return true;
+};
 
 // ---------- köpen, statistiken och notiserna ----------
 const hStat = (n, f) => PL.h(n, f);
@@ -138,7 +146,7 @@ UT.affisch = (film) => { S().nytt.film = 1; A.ko('affisch', { film: film.id }); 
 UT.guldduk = (genre) => { A.ko('guldduk', { genre }); };
 // m3: delmålet är klart: mynten flyger från raden till räknaren
 UT.delmal = (d) => { hStat('delmal', { plats: d.typ + d.mal }); if(X.snabb) return; X.delBlink = 0.8; flyg('mynt', V.W / 2, V.ST + 122, d.mynt, 6); ljud('pling'); A.toast(L(['Goal reached! +{0} coins', 'Delmålet klart! +{0} mynt'], fmt(d.mynt))); };
-UT.niva = (n) => { hStat('niva', { plats: 'n' + (n + 1) }); S().nytt.bygg = 1; X.fira = { t: 0, niva: n }; if(!X.snabb){ ljud('fanfar'); konfetti(V.W / 2, V.H * 0.35, 90); } VA.spara(); };
+UT.niva = (n) => { window.balans8?.niva(n + 1); hStat('niva', { plats: 'n' + (n + 1) }); S().nytt.bygg = 1; X.fira = { t: 0, niva: n }; if(!X.snabb){ ljud('fanfar'); konfetti(V.W / 2, V.H * 0.35, 90); } VA.spara(); };
 
 // ---------- kameran ----------
 function visaRum(rum, direkt){ const mal = klampKam(rum ? (rum.y0 - 2) * TS - hudH() - 8 : camMax()); if(direkt) X.cam.y = mal; else X.cam.mal = mal; }
@@ -153,7 +161,7 @@ function placeraKlart(){
   const p = X.place; if(!p) return;
   if(p.u){ if(VA.flyttaSak(p.u, p.x, p.y)){ X.place = null; VA.spara(); } else nejSkak(); return; }
   const r = VA.stallSak(p.id, p.x, p.y);
-  if(r.ok){ X.place = null; hStat('byggt', { plats: p.id }); VA.spara(); if(D.SAKER[p.id].typ === 'dekor' && !S().erbj.roda && !X.forstaPass && !VA.kopt('rodamattan')){ S().erbj.roda = Date.now(); A.ko('erbj', { k: 'rodamattan' }); } }
+  if(r.ok){ X.place = null; hStat('byggt', { plats: p.id }); VA.spara(); if(D.SAKER[p.id].typ === 'dekor' && !S().erbj.roda && !VA.kopt('rodamattan') && A.farErbjuda('permanent')){ S().erbj.roda = Date.now(); A.ko('erbj', { k: 'rodamattan' }); } }
   else if(r.saknas){ X.place = null; A.saknas(r, 'sak'); } else nejSkak();
 }
 function nejSkak(){ X.skak = 0.3; ljud('oj'); }
@@ -531,9 +539,10 @@ function uppdatera(dt){
   // kön av rutor: en i taget, aldrig under guiden, firandet eller medan något ställs ut
   if(!X.modal && X.ko.length && !guideAktiv() && !X.place && !X.fira){ X.koT += dt; if(X.koT > 0.35){ X.koT = 0; const k = X.ko.shift(); A.oppna(k.typ, k.data); } } else X.koT = 0;
   // startpaketet: en gång, efter den första fulla salongen, tidigast i pass 3 (aldrig i guiden)
-  const s = S(); if(!s.erbj.start && s.fullSal > 0 && s.sessioner >= 3 && !s.kop.startpaket && !VA.kopt('premiar') && !guideAktiv() && X.fullNu){ s.erbj.start = Date.now(); hStat('erbjudande_visat', { plats: 'startpaket' }); A.ko('erbj', { k: 'startpaket' }); }
+  const s = S(); if(!s.erbj.start && s.fullSal > 0 && s.sessioner >= 3 && !s.kop.startpaket && !VA.kopt('premiar') && !guideAktiv() && X.fullNu && A.farErbjuda('start')){ s.erbj.start = Date.now(); hStat('erbjudande_visat', { plats: 'startpaket' }); A.ko('erbj', { k: 'startpaket' }); }
   X.fullNu = false;
-  sparT += dt; if(sparT > 5){ sparT = 0; VA.spara(); }
+  window.balans8?.tick(dt);
+  sparT += dt; if(sparT > 5){ sparT = 0; VA.spara(); if(s.guide.klar && !byggVal().length) window.balans8?.ingetAttKopa(); }
 }
 const fullForr = UT.full; UT.full = (i) => { fullForr(i); X.fullNu = true; };
 function rita(dt){
@@ -554,18 +563,19 @@ function start(){
   const s = S(); s.sessioner++; if(s.sistDag !== VA.idag()){ s.sistDag = VA.idag(); s.speldagar++; }
   PL.startaStats(VA.befintlig);
   PL.startaButik(() => VA.layout());
-  PL.startaNotiser({ lage: () => ({ kassaFull: s.ips > 0 && s.guide.klar ? Date.now() + VA.kassaTim() * 3600e3 : null, kassaSumma: fmt(s.ips * VA.kassaTim() * 3600 * D.BORTA_ANDEL), premiar: L(D.kvallensPremiar(Date.now() + (new Date().getHours() >= D.PREMIAR_FRAN ? 864e5 : 0)).namn), gava: true }),
+  PL.startaNotiser({ lage: () => ({ kassaFull: s.ips > 0 && s.guide.klar && VA.skapFullt().mynt > 0 ? Date.now() + VA.skapFullt().sek * 1000 : null, kassaSumma: fmt(VA.skapFullt().mynt), premiar: L(D.kvallensPremiar(Date.now() + (new Date().getHours() >= D.PREMIAR_FRAN ? 864e5 : 0)).namn), gava: true }),
     serverInfo: () => ({ namn: S().namn, stjarnor: S().niva + 1, svit: S().dag.svit, idag: S().idagDag === VA.idag() ? S().idagSalda : 0 }) });
   PL.startaUppdatering();
   X.nastaA = nastaVal() || VA.delmal() ? 1 : 0;
   X.cam.y = klampKam(camMax() - 60);
   // kassaskåpet: det biografen tjänat medan spelaren var borta (den enda rutan som öppnas av sig själv vid start)
-  const b = VA.bortaMynt(); if(b && b.mynt > 0) A.ko('kassaskap', b);
+  const b = VA.bortaMynt(); if(b && b.mynt > 0) A.ko('kassaskap', VA.tomSkap(b));
   if(!s.guide.klar){ if(s.guide.steg === 0){ for(let i = 0; i < 3; i++) VA_slappIn(); } GUIDE[Math.min(s.guide.steg, GUIDE.length - 1)].in?.(); if(s.guide.steg >= 4) visaRum(VA.salRum(0), true); else X.cam.y = klampKam((VA.salRum(0).y0 - 2) * TS - hudH() - 8); }
   if(s.guide.klar && s.visningar > 0) VA.forfyll();   // m9: salongerna spelar vidare när spelaren kommer tillbaka
   for(let i = 0; i < 20; i++) VA.steg(0.1);
   VA.spara();
-  document.addEventListener('visibilitychange', () => { if(document.hidden) VA.spara(); else { sist = performance.now(); const b2 = VA.bortaMynt(); if(b2 && b2.mynt > 0 && !X.modal) A.ko('kassaskap', b2); VA.S.sist = Date.now(); } });
+  document.addEventListener('visibilitychange', () => { if(document.hidden) VA.spara(); else { sist = performance.now(); if(Date.now() - VA.S.sist > 3600e3){ X.erbjudet = null; X.atervand = (X.atervand | 0) + 1; }
+    const b2 = VA.bortaMynt(); if(b2 && b2.mynt > 0 && !X.modal && !X.ko.some(k => k.typ === 'kassaskap')) A.ko('kassaskap', VA.tomSkap(b2)); VA.S.sist = Date.now(); } });
   window.addEventListener('pagehide', () => VA.spara());
   requestAnimationFrame(bild);
 }

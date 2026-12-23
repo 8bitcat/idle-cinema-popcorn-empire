@@ -88,7 +88,7 @@ SAKRIT.guldpalm = (P) => SAKRIT.palm(P, 1, 1);
 const SAKH = { kassa: 41, popcorn: 37, guldpop: 37, lask: 37, godis: 31, vaxt: 28, bank: 19, affisch: 31, lampa: 35, matta: 32, palm: 38, guldpalm: 38, fontan: 39, staty: 38, neon: 35, rodmatta: 32, guldrep: 19, stralkastare: 33, fotovagg: 42 };
 export const PLATT = { matta: 1, rodmatta: 1 };
 export function nySak(id, h, rita, platt){ SAKRIT[id] = rita; SAKH[id] = h; if(platt) PLATT[id] = 1; }
-export function sak(id, w, h, niva = 1, variant = 0){
+export function sak(id, w, h, niva = 1, variant = 0){ niva = Math.min(5, niva);
   return minns(`sak:${id}:${niva}:${variant}`, () => { const hh = SAKH[id] || h * T, P = Pix(w * T + 2, hh + 2), Q = Pix(w * T, hh);
     SAKRIT[id](Q, niva, variant);
     for(let y = 0; y < hh; y++) for(let x = 0; x < w * T; x++){ const c = Q.get(x, y); if(c >= 0) P.px(x + 1, y + 1, c, Q.d[y * Q.w + x] === 0x1e1a14 && !PLATT[id] ? 0.28 : 1); }

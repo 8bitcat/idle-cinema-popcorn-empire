@@ -4,13 +4,13 @@
 // genom alla rum. Lobbyn ligger på y = 0 … och rummen byggs uppåt (negativa y). Gatan ligger nedanför lobbyn.
 import { NIVAER, NIVAMULT, NIVAIPS, nivaAv, SAL_NIVA, SAL_PRIS, MAXRADER, PLATSER, MAXDUK, radPris, dukPris, DUKMULT, DUKSTJ, BILJETT, RUM, SAKER, MAXDEKOR, DISKMULT,
   sakPris, diskUppPris, kassaUppPris, KASSAMULT, PERSONAL, personalPris, GENRER, FILMER, FORSTA, kvallensPremiar, arPremiar, DAGKORT, FILMTID, INSLAPP, KASSASKAP_TIM,
-  BORTA_ANDEL, GANGFART, FOLKTAK, NAMN_A, NAMN_B, DELMAL, DELMAL_SEK } from './data.js';
+  SKAP_FULLT, MAXDISK, REGLER, GAMLASTJ, BORTA_ANDEL, GANGFART, FOLKTAK, NAMN_A, NAMN_B, DELMAL, DELMAL_SEK } from './data.js';
 
 export const KEY = 'idlecinema.spel';
 export const DORR = 5, KORR = 10;
 export const idag = (t = Date.now()) => { const d = new Date(t); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 function nyttSpel(){
-  return { v: 1, mynt: 20, bilj: 5, stj: 0, niva: 0, tjanat: 0, salda: 0, visningar: 0,
+  return { v: 1, regler: REGLER, spelat: 0, mynt: 20, bilj: 5, stj: 0, niva: 0, tjanat: 0, salda: 0, visningar: 0,
     rum: ['sal'], sal: [{ rader: 2, duk: 0, smuts: 0, dricks: 0 }], vanthall: 0,
     saker: [{ u: 1, id: 'kassa', x: 2, y: 0, n: 1 }, { u: 2, id: 'popcorn', x: 6, y: 0, n: 1, trasig: 1 }], nid: 3, lager: {},
     personal: {}, gratisAnst: 0, filmer: {}, affischer: {}, guldduk: {},
@@ -20,7 +20,18 @@ function nyttSpel(){
 }
 export const befintlig = (() => { try { return !!localStorage.getItem(KEY); } catch { return false; } })();
 export let S;
-try { S = Object.assign(nyttSpel(), JSON.parse(localStorage.getItem(KEY) || 'null') || {}); } catch { S = nyttSpel(); }
+try { const f = JSON.parse(localStorage.getItem(KEY) || 'null'); S = Object.assign(nyttSpel(), f || {}); if(f && (f.regler | 0) < REGLER) nyaRegler(); } catch { S = nyttSpel(); }
+// balansen 23 dec 2026: en sparfil från före ändringen (1.0–1.1.0) räknas om en gång. Ingen förlorar något:
+// nivån och hur långt spelaren har kommit in i den är desamma, det första kassaskåpet är lika stort som det gamla, och den som
+// redan har köpt Dubbel biljettkassa (eller Premiärpalatset) behåller sitt gamla kassaskåp för alltid.
+function nyaRegler(){
+  const n = Math.max(0, Math.min(NIVAER.length - 1, S.niva | 0)), g0 = GAMLASTJ[n], g1 = GAMLASTJ[n + 1], y0 = NIVAER[n].stj;
+  S.stj = g1 == null ? y0 + Math.max(0, S.stj - g0) : Math.max(S.stj, Math.ceil(y0 + (NIVAER[n + 1].stj - y0) * Math.max(0, Math.min(0.999, (S.stj - g0) / (g1 - g0)))));
+  S.spelat = Math.round((S.ips || 0) * KASSASKAP_TIM * 3600 * BORTA_ANDEL); S.skapForst = 1;
+  if(S.kop && (S.kop.dubbelkassa || S.kop.premiar)) S.skapGammalt = 1;
+  if(S.dag) S.dag.svit = Math.max(S.dag.svit | 0, S.dag.kort | 0);   // gåvorna räknas, inte dagarna i rad
+  S.regler = REGLER;
+}
 export function spara(){ S.sist = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* fullt */ } }
 export function nollstall(){ try { localStorage.removeItem(KEY); } catch { /* ok */ } S = nyttSpel(); }
 
@@ -168,7 +179,7 @@ export const genreKlar = (id) => FILMER.filter(f => f.genre === id).every(f => S
 
 // ---------- pengar och stjärnor ----------
 // nk = nyckeln för talet som visas: en disk visar ett tal åt gången och räknar ihop det som säljs tätt efter varandra
-export function tjana(n, x, y, tyst, nk){ n = Math.round(n); if(n <= 0) return; S.mynt += n; S.tjanat += n; R.inkAcc += n; if(x != null) UT.mynt(x, y, n, tyst, nk); }
+export function tjana(n, x, y, tyst, nk){ n = Math.round(n); if(n <= 0) return; S.mynt += n; S.tjanat += n; S.spelat += n; R.inkAcc += n; if(x != null) UT.mynt(x, y, n, tyst, nk); }
 export function geStj(n, x, y){
   n = Math.round(n); if(n <= 0) return; S.stj += n; UT.stj(x, y, n);
   const ny = nivaAv(S.stj); if(ny > S.niva){ S.niva = ny; UT.niva(ny); for(let i = 0; i < R.sal.length; i++) if(R.sal[i].lage === 'in' && !sittande(i)) R.sal[i].film = valjFilm(i); }
@@ -183,7 +194,7 @@ export function delmal(){
   if(!S.guide.klar) return null; if(!S.del) S.del = { nr: 0, bas: delVarde(delDef(0).typ) };
   const d = delDef(S.del.nr); return { typ: d.typ, mal: d.n, nu: Math.max(0, Math.min(d.n, delVarde(d.typ) - S.del.bas)), mynt: Math.max(15, Math.round(ipsNu() * DELMAL_SEK / 5) * 5) };
 }
-function delKoll(){ const d = delmal(); if(!d || d.nu < d.mal) return; S.mynt += d.mynt; S.tjanat += d.mynt; S.del = { nr: S.del.nr + 1, bas: delVarde(delDef(S.del.nr + 1).typ) }; UT.delmal(d); }
+function delKoll(){ const d = delmal(); if(!d || d.nu < d.mal) return; S.mynt += d.mynt; S.tjanat += d.mynt; S.spelat += d.mynt; S.del = { nr: S.del.nr + 1, bas: delVarde(delDef(S.del.nr + 1).typ) }; UT.delmal(d); }
 
 // ---------- publiken ----------
 function nyGast(x, y){ const r = Math.random; return { id: R.nid++, x, y, dir: 0, gt: r() * 4, lage: 'in', vag: [], look: { hud: r() * 5 | 0, har: r() * 6 | 0, fris: r() * 4 | 0, troja: r() * 8 | 0, byxa: r() * 4 | 0 }, sal: -1, rad: -1, plats: -1, show: 0, vill: [], bar: 0, t: 0, hopp: 0, jubel: 0 }; }
@@ -396,7 +407,7 @@ export function stallSak(id, x, y){
 export function flyttaSak(u, x, y){ const s = S.saker.find(a => a.u === u); if(!s || !kanStalla(s.id, x, y, u)) return false; s.x = x; s.y = y; layout(); UT.damm(x + SAKER[s.id].w / 2, y + SAKER[s.id].h - 0.2, 4); return true; }
 export function tillLager(u){ const s = S.saker.find(a => a.u === u); if(!s || SAKER[s.id].typ === 'disk') return false; S.saker = S.saker.filter(a => a.u !== u); S.lager[s.id] = (S.lager[s.id] | 0) + 1; layout(); return true; }
 export const uppPris = (s) => s.id === 'kassa' ? kassaUppPris(s.n) : diskUppPris(s.id, s.n);
-export function uppSak(u){ const s = S.saker.find(a => a.u === u); if(!s || s.n >= 5 || SAKER[s.id].typ !== 'disk') return { ok: false }; const pris = uppPris(s); if(!betala(pris)) return nej(pris); s.n++; UT.damm(s.x + SAKER[s.id].w / 2, s.y + 0.6, 5); return { ok: true }; }
+export function uppSak(u){ const s = S.saker.find(a => a.u === u); if(!s || s.n >= MAXDISK || SAKER[s.id].typ !== 'disk') return { ok: false }; const pris = uppPris(s); if(!betala(pris)) return nej(pris); s.n++; UT.damm(s.x + SAKER[s.id].w / 2, s.y + 0.6, 5); return { ok: true }; }
 export function laga(u){ const s = S.saker.find(a => a.u === u); if(!s || !s.trasig) return false; delete s.trasig; UT.damm(s.x + 0.5, s.y + 0.4, 6); UT.ljud('bygg'); return true; }
 export const anstPris = (id) => S.gratisAnst > 0 ? 0 : personalPris(id, pers(id));
 export function anstall(id){ const d = PERSONAL[id], n = pers(id); if(n >= d.max) return { ok: false }; if(S.niva < d.niva) return { ok: false, las: d.niva }; const pris = anstPris(id);
@@ -429,15 +440,24 @@ export const gavaKlar = () => S.dag.senast !== idag();
 export function dagensKort(nr = S.dag.kort % 7){ const k = DAGKORT[nr], bonus = 1; return { mynt: k.mynt ? Math.round(ipsKop() * 60 * k.mynt * bonus / 10) * 10 : 0, bilj: k.bilj || 0 }; }
 export const svitBonus = (svit = S.dag.svit) => Math.min(100, Math.max(0, svit - 1) * 10);
 export function taGava(){
-  if(!gavaKlar()) return null; const igar = idag(Date.now() - 864e5);
-  S.dag.svit = S.dag.senast === igar ? S.dag.svit + 1 : 1; const k = dagensKort(); k.mynt = Math.round(k.mynt * (1 + svitBonus() / 100));
+  if(!gavaKlar()) return null;
+  S.dag.svit++;   // gåvorna räknas, inte dagarna i rad: en missad dag kostar ingenting
+  const k = dagensKort(); k.mynt = Math.round(k.mynt * (1 + svitBonus() / 100));
   S.dag.senast = idag(); S.dag.kort++; S.mynt += k.mynt; S.bilj += k.bilj; spara(); return k;
 }
-// kassaskåpet: vad biografen tjänat medan spelaren var borta
-// extra = vad Dubbel biljettkassa hade lagt till: biljettintäkten en gång till, och hela intäkten för timmarna över taket (p2)
-export function bortaMynt(){ const sek = (Date.now() - (S.sist || Date.now())) / 1000; if(sek < 90 || !S.guide.klar || !S.ips) return null; const tak = kassaTim() * 3600, ipsB = Math.min(S.ips, S.ipsB ?? S.ips * 0.6);
-  const extra = kopt('dubbelkassa') ? 0 : Math.round((ipsB * Math.min(sek, tak) + (S.ips + ipsB) * Math.max(0, Math.min(sek, tak * 2) - tak)) * BORTA_ANDEL);
-  return { sek, full: sek >= tak, mynt: Math.round(S.ips * Math.min(sek, tak) * BORTA_ANDEL), extra }; }
+// kassaskåpet: vad biografen tjänat medan spelaren var borta. Skåpet rymmer lika mycket som spelaren har tjänat genom att spela sedan det
+// senast tömdes (S.spelat), dubbelt med Dubbel biljettkassa, och blir fullt på fyra timmar. Det som inte hann in ligger kvar till nästa gång.
+// extra = vad Dubbel biljettkassa hade lagt till: biljettintäkten en gång till och ett dubbelt så stort skåp (p2)
+const skapGanger = () => kopt('dubbelkassa') ? 2 : 1;
+const skapSumma = (sek) => S.skapGammalt ? Math.round(S.ips * Math.min(sek, kassaTim() * 3600) * BORTA_ANDEL)
+  : Math.round(Math.min(S.ips * Math.min(sek, KASSASKAP_TIM * 3600) * BORTA_ANDEL, S.skapForst ? Infinity : S.spelat * skapGanger() * Math.min(1, sek / SKAP_FULLT)));
+export const skapFullt = () => { const sek = S.skapGammalt || S.skapForst ? kassaTim() * 3600 : SKAP_FULLT; return { sek, mynt: skapSumma(sek) }; };
+export function bortaMynt(){ const sek = (Date.now() - (S.sist || Date.now())) / 1000; if(sek < 90 || !S.guide.klar || !S.ips) return null;
+  const mynt = skapSumma(sek), ipsB = Math.min(S.ips, S.ipsB ?? S.ips * 0.6);
+  const extra = kopt('dubbelkassa') ? 0 : Math.max(0, Math.round(mynt * (1 + 2 * ipsB / S.ips)));
+  return { sek, full: sek >= skapFullt().sek, mynt, extra, gammalt: !!(S.skapGammalt || S.skapForst) }; }
+// skåpet visas: det som ligger i det räknas av från det spelaren har spelat ihop
+export function tomSkap(b){ if(!b) return b; if(!S.skapGammalt) S.spelat = S.skapForst ? 0 : Math.max(0, S.spelat - b.mynt / skapGanger()); S.skapForst = 0; return b; }
 
 // ---------- provspelaren (tools/sim.cjs): trycker i kassan, städar och köper det billigaste som går ----------
 export function bot(o = {}){
@@ -450,7 +470,7 @@ export function bot(o = {}){
     for(const [typ, d] of Object.entries(RUM)) if(!harRum(typ) && S.niva >= d.niva) val.push([d.pris, () => kopRum(typ)]);
     for(const [id, d] of Object.entries(PERSONAL)) if(S.niva >= d.niva && pers(id) < d.max) val.push([anstPris(id), () => anstall(id)]);
     for(const [id, d] of Object.entries(SAKER)){ if(d.kop || d.bilj || S.niva < d.niva) continue; if(antal(id) < (d.typ === 'disk' ? d.max(S.niva) : 2)){ const p = forstaPlats(id); if(p) val.push([sakPris(id, antal(id)) * (d.typ === 'dekor' ? 3 : 1), () => stallSak(id, p[0], p[1])]); } }
-    for(const s of S.saker) if(SAKER[s.id].typ === 'disk' && s.n < 5) val.push([uppPris(s), () => uppSak(s.u)]);
+    for(const s of S.saker) if(SAKER[s.id].typ === 'disk' && s.n < MAXDISK) val.push([uppPris(s), () => uppSak(s.u)]);
     KROK.bot(val);
     val.sort((a, b) => a[0] - b[0]);
     if(!val.length || val[0][0] > S.mynt || !val[0][1]().ok) break;
