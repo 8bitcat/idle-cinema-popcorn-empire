@@ -1,9 +1,38 @@
 {
- "popcorn": ["Baldi Popcorn", "40 tiket emas"],
- "startpaket": ["Pek Perdana", "15,000 syiling, mesin popcorn emas, poster"],
- "biljettsack": ["Guni Tiket", "Syiling bernilai kira-kira dua jam hasil"],
- "rodamattan": ["Hiasan Karpet Merah", "Karpet merah, tali emas, lampu, +10% bintang"],
- "dubbelkassa": ["Kaunter Berganda", "Hasil kaunter berganda, peti besi besar"],
- "valv": ["Bilik Kebal Pengarah", "Syiling untuk satu tahap, staf, hiasan"],
- "premiar": ["Pas Istana Perdana", "Semua pek sekali beli dan 500 tiket emas"]
+ "popcorn": [
+  "Baldi Popcorn",
+  "40 tiket emas"
+ ],
+ "startpaket": [
+  "Pek Perdana",
+  "15,000 syiling, mesin popcorn emas, poster"
+ ],
+ "biljettsack": [
+  "Guni Tiket",
+  "Syiling bernilai kira-kira dua jam hasil"
+ ],
+ "rodamattan": [
+  "Hiasan Karpet Merah",
+  "Karpet merah, tali emas, lampu, +10% bintang"
+ ],
+ "dubbelkassa": [
+  "Kaunter Berganda",
+  "Hasil kaunter berganda, peti besi besar"
+ ],
+ "valv": [
+  "Bilik Kebal Pengarah",
+  "Syiling untuk satu tahap, staf, hiasan"
+ ],
+ "premiar": [
+  "Pas Istana Perdana",
+  "Semua pek sekali beli dan 500 tiket emas"
+ ],
+ "premiarkvall": [
+  "Malam Tayangan Perdana",
+  "Sejam bintang berganda, bila-bila masa"
+ ],
+ "festivalpass": [
+  "Pas Festival",
+  "Tangga pas: hiasan dan poster festival"
+ ]
 }

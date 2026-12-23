@@ -45,7 +45,7 @@ Jaa kaverikoodisi ja katso, kenen elokuvateatteri loistaa kirkkaimmin.
 
 Käsin piirrettyä pikseligrafiikkaa. Lyhyet pelikerrat, yksi käsi, pystynäyttö.
 
-Ei mainoksia, ei aarrearkkuja eikä seurantaa. Jokaiseen elokuvateatteriin pääsee maksamatta. Valinnaiset ostot: Ensi-iltapalatsi, Ohjaajan holvi, Tuplakassa, Punamattosetti, Ensi-iltapaketti, Lippusäkki ja Popcornsanko.
+Ei mainoksia, ei aarrearkkuja eikä seurantaa. Jokaiseen elokuvateatteriin pääsee maksamatta. Valinnaiset ostot: Ensi-iltapalatsi, Festivaalipassi, Ensi-iltailta, Ohjaajan holvi, Tuplakassa, Punamattosetti, Ensi-iltapaketti, Lippusäkki ja Popcornsanko.
 
 Saatavilla 15 kielellä.
 ```
@@ -68,4 +68,18 @@ https://8bitcat.github.io/idle-cinema-popcorn-empire/
 **Copyright**
 ```
 2026 8bitcat
+```
+
+**What's New** (1.1)
+```
+Uutta maalia seiniin ja paljon lisää tekemistä.
+
+• Kaikki grafiikka on piirretty uudelleen: yleisö, henkilökunta, huoneet, elokuvat, julisteet ja valikot.
+• Elokuvafestivaali joka viikonloppu: esitä kilpailuelokuvat, vakuuta tuomaristo ja voita mitaleja.
+• Kolme uutta tehtävää joka päivä.
+• Paranna jokaista salia aina kultaiseen esirippuun asti.
+• Elokuvakriitikot ja filmitähdet tulevat käymään. Pidä paikat siistinä!
+• Onko Ensi-iltapalatsi valmis? Muuta uuteen kaupunkiin ja aloita alusta useammilla tähdillä.
+• Vieraile ystävän elokuvateatterissa ja jätä arvostelu.
+• Numerot ja hinnat on helpompi lukea.
 ```

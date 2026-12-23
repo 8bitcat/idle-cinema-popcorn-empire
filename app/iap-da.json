@@ -1,9 +1,38 @@
 {
- "popcorn": ["Popcornspand", "40 guldbilletter"],
- "startpaket": ["Premierepakken", "15.000 mønter, guldpopcornmaskine, plakat"],
- "biljettsack": ["Billetsæk", "Mønter for cirka to timers indtjening"],
- "rodamattan": ["Rød løber-pynt", "Rød løber, guldreb, lys og +10 % stjerner"],
- "dubbelkassa": ["Dobbelt billetluge", "Dobbelt indtjening og større pengeskab"],
- "valv": ["Instruktørens boks", "Mønter til et niveau, ekstra hold og pynt"],
- "premiar": ["Premierepaladset", "Alle engangspakker og 500 guldbilletter"]
+ "popcorn": [
+  "Popcornspand",
+  "40 guldbilletter"
+ ],
+ "startpaket": [
+  "Premierepakken",
+  "15.000 mønter, guldpopcornmaskine, plakat"
+ ],
+ "biljettsack": [
+  "Billetsæk",
+  "Mønter for cirka to timers indtjening"
+ ],
+ "rodamattan": [
+  "Rød løber-pynt",
+  "Rød løber, guldreb, lys og +10 % stjerner"
+ ],
+ "dubbelkassa": [
+  "Dobbelt billetluge",
+  "Dobbelt indtjening og større pengeskab"
+ ],
+ "valv": [
+  "Instruktørens boks",
+  "Mønter til et niveau, ekstra hold og pynt"
+ ],
+ "premiar": [
+  "Premierepaladset",
+  "Alle engangspakker og 500 guldbilletter"
+ ],
+ "premiarkvall": [
+  "Premiereaften",
+  "En time med dobbelte stjerner, når du vil"
+ ],
+ "festivalpass": [
+  "Festivalpasset",
+  "Passtigen: festivaldekor og plakater"
+ ]
 }

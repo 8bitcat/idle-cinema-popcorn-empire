@@ -48,6 +48,8 @@ const PRODUKTER = [
   { sku: PFX + 'rodamattan', typ: 'NON_CONSUMABLE', usd: 3.99, loc: { 'en-US': ['Red Carpet Decor', 'Red carpet, gold rope, spotlight, +10% stars'], sv: ['Röda mattan-dekor', 'Röd matta, guldrep, ljus och +10 % stjärnor'] } },
   { sku: PFX + 'dubbelkassa', typ: 'NON_CONSUMABLE', usd: 4.99, loc: { 'en-US': ['Double Box Office', 'Double box office income, bigger safe'], sv: ['Dubbel biljettkassa', 'Dubbla kassaintäkter och större kassaskåp'] } },
   { sku: PFX + 'valv', typ: 'NON_CONSUMABLE', usd: 9.99, loc: { 'en-US': ["Director's Vault", 'Coins for a level, extra staff, decor'], sv: ['Regissörens valv', 'Mynt för en nivå, extra personal och dekor'] } },
+  { sku: PFX + 'premiarkvall', typ: 'CONSUMABLE', usd: 1.99, loc: { 'en-US': ['Premiere Night', 'One hour of double stars, start any time'], sv: ['Premiärkväll', 'En timme med dubbla stjärnor, när du vill'] } },   // p4 (rapporten 22 dec), kommer med 1.0.1
+  { sku: PFX + 'festivalpass', typ: 'NON_CONSUMABLE', usd: 4.99, loc: { 'en-US': ['Festival Pass', 'Pass ladder: festival decor and posters'], sv: ['Festivalpasset', 'Passtegen: festivaldekor och affischer'] } },   // p7 (spår C2), gäller alla festivaler
   { sku: PFX + 'premiar', typ: 'NON_CONSUMABLE', usd: 19.99, loc: { 'en-US': ['Premiere Palace Pass', 'Every one-time pack and 500 golden tickets'], sv: ['Premiärpalatset', 'Alla engångspaket och 500 guldbiljetter'] } },
 ];
 // övriga språk: app/iap-<ASC-språk>.json { "<nyckel>": [namn, beskrivning] } (skrivs av spelsessionen med översättningarna)
@@ -135,9 +137,9 @@ if (cmd === 'bild') {
   }
 }
 if (cmd === 'not') {
-  const text = process.argv[3];
-  if (!text) throw new Error('ange texten: node asc/asc-iap.mjs not "…"');
-  for (const iap of await befintliga()) {
+  const text = process.argv[3], bara = process.argv[4];   // bara = del av produkt-id (rör inte köp som ligger hos App Review)
+  if (!text) throw new Error('ange texten: node asc/asc-iap.mjs not "…" [del av produkt-id]');
+  for (const iap of (await befintliga()).filter((i) => !bara || i.attributes.productId.includes(bara))) {
     await call('PATCH', `/v2/inAppPurchases/${iap.id}`, { data: { type: 'inAppPurchases', id: iap.id, attributes: { reviewNote: text } } });
     console.log(`✓ Review Notes: ${iap.attributes.productId}`);
   }

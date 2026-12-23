@@ -45,7 +45,7 @@ Teile deinen Freundescode und sieh nach, wessen Kino am hellsten strahlt.
 
 Handgezeichnete Pixelgrafik. Kurze Runden, eine Hand, Hochformat.
 
-Keine Werbung, keine Lootboxen und kein Tracking. Jedes Kino ist erreichbar, ohne zu bezahlen. Optionale Käufe: Premierenpalast-Pass, Tresor des Regisseurs, Doppelte Kasse, Roter-Teppich-Deko, Premierenpaket, Ticketsack und Popcorneimer.
+Keine Werbung, keine Lootboxen und kein Tracking. Jedes Kino ist erreichbar, ohne zu bezahlen. Optionale Käufe: Premierenpalast-Pass, Festivalpass, Premierenabend, Tresor des Regisseurs, Doppelte Kasse, Roter-Teppich-Deko, Premierenpaket, Ticketsack und Popcorneimer.
 
 In 15 Sprachen verfügbar.
 ```
@@ -68,4 +68,18 @@ https://8bitcat.github.io/idle-cinema-popcorn-empire/
 **Copyright**
 ```
 2026 8bitcat
+```
+
+**What's New** (1.1)
+```
+Frische Farbe an den Wänden und viel mehr zu tun.
+
+• Die ganze Grafik ist neu gezeichnet: Publikum, Team, alle Räume, Filme, Poster und Menüs.
+• Filmfestival an jedem Wochenende: Zeig die Wettbewerbsfilme, überzeuge die Jury und gewinne Medaillen.
+• Drei neue Aufgaben jeden Tag.
+• Verbessere jeden Saal, bis hin zum goldenen Vorhang.
+• Filmkritiker und Filmstars kommen vorbei. Halte alles sauber!
+• Premierenpalast fertig? Zieh in eine neue Stadt und beginne mit mehr Sternen.
+• Besuche das Kino eines Freundes und hinterlasse eine Bewertung.
+• Zahlen und Preise sind besser lesbar.
 ```

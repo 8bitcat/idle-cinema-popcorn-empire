@@ -45,7 +45,7 @@ Comparte tu código de amigo y descubre qué cine brilla más.
 
 Pixel art dibujado a mano. Partidas cortas, con una mano y en vertical.
 
-Sin anuncios, sin cajas de botín y sin rastreo. Puedes llegar a todos los cines sin pagar. Compras opcionales: Pase Palacio de Estrenos, Cámara del director, Taquilla doble, Decoración alfombra roja, Pack Estreno, Saco de entradas y Cubo de palomitas.
+Sin anuncios, sin cajas de botín y sin rastreo. Puedes llegar a todos los cines sin pagar. Compras opcionales: Pase Palacio de Estrenos, Pase del festival, Noche de estreno, Cámara del director, Taquilla doble, Decoración alfombra roja, Pack Estreno, Saco de entradas y Cubo de palomitas.
 
 Disponible en 15 idiomas.
 ```
@@ -68,4 +68,18 @@ https://8bitcat.github.io/idle-cinema-popcorn-empire/
 **Copyright**
 ```
 2026 8bitcat
+```
+
+**What's New** (1.1)
+```
+Una mano de pintura y mucho más que hacer.
+
+• Todos los gráficos están redibujados: el público, el equipo, las salas, las películas, los carteles y los menús.
+• Festival de cine cada fin de semana: proyecta las películas a concurso, convence al jurado y gana medallas.
+• Tres misiones nuevas cada día.
+• Mejora cada sala hasta tener un telón dorado.
+• Críticos y estrellas de cine vienen de visita. ¡Mantén todo limpio!
+• ¿Has terminado el Palacio de Estrenos? Múdate a otra ciudad y empieza de nuevo con más estrellas.
+• Visita el cine de un amigo y deja una reseña.
+• Los números y los precios se leen mejor.
 ```

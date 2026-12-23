@@ -45,7 +45,7 @@ Udostępnij swój kod znajomego i zobacz, czyje kino świeci najjaśniej.
 
 Ręcznie rysowana grafika pikselowa. Krótkie sesje, jedna ręka, pion.
 
-Bez reklam, bez skrzynek z losowymi nagrodami i bez śledzenia. Każde kino można osiągnąć bez płacenia. Opcjonalne zakupy: Karnet Pałacu Premier, Skarbiec reżysera, Podwójna kasa, Zestaw Czerwony dywan, Pakiet Premierowy, Worek biletów i Kubeł popcornu.
+Bez reklam, bez skrzynek z losowymi nagrodami i bez śledzenia. Każde kino można osiągnąć bez płacenia. Opcjonalne zakupy: Karnet Pałacu Premier, Karnet festiwalowy, Wieczór premierowy, Skarbiec reżysera, Podwójna kasa, Zestaw Czerwony dywan, Pakiet Premierowy, Worek biletów i Kubeł popcornu.
 
 Dostępne w 15 językach.
 ```
@@ -68,4 +68,18 @@ https://8bitcat.github.io/idle-cinema-popcorn-empire/
 **Copyright**
 ```
 2026 8bitcat
+```
+
+**What's New** (1.1)
+```
+Świeża farba na ścianach i dużo więcej do zrobienia.
+
+• Cała grafika narysowana od nowa: publiczność, załoga, sale, filmy, plakaty i menu.
+• Festiwal filmowy w każdy weekend: pokazuj filmy konkursowe, przekonaj jury i zdobywaj medale.
+• Trzy nowe zadania każdego dnia.
+• Ulepszaj każdą salę, aż po złotą kurtynę.
+• Wpadają krytycy i gwiazdy filmowe. Dbaj o porządek!
+• Pałac Premier gotowy? Przenieś się do nowego miasta i zacznij od nowa z większą liczbą gwiazdek.
+• Odwiedź kino znajomego i zostaw recenzję.
+• Liczby i ceny są czytelniejsze.
 ```

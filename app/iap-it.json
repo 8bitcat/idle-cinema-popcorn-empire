@@ -1,9 +1,38 @@
 {
- "popcorn": ["Secchiello popcorn", "40 biglietti d’oro"],
- "startpaket": ["Pacchetto Prima", "15.000 monete, macchina d’oro, locandina"],
- "biljettsack": ["Sacco biglietti", "Monete per circa due ore di incassi"],
- "rodamattan": ["Decori tappeto rosso", "Tappeto, cordone, riflettore, +10% stelle"],
- "dubbelkassa": ["Cassa doppia", "Incassi doppi e cassaforte più grande"],
- "valv": ["Caveau del regista", "Monete per un livello, staff e decori"],
- "premiar": ["Pass Palazzo delle Prime", "Tutti i pacchetti unici e 500 biglietti d’oro"]
+ "popcorn": [
+  "Secchiello popcorn",
+  "40 biglietti d’oro"
+ ],
+ "startpaket": [
+  "Pacchetto Prima",
+  "15.000 monete, macchina d’oro, locandina"
+ ],
+ "biljettsack": [
+  "Sacco biglietti",
+  "Monete per circa due ore di incassi"
+ ],
+ "rodamattan": [
+  "Decori tappeto rosso",
+  "Tappeto, cordone, riflettore, +10% stelle"
+ ],
+ "dubbelkassa": [
+  "Cassa doppia",
+  "Incassi doppi e cassaforte più grande"
+ ],
+ "valv": [
+  "Caveau del regista",
+  "Monete per un livello, staff e decori"
+ ],
+ "premiar": [
+  "Pass Palazzo delle Prime",
+  "Tutti i pacchetti unici e 500 biglietti d’oro"
+ ],
+ "premiarkvall": [
+  "Serata della prima",
+  "Un’ora di stelle doppie, quando vuoi"
+ ],
+ "festivalpass": [
+  "Pass del festival",
+  "Scala del pass: decori e locandine"
+ ]
 }

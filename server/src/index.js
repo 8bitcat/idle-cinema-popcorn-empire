@@ -12,6 +12,10 @@
 //   POST /tack       {id, kod, guld, klass, namn}                             → {ok}   (oanvänd; + push till långivaren)
 //   POST /tack/hamta {id}                                                     → {guld, fran:[{namn, klass, guld, hjalte, t}]}
 //   POST /bort       {id}                                                     → {ok}   (tar bort allt om installationen)
+//   POST /bild       {id, bild:{niva, stad, sal, rum, vh, dekor, aff}}         → {ok, skrev:0|1}  (s8: ögonblicksbilden av bion)
+//   GET  /bild?id=&kod=                                                       → {ok, namn, bild, t} | {ok:false, fel:'id'|'van'|'ingen'}
+//   POST /recension  {id, kod, fras}                                          → {ok, dag} | {ok:false, fel:'id'|'kod'|'egen'|'van'|'fras'|'grans'}
+//   GET  /recensioner?id=&sedan=                                              → {ok, recensioner:[{kod, namn, fras, t}]}
 //   GET  /v/<kod>    landningssida för en delad kompislänk          GET /   → en rad text
 //   GET  /handelse   → {id:'none', start, end}  (ingen händelse i 1.0; HANDELSE_ID/HANDELSE_START/HANDELSE_END slår på en)
 //   POST /test/skicka {nyckel, token} · /test/tillbaka {nyckel, nu, koder:[]}
@@ -42,6 +46,8 @@ const MAX_VANNER = 30, INNE = 5 * MIN;
 const TB = [3 * DAG, 7 * DAG, 14 * DAG], GLOM = 180 * DAG; // kom tillbaka efter 3, 7 och 14 dagar, sedan tyst
 const PER_VARV = 40;          // gratisnivån: högst 50 utgående anrop per körning
 const TACK_MAX = 500, TACK_PER_DYGN = 10, TACK_PAR = H; // tackguld: kläm, högst 10/långivare/dygn, 1/par/timme
+// s8 besök hos en vän: ögonblicksbilden är högst BILD_MAX tecken, recensionerna är färdiga fraser (index) och sparas 14 dagar
+const BILD_MAX = 2400, FRASER = 6, RECENSION_DAGAR = 14, RECENSION_MAX = 50;
 
 // ---------- språk och texter (15 språk; okänt → en) ----------
 const SPRAK = ['en', 'sv', 'de', 'fr', 'es', 'it', 'pt', 'nl', 'da', 'nb', 'fi', 'pl', 'tr', 'id', 'ms'];
@@ -142,6 +148,23 @@ function hjalteRen(h) {
   const namn = namnRen(h.namn, 16), klass = String(h.klass || ''), niva = Math.round(+h.niva);
   if (!namn || !KLASSER.includes(klass) || !Number.isFinite(niva) || niva < 1 || niva > 50) return null;
   return { namn, klass, niva };
+}
+// s8: ögonblicksbilden av bion: nivå, stad, salonger [rader, duk], rum, vänthall, dekor [id, x, y] och fyra affischer.
+// Allt annat tas bort, så att bilden alltid blir liten och ser likadan ut för samma bio (då skrivs inget i onödan).
+const ORD_RE = /^[a-z0-9]{2,16}$/, AFF_RE = /^[a-z0-9-]{2,24}$/;
+function bildRen(b) {
+  if (!b || typeof b !== 'object' || Array.isArray(b)) return null;
+  const lista = (v, n) => (Array.isArray(v) ? v.slice(0, n) : []);
+  const sal = lista(b.sal, 8).map((x) => [heltal(x?.[0], 0, 9), heltal(x?.[1], 0, 9)]);
+  if (!sal.length) return null;
+  const ut = {
+    niva: heltal(b.niva, 1, 99), stad: heltal(b.stad, 0, 99), sal,
+    rum: lista(b.rum, 12).map(String).filter((r) => ORD_RE.test(r)),
+    vh: b.vh ? 1 : 0,
+    dekor: lista(b.dekor, 60).filter((d) => Array.isArray(d) && ORD_RE.test(String(d[0]))).map((d) => [String(d[0]), heltal(d[1], 0, 15), heltal(d[2], 0, 15)]),
+    aff: lista(b.aff, 4).map(String).filter((a) => AFF_RE.test(a)),
+  };
+  return JSON.stringify(ut).length <= BILD_MAX ? ut : null;
 }
 // tz: IANA-namn («Europe/Stockholm») eller Date.getTimezoneOffset() i minuter (UTC − lokal)
 function tzRen(v) {
@@ -256,6 +279,18 @@ export default {
         return new Response(landning(kod), { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=3600' } });
       }
       if (sok === '/handelse') return svar(handelse(env));
+      // s8: läsningarna skriver aldrig (ingen jag(), ingen sedd)
+      if (sok === '/bild') {
+        const id = url.searchParams.get('id') || '', kod = url.searchParams.get('kod') || '';
+        if (!ID_RE.test(id)) return svar({ ok: false, fel: 'id' }, 400);
+        if (!KOD_RE.test(kod)) return svar({ ok: false, fel: 'kod' });
+        return svar(await hub.bildLas(id, kod));
+      }
+      if (sok === '/recensioner') {
+        const id = url.searchParams.get('id') || '';
+        if (!ID_RE.test(id)) return svar({ ok: false, fel: 'id', recensioner: [] }, 400);
+        return svar(await hub.recensioner(id, heltal(url.searchParams.get('sedan'), 0, 9e15)));
+      }
       if (sok === '/vanner') {
         const id = url.searchParams.get('id') || '', dag = url.searchParams.get('dag') || '';
         if (!ID_RE.test(id)) return svar({ ok: false, fel: 'id', kod: null, vanner: [] }, 400);
@@ -286,6 +321,8 @@ export default {
       }
       // när hubbens larm (kom tillbaka-rundan) går nästa gång (ms, eller null)
       if (sok === '/test/larm') return svar({ ok: true, larm: await hub.larm() });
+      // s8: hur många rader besöksvägarna har skrivit sedan hubben startade (för att prova att läsning aldrig skriver)
+      if (sok === '/test/skrivna') return svar({ ok: true, skrivna: await hub.skrivnaRader() });
       // alla pushtexter på ett språk (för att granska översättningarna)
       if (sok === '/test/texter') {
         const s = sprakRen(d.sprak);
@@ -349,6 +386,18 @@ export default {
       return svar({ ok: true });
     }
     if (sok === '/tack/hamta') return svar(await hub.tackHamta(id, nu));
+    if (sok === '/bild') {
+      const b = bildRen(d.bild);
+      if (!b) return svar({ ok: false, fel: 'bild' });
+      return svar(await hub.bild(id, JSON.stringify(b), nu));
+    }
+    if (sok === '/recension') {
+      const kod = String(d.kod ?? '').replace(/\D/g, '');
+      if (!KOD_RE.test(kod)) return svar({ ok: false, fel: 'kod' });
+      const fras = Math.round(+d.fras);
+      if (!Number.isInteger(fras) || fras < 0 || fras >= FRASER) return svar({ ok: false, fel: 'fras' });
+      return svar(await hub.recension(id, kod, fras, nu));
+    }
     if (sok === '/bort') return svar(await hub.bort(id));
     return svar({ ok: false, fel: 'okänd adress' }, 404);
   },
@@ -361,6 +410,8 @@ export default {
 //          lan_namn/lan_klass/lan_niva (hjälten som är utlånad till vännerna)
 // vanner   (a, b) = två koder, en rad åt varje håll
 // tack     till (långivarens kod), fran (låntagarens kod), namn (låntagarens smeknamn), klass, hjalte, guld, t, hamtad
+// bild     kod, data (ögonblicksbilden som JSON, s8), t (när den ändrades)
+// recension till (bions kod), fran (besökarens kod), dag (besökarens lokala datum), fras (0–5), t
 export class Hub extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env);
@@ -373,7 +424,11 @@ export class Hub extends DurableObject {
       CREATE TABLE IF NOT EXISTS vanner (a TEXT NOT NULL, b TEXT NOT NULL, t INTEGER NOT NULL, PRIMARY KEY (a, b));
       CREATE TABLE IF NOT EXISTS tack (nr INTEGER PRIMARY KEY AUTOINCREMENT, till TEXT NOT NULL, fran TEXT NOT NULL, namn TEXT NOT NULL,
         klass TEXT NOT NULL, hjalte TEXT, guld INTEGER NOT NULL, t INTEGER NOT NULL, hamtad INTEGER NOT NULL DEFAULT 0);
-      CREATE INDEX IF NOT EXISTS tack_till ON tack (till, t);`);
+      CREATE INDEX IF NOT EXISTS tack_till ON tack (till, t);
+      CREATE TABLE IF NOT EXISTS bild (kod TEXT PRIMARY KEY, data TEXT NOT NULL, t INTEGER NOT NULL) WITHOUT ROWID;
+      CREATE TABLE IF NOT EXISTS recension (till TEXT NOT NULL, fran TEXT NOT NULL, dag TEXT NOT NULL, fras INTEGER NOT NULL, t INTEGER NOT NULL,
+        PRIMARY KEY (till, fran, dag)) WITHOUT ROWID;`);
+    this.skrivna = 0;
   }
   rader(q, ...a) { return this.sql.exec(q, ...a).toArray(); }
   rad(q, ...a) { return this.rader(q, ...a)[0] || null; }
@@ -402,16 +457,19 @@ export class Hub extends DurableObject {
     throw new Error('inga lediga koder');
   }
   async reg(id, p, nu) {
-    let r = this.rad('SELECT kod FROM spelare WHERE id = ?', id);
+    // skriver bara när något faktiskt ändrats (Cloudflares gräns för skrivna rader delas av alla 8bitcat-servrar)
+    let r = this.rad('SELECT kod, namn, sprak, tz, rang, streak, sedd, tb, token FROM spelare WHERE id = ?', id);
     if (!r) {
-      r = { kod: this.nyKod() };
+      r = { kod: this.nyKod(), token: null };
       this.sql.exec('INSERT INTO spelare (id, kod, namn, sprak, tz, rang, streak, sedd) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
         id, r.kod, p.namn || 'Athlete', p.sprak || 'en', p.tz || '0', p.rang, p.streak || 0, nu);
     } else {
-      this.sql.exec(`UPDATE spelare SET namn = COALESCE(?, namn), sprak = COALESCE(?, sprak), tz = COALESCE(?, tz), rang = COALESCE(?, rang),
-        streak = COALESCE(?, streak), sedd = ?, tb = 0, tb_t = NULL WHERE id = ?`, p.namn, p.sprak, p.tz, p.rang, p.streak, nu, id);
+      const ny = (k) => p[k] != null && p[k] !== r[k];
+      if (ny('namn') || ny('sprak') || ny('tz') || ny('rang') || ny('streak') || r.tb || nu - r.sedd > MIN)
+        this.sql.exec(`UPDATE spelare SET namn = COALESCE(?, namn), sprak = COALESCE(?, sprak), tz = COALESCE(?, tz), rang = COALESCE(?, rang),
+          streak = COALESCE(?, streak), sedd = ?, tb = 0, tb_t = NULL WHERE id = ?`, p.namn, p.sprak, p.tz, p.rang, p.streak, nu, id);
     }
-    if (p.token !== undefined) {
+    if (p.token !== undefined && (p.token || null) !== (r.token || null)) {
       if (p.token) this.sql.exec('UPDATE spelare SET token = NULL WHERE token = ? AND id <> ?', p.token, id); // en telefon = en spelare
       this.sql.exec('UPDATE spelare SET token = ? WHERE id = ?', p.token || null, id);
     }
@@ -455,7 +513,8 @@ export class Hub extends DurableObject {
   dag(id, p, nu) {
     const jag = this.jag(id, nu);
     if (!jag) return { ok: false, fel: 'id' };
-    this.sql.exec('UPDATE spelare SET streak = COALESCE(?, streak), rang = COALESCE(?, rang) WHERE id = ?', p.streak, p.rang, id);
+    if ((p.streak != null && p.streak !== jag.streak) || (p.rang != null && p.rang !== jag.rang))
+      this.sql.exec('UPDATE spelare SET streak = COALESCE(?, streak), rang = COALESCE(?, rang) WHERE id = ?', p.streak, p.rang, id);
     const inget = (s) => ({ ok: true, namn: jag.namn, stjarnor: s, push: [] });
     if (jag.dag && p.dag < jag.dag) return inget(p.stjarnor);           // gammal dag: bara streak och rang
     const sammaDag = jag.dag === p.dag, fore = sammaDag ? jag.stjarnor || 0 : 0;
@@ -512,17 +571,63 @@ export class Hub extends DurableObject {
     if (r) {
       this.sql.exec('DELETE FROM vanner WHERE a = ? OR b = ?', r.kod, r.kod);
       this.sql.exec('DELETE FROM tack WHERE till = ? OR fran = ?', r.kod, r.kod);
+      this.sql.exec('DELETE FROM bild WHERE kod = ?', r.kod);
+      this.sql.exec('DELETE FROM recension WHERE till = ? OR fran = ?', r.kod, r.kod);
       this.sql.exec('DELETE FROM spelare WHERE id = ?', id);
     }
     return { ok: true };
+  }
+  // ---------- s8: besök hos en vän ----------
+  // varje skrivning här räknas, så att testet kan se att läsningarna aldrig skriver
+  skriv(q, ...a) { const c = this.sql.exec(q, ...a); this.skrivna += c.rowsWritten || 0; return c; }
+  skrivnaRader() { return this.skrivna; }
+  // ögonblicksbilden skrivs bara när den har ändrats: samma bild igen = 0 rader
+  bild(id, data, nu) {
+    const jag = this.rad('SELECT kod FROM spelare WHERE id = ?', id);
+    if (!jag) return { ok: false, fel: 'id' };
+    const fore = this.rad('SELECT data FROM bild WHERE kod = ?', jag.kod);
+    if (fore && fore.data === data) return { ok: true, skrev: 0 };
+    this.skriv('INSERT INTO bild (kod, data, t) VALUES (?, ?, ?) ON CONFLICT (kod) DO UPDATE SET data = excluded.data, t = excluded.t', jag.kod, data, nu);
+    return { ok: true, skrev: 1 };
+  }
+  // en väns bild: bara för den som är kompis med koden. Läser, skriver aldrig.
+  bildLas(id, kod) {
+    const jag = this.rad('SELECT kod FROM spelare WHERE id = ?', id);
+    if (!jag) return { ok: false, fel: 'id' };
+    if (!this.rad('SELECT 1 AS x FROM vanner WHERE a = ? AND b = ?', jag.kod, kod)) return { ok: false, fel: 'van' };
+    const b = this.rad('SELECT b.data, b.t, s.namn FROM bild b LEFT JOIN spelare s ON s.kod = b.kod WHERE b.kod = ?', kod);
+    if (!b) return { ok: false, fel: 'ingen' };
+    let bild = null; try { bild = JSON.parse(b.data); } catch { return { ok: false, fel: 'ingen' }; }
+    return { ok: true, namn: b.namn || '', bild, t: b.t };
+  }
+  // en recension per vän och dygn (besökarens dygn): en rad
+  recension(id, kod, fras, nu) {
+    const jag = this.rad('SELECT kod, tz FROM spelare WHERE id = ?', id);
+    if (!jag) return { ok: false, fel: 'id' };
+    if (kod === jag.kod) return { ok: false, fel: 'egen' };
+    if (!this.rad('SELECT 1 AS x FROM spelare WHERE kod = ?', kod)) return { ok: false, fel: 'kod' };
+    if (!this.rad('SELECT 1 AS x FROM vanner WHERE a = ? AND b = ?', jag.kod, kod)) return { ok: false, fel: 'van' };
+    const dag = lokal(nu, jag.tz).dag;
+    if (this.rad('SELECT 1 AS x FROM recension WHERE till = ? AND fran = ? AND dag = ?', kod, jag.kod, dag)) return { ok: false, fel: 'grans' };
+    this.skriv('INSERT OR IGNORE INTO recension (till, fran, dag, fras, t) VALUES (?, ?, ?, ?, ?)', kod, jag.kod, dag, fras, nu);
+    return { ok: true, dag };
+  }
+  // recensionerna till spelaren efter `sedan` (ms). Klienten minns själv vad den har sett, så läsningen skriver aldrig.
+  recensioner(id, sedan) {
+    const jag = this.rad('SELECT kod FROM spelare WHERE id = ?', id);
+    if (!jag) return { ok: false, fel: 'id', recensioner: [] };
+    return { ok: true, recensioner: this.rader(`SELECT r.fran, r.fras, r.t, s.namn FROM recension r LEFT JOIN spelare s ON s.kod = r.fran
+      WHERE r.till = ? AND r.t > ? ORDER BY r.t LIMIT ?`, jag.kod, sedan, RECENSION_MAX).map((r) => ({ kod: r.fran, namn: r.namn || '', fras: r.fras, t: r.t })) };
   }
   glomToken(tokens) { for (const t of tokens) this.sql.exec('UPDATE spelare SET token = NULL WHERE token = ?', t); }
   // installationer som varit tysta i ett halvår glöms helt; hämtat tack äldre än två dygn behövs inte för gränserna
   rensa(nu) {
     this.sql.exec('DELETE FROM vanner WHERE a IN (SELECT kod FROM spelare WHERE sedd < ?) OR b IN (SELECT kod FROM spelare WHERE sedd < ?)', nu - GLOM, nu - GLOM);
     this.sql.exec('DELETE FROM tack WHERE till IN (SELECT kod FROM spelare WHERE sedd < ?) OR fran IN (SELECT kod FROM spelare WHERE sedd < ?)', nu - GLOM, nu - GLOM);
+    this.sql.exec('DELETE FROM bild WHERE kod IN (SELECT kod FROM spelare WHERE sedd < ?)', nu - GLOM);
     this.sql.exec('DELETE FROM spelare WHERE sedd < ?', nu - GLOM);
     this.sql.exec('DELETE FROM tack WHERE hamtad = 1 AND t < ?', nu - 2 * DAG);
+    this.sql.exec('DELETE FROM recension WHERE t < ?', nu - RECENSION_DAGAR * DAG);
   }
   // kom tillbaka: steg 1 efter 3 dagar utan besök, steg 2 efter 7, steg 3 efter 14, sedan tyst.
   // Bara 17–20 i mottagarens egen tid och minst 3 dagar mellan två.

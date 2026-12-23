@@ -45,7 +45,7 @@ Dela din kompiskod och se vems bio som lyser starkast.
 
 Handritad pixelgrafik. Korta pass, en hand, stående.
 
-Ingen reklam, inga slumplådor och ingen spårning. Varje biograf går att nå utan att betala. Köp som du kan välja: Premiärpalatset, Regissörens valv, Dubbel biljettkassa, Röda mattan-dekor, Premiärpaketet, Biljettsäck och Popcornhink.
+Ingen reklam, inga slumplådor och ingen spårning. Varje biograf går att nå utan att betala. Köp som du kan välja: Premiärpalatset, Festivalpasset, Premiärkväll, Regissörens valv, Dubbel biljettkassa, Röda mattan-dekor, Premiärpaketet, Biljettsäck och Popcornhink.
 
 Finns på 15 språk.
 ```
@@ -63,4 +63,18 @@ https://8bitcat.github.io/idle-cinema-popcorn-empire/spel/support.html
 **Marketing URL**
 ```
 https://8bitcat.github.io/idle-cinema-popcorn-empire/
+```
+
+**What's New** (1.1)
+```
+Ny färg på väggarna och mycket mer att göra.
+
+• All grafik är omritad: publiken, personalen, rummen, filmerna, affischerna och menyerna.
+• Filmfestival varje helg: visa tävlingsfilmerna, imponera på juryn och vinn medaljer.
+• Tre nya uppdrag varje dag.
+• Uppgradera varje salong, ända till en ridå i guld.
+• Filmkritiker och filmstjärnor kommer på besök. Håll rent!
+• Klar med Premiärpalatset? Flytta till en ny stad och börja om med fler stjärnor.
+• Besök en kompis bio och lämna en recension.
+• Siffror och priser är lättare att läsa.
 ```

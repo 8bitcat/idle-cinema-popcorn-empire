@@ -10,13 +10,33 @@ import * as VA from './varld.js';
 import { R, UT, DORR, KORR } from './varld.js';
 import * as PL from './plattform.js';
 import { tyg, list, lampor, cv, g, V, C, Q, r2, storlek, fmt, text, textBredd, stycke, rekt, rit, ik, biljett, skylt, stapel, prick, knapp, yta, KN, UI, A, X, nedtryckt, textIk, ikL } from './ui.js';
-import { RUTOR } from './rutor.js';
+import { RUTOR, nastaSteg, oppnaSteg, tidLang, kanBygga } from './rutor.js';
+import * as SC from './scen.js';
+import * as FE from './festival.js';
+import * as ST from './stad.js';
+import * as SA from './sasong.js';
+import * as BE from './besok.js';   // s3/p7: veckans filmfestival och festivalpasset
+import * as IN from './innehall.js';   // spår C1: nytt innehåll (salongsuppgraderingar m.m.)
+Object.assign(RUTOR, IN.RUTOR);
 
 const S = () => VA.S;
 const TS = 32;
-const hudH = () => V.ST + 142, barH = () => V.SB + 68;
+// räknarna överst: mynt, målraden, «Nästa» (glider in när guiden är klar) och premiärens band
+const hudH = () => V.ST + 142 + r2(34 * (X.nastaA || 0)), barH = () => V.SB + 68;
 const sx = (wx) => V.OX + wx * TS, sy = (wy) => wy * TS - X.cam.y;
-const camMin = () => R.topp * TS - hudH(), camMax = () => (VA.lobbyRader() + 4.5) * TS - (V.H - barH());
+// nästa steg räknas om ett par gånger i sekunden, inte varje bildruta
+let nastaC = null, nastaT = -9, byggC = false;
+const nastaVal = () => { const t = X.t || 0; if(t - nastaT > 0.4 || t < nastaT){ nastaT = t; nastaC = S().guide.klar ? nastaSteg() : null; byggC = kanBygga(); } return nastaC; };
+// byggplatsen överst i huset: nästa salong eller rum som nivån har öppnat men som inte är byggt
+function byggPlats(){
+  const s = S(); if(!s.guide.klar || s.rum.includes('tak')) return null;
+  const ns = VA.nastaSalong(); if(ns && s.niva >= ns.niva) return { namn: L(['Screen {0}', 'Salong {0}'], ns.i + 1), pris: ns.pris };
+  for(const [typ, d] of Object.entries(D.RUM)) if(typ !== 'vanthall' && !VA.harRum(typ) && s.niva >= d.niva) return { namn: L(d.namn), pris: d.pris };
+  return null;
+}
+const PLATS_H = 3.5;
+const camMin = () => (R.topp - (byggPlats() ? PLATS_H : 0)) * TS - hudH(), camMax = () => (VA.lobbyRader() + 4.5) * TS - (V.H - barH());
+const KX = { sx, sy, figur: (...a) => ritaFigur(...a), guldmatta: () => S().niva >= 9 || VA.kopt('rodamattan') };   // det scen.js behöver för att rita i världen
 const klampKam = (y) => Math.max(Math.min(camMin(), camMax()), Math.min(camMax(), y));
 window.addEventListener('resize', () => { storlek(); X.cam.y = klampKam(X.cam.y); });
 storlek();
@@ -24,7 +44,7 @@ X.forstaPass = S().sessioner === 0;
 
 // ---------- köpen, statistiken och notiserna ----------
 const hStat = (n, f) => PL.h(n, f);
-PL.kopKopplingar({ ge: (k) => VA.geKop(k), harTx: (id) => S().tx.includes(id), sparaTx: (id) => { S().tx.push(id); if(S().tx.length > 200) S().tx.shift(); VA.spara(); }, agt: (k) => VA.kopt(k) || !!S().kop[k] });
+PL.kopKopplingar({ ge: (k) => IN.geKop(k) || VA.geKop(k), harTx: (id) => S().tx.includes(id), sparaTx: (id) => { S().tx.push(id); if(S().tx.length > 200) S().tx.shift(); VA.spara(); }, agt: (k) => VA.kopt(k) || !!S().kop[k] });
 function gladtOgonblick(varfor){ if(X.modal || X.ko.length || !S().guide.klar) return; PL.gladtOgonblick(varfor, S().speldagar); }
 A.kop = async (k, plats) => {
   const r = await PL.kop(k, plats);
@@ -40,6 +60,8 @@ A.aterstall = async () => { const n = await PL.aterstall(); A.toast(n === 'web' 
 // ---------- rutorna: en kö för allt som öppnas av sig själv ----------
 A.oppna = (typ, data = {}) => { if(!RUTOR[typ]) return; X.modal = { typ, a: 0, ut: 0, scroll: 0, ...data }; X.scrollRuta = null; ljud('klick');
   if(typ === 'butik'){ try { window.stats8?.butik?.(data.fran || 'flik'); } catch { /* ok */ } } RUTOR[typ].oppnad?.(X.modal); };
+// m7: en ruta ovanpå den som redan är öppen (erbjudandet ovanpå Bygg). När den stängs ligger den undre kvar.
+A.oppnaOver = (typ, data = {}) => { const under = X.modal && !X.modal.ut ? X.modal : null; A.oppna(typ, { ...data, under }); };
 A.stang = () => { const m = X.modal; if(m && !m.ut){ m.ut = 0.001; } };
 A.ko = (typ, data = {}) => { if(!X.ko.some(k => k.typ === typ && typ !== 'affisch')) X.ko.push({ typ, data }); };
 A.toast = (s) => { X.toast = { s, t: 2.6 }; };
@@ -72,13 +94,27 @@ function ritaTips(){
   g.globalAlpha = 1;
 }
 
+// ---------- m2: första filmen nära. Kameran går in till dubbel storlek på duken och publiken första gången en film visas ----------
+// X.zoom = { sal, e }: e går 0 → 1 på 0,4 s. Världen ritas förstorad kring salongen, och tryckytorna i världen flyttas med.
+function zoomLage(){
+  const z = X.zoom; if(!z || z.e <= 0) return null; const rum = VA.salRum(z.sal); if(!rum) return null;
+  const e = z.e * z.e * (3 - 2 * z.e), px = sx(5.5), py = Math.round(sy(rum.y0 + 1.25)), tx = V.W / 2, ty = (hudH() + V.H - barH() - (guideAktiv() ? 140 : 0)) / 2;
+  return { k: 1 + e, px, py, cx: Math.round(px + (tx - px) * e), cy: Math.round(py + (ty - py) * e) };
+}
+const Z = (x, y) => { const z = zoomLage(); return z ? [z.cx + (x - z.px) * z.k, z.cy + (y - z.py) * z.k] : [x, y]; };
+function zoomSteg(dt){
+  const z = X.zoom; if(!z) return; const r = R.sal[z.sal], inne = !!r && r.lage === 'film' && VA.filmTid(z.sal) - r.t > 0.7 && !X.modal && !X.place;
+  z.e = Math.max(0, Math.min(1, z.e + (inne ? dt : -dt) / 0.4)); if(!inne && z.e <= 0) X.zoom = null;
+}
+
 // ---------- effekter: det som flyger, dammar och firar ----------
 const malPos = { mynt: () => [78, V.ST + 31], bilj: () => [208, V.ST + 31], stj: () => [V.W - 40, V.ST + 82] };
 // n mynt/stjärnor/biljetter flyger i en båge från (x, y) på skärmen till sin räknare
-function flyg(typ, x, y, n, antal = 1){
+// a2: det som flyger från världen (under = 1) ritas under en öppen ruta; belöningar från rutan själv flyger ovanpå den
+function flyg(typ, x, y, n, antal = 1, under = 0){
   if(X.snabb || X.flyg.length > 46) return;
   antal = Math.max(1, Math.min(antal, 10)); const per = n / antal;
-  for(let i = 0; i < antal; i++) X.flyg.push({ typ, x, y, x0: x + (Math.random() - 0.5) * 30, y0: y + (Math.random() - 0.5) * 20, t: -i * 0.06, dur: 0.55 + Math.random() * 0.2, n: per, bx: (Math.random() - 0.5) * 120 });
+  for(let i = 0; i < antal; i++) X.flyg.push({ typ, x, y, x0: x + (Math.random() - 0.5) * 30, y0: y + (Math.random() - 0.5) * 20, t: -i * 0.06, dur: 0.55 + Math.random() * 0.2, n: per, bx: (Math.random() - 0.5) * 120, under });
 }
 A.flyg = flyg;
 const vantar = (typ) => { let s = 0; for(const f of X.flyg) if(f.typ === typ) s += f.n; return s; };
@@ -87,17 +123,21 @@ A.konfetti = konfetti;
 const fx = (o) => { if(!X.snabb && X.fx.length < 60) X.fx.push({ t: 0, ...o }); };
 let sistMyntLjud = 0;
 UT.ljud = (n) => { if(!X.snabb) ljud(n); };
-UT.mynt = (wx, wy, n, tyst) => { if(X.snabb) return; const x = sx(wx), y = sy(wy); if(y < hudH() - 20 || y > V.H - barH()){ return; } fx({ typ: 'tal', wx, wy, s: '+' + fmt(n), c: C.guldL }); flyg('mynt', x, y, n, 1); if(!tyst && X.t - sistMyntLjud > 0.12){ sistMyntLjud = X.t; ljud('kassa'); } };
-UT.stj = (wx, wy, n) => { if(X.snabb) return; const y = Math.max(hudH() + 30, Math.min(V.H - barH() - 30, sy(wy))); fx({ typ: 'tal', wx, wy: (y + X.cam.y) / TS, s: '+' + fmt(n), c: C.guldL, stor: 1, stj: 1 }); flyg('stj', sx(wx), y, n, Math.min(10, Math.max(3, n))); };
+UT.mynt = (wx, wy, n, tyst, nk) => { if(X.snabb) return; const [x, y] = Z(sx(wx), sy(wy)); if(y < hudH() - 20 || y > V.H - barH()){ return; } if(!SC.sammaTal(nk, n)) fx({ typ: 'tal', wx, wy, s: '+' + fmt(n), c: C.guldL, nk, n }); flyg('mynt', x, y, n, 1, 1); if(!tyst && X.t - sistMyntLjud > 0.12){ sistMyntLjud = X.t; ljud('kassa'); } };
+UT.stj = (wx, wy, n) => { if(X.snabb) return; const y = Math.max(hudH() + 30, Math.min(V.H - barH() - 30, sy(wy))); fx({ typ: 'tal', wx, wy: (y + X.cam.y) / TS, s: '+' + fmt(n), c: C.guldL, stor: 1, stj: 1 }); const [zx, zy] = Z(sx(wx), y); flyg('stj', zx, zy, n, Math.min(10, Math.max(3, n)), 1); };
 UT.prat = (gast, tecken) => { if(!X.snabb && X.prat.length < 10) X.prat.push({ g: gast, tecken, t: 1.3 }); };
 UT.damm = (wx, wy, n = 5) => { for(let i = 0; i < n; i++) fx({ typ: 'damm', wx: wx + (Math.random() - 0.5) * (n > 6 ? 8 : 1.6), wy: wy + (Math.random() - 0.5) * (n > 6 ? 4 : 0.8), t: -Math.random() * 0.3 }); UT.ljud('bygg'); };
 UT.glimt = (i) => { const rum = VA.salRum(i); for(let n = 0; n < 8; n++) fx({ typ: 'glimt', wx: 2 + Math.random() * 6, wy: rum.y0 + 1 + Math.random() * 4, t: -Math.random() * 0.4 }); };
 UT.salt = (q, manuell) => { q.skak = 0.18; if(manuell) UT.ljud('biljett'); };
-UT.filmstart = () => { UT.ljud('gong'); setTimeout(() => UT.ljud('projektor'), 700); };
+UT.filmstart = (i) => { if(!X.snabb && S().visningar === 0 && !S().tips.zoom){ S().tips.zoom = 1; X.zoom = { sal: i, e: 0 }; visaRum(VA.salRum(i)); }
+  UT.ljud('gong'); setTimeout(() => UT.ljud('projektor'), 700); };
 UT.filmslut = (i, n, full) => { if(n >= 6) UT.ljud('jubel'); };
+UT.fullsatt = () => UT.ljud('jubel');
 UT.full = (i) => { if(S().fullSal === 1) hStat('full_salong'); if(S().guide.klar) gladtOgonblick('fullt'); };
 UT.affisch = (film) => { S().nytt.film = 1; A.ko('affisch', { film: film.id }); };
 UT.guldduk = (genre) => { A.ko('guldduk', { genre }); };
+// m3: delmålet är klart: mynten flyger från raden till räknaren
+UT.delmal = (d) => { hStat('delmal', { plats: d.typ + d.mal }); if(X.snabb) return; X.delBlink = 0.8; flyg('mynt', V.W / 2, V.ST + 122, d.mynt, 6); ljud('pling'); A.toast(L(['Goal reached! +{0} coins', 'Delmålet klart! +{0} mynt'], fmt(d.mynt))); };
 UT.niva = (n) => { hStat('niva', { plats: 'n' + (n + 1) }); S().nytt.bygg = 1; X.fira = { t: 0, niva: n }; if(!X.snabb){ ljud('fanfar'); konfetti(V.W / 2, V.H * 0.35, 90); } VA.spara(); };
 
 // ---------- kameran ----------
@@ -129,7 +169,7 @@ const GUIDE = [
   { mal: () => 'flik-bygg', text: () => L(['Twelve creaky seats are not enough. Tap Build.', 'Tolv knarrande stolar räcker inte. Tryck på Bygg.']), klar: () => X.modal?.typ === 'bygg' },
   { mal: () => 'kop-rad-0', text: () => L(['Buy one more row of seats. Here are the coins for it.', 'Köp en stolsrad till. Här får du mynten till den.']), klar: () => S().sal[0].rader >= 3, in: () => { const p = D.radPris(0, S().sal[0].rader); if(S().mynt < p){ const n = p - S().mynt; S().mynt += n; flyg('mynt', V.W / 2, V.H / 2, n, 6); } } },
   { mal: () => sittande0() ? 'duk-0' : null, fri: () => !sittande0(), text: () => sittande0() ? L(['The guests are seated. Tap the screen to start the film!', 'Publiken har satt sig. Tryck på duken och starta filmen!']) : L(['The guests are finding their seats. Sell more tickets meanwhile.', 'Publiken letar upp sina platser. Sälj fler biljetter så länge.']), klar: () => R.sal[0].lage === 'film' || S().visningar > 0, in: () => visaRum(VA.salRum(0)) },
-  { mal: () => R.sal[0].lage !== 'film' && S().sal[0].dricks ? 'sal-0' : null, fri: () => !(R.sal[0].lage !== 'film' && S().sal[0].dricks), text: () => R.sal[0].lage === 'film' ? L(['The film is rolling! Keep selling tickets for the next showing.', 'Filmen rullar! Sälj fler biljetter till nästa visning.']) : L(['The film is over. Tap the screen room to tidy up and collect the tips.', 'Filmen är slut. Tryck på salongen, städa och hämta dricksen.']), klar: () => S().visningar > 0 && !S().sal[0].dricks && !S().sal[0].smuts },
+  { mal: () => R.sal[0].lage !== 'film' && S().sal[0].dricks ? 'sal-0' : null, fri: () => !(R.sal[0].lage !== 'film' && S().sal[0].dricks), text: () => R.sal[0].lage === 'film' ? (X.zoom ? L(['The film is rolling! Watch the audience.', 'Filmen rullar! Titta på publiken.']) : L(['The film is rolling! Keep selling tickets for the next showing.', 'Filmen rullar! Sälj fler biljetter till nästa visning.'])) : L(['The film is over. Tap the screen room to tidy up and collect the tips.', 'Filmen är slut. Tryck på salongen, städa och hämta dricksen.']), klar: () => S().visningar > 0 && !S().sal[0].dricks && !S().sal[0].smuts },
 ];
 const sittande0 = () => R.sal[0].plats.some(r => r.some(a => a && a.lage === 'sitter'));
 const guideAktiv = () => !S().guide.klar;
@@ -155,7 +195,7 @@ function ritaFigur(l, wx, wy, dir, gt, gar, o = {}){
   const f = gar ? Math.floor(gt) % 4 : 0;
   if(!gar && !o.jubel && !o.lyft) o.andas = (Math.floor(X.t * 1.6 + wx * 2.3 + wy * 1.1) & 3) === 0;   // K19: den som står still andas, var och en i egen takt
   const c = G.figur(l, dir === 3 ? 2 : dir, f, o), x = sx(wx) - G.FIG.cx * 2, y = sy(wy) - G.FIG.fot * 2 - (o.lyft || 0);
-  if(!o.utanSkugga) rit(G.skugga(), sx(wx) - 14, sy(wy) - 8);
+  if(!o.utanSkugga && !o.sitt) rit(G.skugga(), sx(wx) - 14, sy(wy) - 8);
   rit(c, x, y, dir === 3);
 }
 const tidText = (s) => { s = Math.max(0, Math.ceil(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
@@ -167,6 +207,17 @@ function ritaVarld(){
   for(const rum of R.rum){ if(!syns(rum.y0 - 2, rum.y0 + rum.rader)) continue;
     const o = rum.typ === 'sal' ? { duk: s.sal[rum.i].duk, guld: R.sal[rum.i].film && s.guldduk[R.sal[rum.i].film.genre] } : { rader: rum.rader };
     rit(G.rumBild(rum.typ, o), V.OX, sy(rum.y0 - 2)); }
+  // byggplatsen ovanför det översta rummet: en streckad ram och en skylt som leder till Bygg
+  const bp = byggPlats();
+  if(bp && sy(R.topp) > topY){ const x0 = sx(1), y0 = sy(R.topp - PLATS_H) + 12, w = 9 * TS, h = PLATS_H * TS - 20, rad = VA.har(bp.pris);
+    rekt(x0, y0, w, h, '#2e2026'); rekt(x0, y0 + h - 6, w, 6, '#3a2830');
+    for(let i = 0; i < w; i += 16){ rekt(x0 + i, y0, 8, 2, C.guldDD); rekt(x0 + i, y0 + h - 2, 8, 2, C.guldDD); } for(let j = 0; j < h; j += 16){ rekt(x0, y0 + j, 2, 8, C.guldDD); rekt(x0 + w - 2, y0 + j, 2, 8, C.guldDD); }
+    const sw = 216, sh = 60, bx = r2(sx(5.5) - sw / 2), by = r2(y0 + (h - sh) / 2 - (rad ? Math.abs(Math.sin(X.t * 3)) * 4 : 0));
+    rekt(bx + 20, by + sh, 4, y0 + h - by - sh, C.mork3); rekt(bx + sw - 24, by + sh, 4, y0 + h - by - sh, C.mork3);   // skyltens ben
+    skylt(bx, by, sw, sh, { fyll: rad ? C.sammet : C.mork2, kant: rad ? C.guld : C.guldD, kantL: rad ? C.guldL : C.guld }); ik('bygg', bx + 10, by + 16);
+    text(bp.namn, bx + 44, by + 20, { size: 14, bold: true, farg: C.gradde, max: sw - 54 });
+    textIk([{ ik: 'mynt' }, fmt(bp.pris)], bx + 42, by + 42, { size: 13, bold: true, farg: rad ? C.guldL : C.papper3 });
+    yta('sal-ny', x0, y0, w, h, () => A.oppna('bygg', { flik: 'rum' }), { lager: 0 }); }
   // gatan
   const guldmatta = s.niva >= 9 || VA.kopt('rodamattan');
   if(syns(LR, LR + 5)) rit(G.gata(DORR, guldmatta), V.OX, sy(LR));
@@ -181,31 +232,34 @@ function ritaVarld(){
     if(G.PLATT[sak.id]) rita(); else lista.push([sak.y + d.h - 0.05, rita]);
     if(sak.trasig) lista.push([sak.y + d.h, () => rit(G.pratbubbla('ut'), sx(sak.x) + 4, sy(sak.y) - 62 - Math.abs(Math.sin(X.t * 4)) * 6)]);
   }
+  SC.lobby(lista, KX); FE.lobby(lista, KX); ST.lobby(lista, KX); SA.lobby(lista, KX); IN.lobby(lista, KX);   // s5: affischstället vid entrén (innehall.js)
   // salongerna
   for(const rum of R.rum){ if(!syns(rum.y0 - 2, rum.y0 + rum.rader)) continue;
     if(rum.typ === 'sal'){ const i = rum.i, ss = s.sal[i], r = R.sal[i], d = G.dukMatt(ss.duk);
-      if(r.lage === 'film'){ const fas = r.t < 3 ? -(3 - Math.floor(r.t)) : (Math.floor((r.t - 3) / 3) % 6) * 2 + (Math.floor(r.t * 3) & 1); rit(G.filmruta(r.film, ss.duk, fas), V.OX + d.x * 2, sy(rum.y0 - 2) + d.y * 2); if((Math.floor(X.t * 12) % 9) === 0) rekt(V.OX + d.x * 2, sy(rum.y0 - 2) + d.y * 2, d.w * 2, d.h * 2, 'rgba(255,248,236,.14)'); }
+      SC.duk(rum, KX); IN.salDekor(rum, KX);
       if(ss.rader < D.MAXRADER) rit(G.radTom(), sx(2), sy(rum.y0 + 1 + ss.rader));
       for(let n = 0; n < ss.smuts * 4; n++){ const hx = Math.abs(Math.sin(i * 7 + n * 13.7)) * 7.4 + 1, hy = Math.abs(Math.cos(i * 3 + n * 9.1)) * 4.6 + 0.2; rit(G.skrap(n), sx(hx), sy(rum.y0 + hy) + 6); }
-      for(let a = 0; a < ss.rader; a++) lista.push([rum.y0 + 1 + a + 0.95, () => rit(G.stolsrad(false), sx(2) - 2, sy(rum.y0 + 1 + a))]);
+      for(let a = 0; a < ss.rader; a++) lista.push([rum.y0 + 1 + a + 0.95, () => rit(G.stolsrad(IN.guldStol(i), SC.radFas(i, a)), sx(2) - 2, sy(rum.y0 + 1 + a))]);
       if(VA.pers('maskin') && i === 0) lista.push([rum.y0 + 0.7, () => ritaFigur(PERS[2], 9.5, rum.y0 + 0.7, 0, 0, false, { pers: 1 })]);
     } else if(D.RUMFOLK[rum.typ]){ D.RUMFOLK[rum.typ].forEach(([x, y, dir], n) => lista.push([rum.y0 + y, () => ritaFigur(RUMLOOK[(n * 3 + rum.rader) % RUMLOOK.length], x + 0.5, rum.y0 + y, dir, 0, false, { jubel: rum.typ !== 'vip' && Math.floor(X.t * 1.5 + n * 0.7) % 5 === 0 })])); }
   }
   // publiken
-  for(const a of R.folk){ if(sy(a.y) < topY || sy(a.y) > botY + 40) continue;
+  for(const a of R.folk){ if(a.ute || sy(a.y) < topY || sy(a.y) > botY + 40) continue;
     if(a.lage === 'sitter') lista.push([a.y, () => ritaFigur(a.look, a.x, a.y, 1, 0, false, { utanSkugga: 1, jubel: a.jubel > 0, lyft: a.hopp > 0 ? Math.round(Math.sin(a.hopp * Math.PI) * 4) * 2 : 0 })]);
-    else lista.push([a.y, () => ritaFigur(a.look, a.x, a.y, a.dir, a.gt, a.gar, { bar: a.bar })]); }
+    else { const sitt = VA.sitter(a); lista.push([a.y + (sitt ? 0.1 : 0), () => ritaFigur(a.look, a.x, a.y, sitt ? a.sdir : a.dir, a.gt, a.gar, { bar: a.bar, sitt })]); } }
+  for(const a of R.folk) if(a.vip && !a.ute) lista.push([a.y + (a.lage !== 'sitter' && VA.sitter(a) ? 0.1 : 0) + 0.001, () => IN.vipPynt(a, KX)]);   // s4: stjärngästens hatt, glasögon och stjärna
   // personalen
   const st = R.stadare; if(st && VA.pers('stad')) lista.push([st.y, () => { ritaFigur(PERS[0], st.x, st.y, st.lage === 'stadar' ? (Math.floor(st.gt / 3) & 1 ? 2 : 3) : st.dir, st.gt, st.gar || st.lage === 'stadar', { pers: 1 }); rit(G.ikon('kvast'), sx(st.x) + 2, sy(st.y) - 34); }]);
   if(VA.pers('vakt')) lista.push([0.8, () => ritaFigur(PERS[1], 9.5, 0.8, 0, 0, false, { pers: 1 })]);
   lista.sort((a, b) => a[0] - b[0]); for(const [, f] of lista) f();
   // entrétaket över dörren
   if(syns(LR, LR + 2)) rit(G.entretak(Math.floor(X.t * 2)), V.OX + (DORR * 16 - 24) * 2, sy(LR) + 14);
+  SC.efter(KX);
   // mörkret i salongen medan filmen går, och skyltarna
   for(const rum of R.rum){ if(!syns(rum.y0 - 2, rum.y0 + rum.rader)) continue;
     const yv = sy(rum.y0 - 2);
     if(rum.typ === 'sal'){ const i = rum.i, ss = s.sal[i], r = R.sal[i], n = r.plats.reduce((a, rad) => a + rad.filter(q => q && q.lage === 'sitter').length, 0), cap = VA.platser(i);
-      if(r.lage === 'film'){ rekt(sx(1), sy(rum.y0), 9 * TS, 6 * TS, 'rgba(24,12,34,.42)'); rekt(sx(1), sy(rum.y0), 9 * TS, 10, 'rgba(255,241,214,.10)'); }
+      SC.morker(rum, KX); IN.salEfter(rum, KX);
       const namn = L(['Screen {0}', 'Salong {0}'], i + 1) + ' · ' + L(r.film.namn);
       rekt(sx(1), sy(rum.y0) + 2, 9 * TS, 24, 'rgba(42,28,30,.82)'); rekt(sx(1), sy(rum.y0) + 26, 9 * TS, 2, 'rgba(42,28,30,.4)');   // K5: namnraden läses alltid, även över publiken
       text(namn, sx(1) + 6, sy(rum.y0) + 14, { size: 12, bold: true, farg: C.gradde, kant: C.mork, max: 8.6 * TS - 70 });
@@ -213,6 +267,9 @@ function ritaVarld(){
       // tryckytor: hela salongen (ruta eller städa) och duken (starta filmen)
       yta('sal-' + i, sx(1), yv + 64, 9 * TS, 6 * TS, () => { if(ss.dricks || ss.smuts){ VA.stada(i); VA.spara(); } else if(!guideAktiv()) A.oppna('salong', { i }); }, { lager: 0 });
       if(ss.dricks > 0 && r.lage !== 'film'){ const by = sy(rum.y0 + 3) - 20 - Math.abs(Math.sin(X.t * 3.2)) * 8; skylt(sx(5.5) - 44, by, 88, 34, { fyll: C.sammet }); ik('kvast', sx(5.5) - 40, by + 3); ik('mynt', sx(5.5) - 12, by + 3); text(fmt(ss.dricks), sx(5.5) + 16, by + 17, { size: 12, bold: true, farg: C.gradde, max: 26 }); }
+      // m1: medan publiken letar upp sina platser i guiden säger en skylt hur många som har satt sig
+      if(guideAktiv() && i === 0 && r.lage === 'in' && r.res > n){ const t = L(['The audience is coming: {0}/{1}', 'Publiken kommer: {0}/{1}'], n, r.res), sw = r2(Math.min(9 * TS - 16, textBredd(t, 12, true) + 28)), by = n > 0 ? yv + 96 : yv + 18;
+        skylt(sx(5.5) - sw / 2, by, sw, 28, { fyll: C.sammet }); text(t, sx(5.5), by + 14, { size: 12, bold: true, farg: C.gradde, align: 'center', max: sw - 14 }); }
       if(r.lage === 'in' && n > 0){ const bw = 108, bx = sx(5.5) - bw / 2, by = yv + 14; knapp('duk-' + i, bx, by, bw, 36, L(['Start film', 'Starta filmen']), () => { VA.startaFilm(i, true); }, { farg: 'guld', size: 13, lager: 0 }); }
     } else if(rum.typ !== 'lobby'){ const d = D.RUM[rum.typ]; rekt(sx(1), sy(rum.y0) + 2, 9 * TS, 24, 'rgba(42,28,30,.82)'); text(L(d.namn), sx(1) + 6, sy(rum.y0) + 14, { size: 12, bold: true, farg: C.gradde, kant: C.mork });
       const per = d.ink * D.NIVAMULT[s.niva]; text('+' + fmt(per * 60) + ' / min', sx(10) - 6, sy(rum.y0) + 14, { size: 12, bold: true, farg: C.guldL, kant: C.mork, align: 'right' }); }
@@ -220,13 +277,15 @@ function ritaVarld(){
   // tryckytor i lobbyn: sakerna
   if(!X.place) for(const sak of s.saker){ const d = D.SAKER[sak.id], b = G.sak(sak.id, d.w, d.h, sak.n, 0), w = Math.max(44, d.w * TS), h = Math.max(44, b.c.height * 2);
     if(sak.id === 'kassa'){ const q = R.koer.get(sak.u); yta('kassa-' + sak.u, sx(sak.x) - 6, sy(sak.y) - b.oy * 2 - 4, d.w * TS + 12, h + 24, () => tryckKassa(q, sak), { lager: 0 });
+      // m1: i guidens väntan pekar en pil på kassan, så att spelaren säljer fler biljetter under tiden
+      if(q && q.folk.length && !q.folk[0].vag.length && guideAktiv() && S().guide.steg >= 4 && X.guideFri){ const hy = sy(sak.y) - b.oy * 2 - 36 - Math.abs(Math.sin(X.t * 5)) * 8; g.save(); g.translate(0, hy * 2 + 28); g.scale(1, -1); rit(G.ikon('pil'), sx(sak.x + 1) - 14, hy); g.restore(); }
       if(q && q.folk.length && !VA.pers('kassa') && !q.folk[0].vag.length && !guideAktiv()){ const by = sy(sak.y) - b.oy * 2 - 30 - Math.abs(Math.sin(X.t * 4)) * 6; rit(G.ikon('biljett'), sx(sak.x + 1) - 14, by); } }
     else yta('sak-' + sak.u, sx(sak.x + d.w / 2) - w / 2, sy(sak.y + d.h) - h, w, h, () => { if(sak.trasig){ VA.laga(sak.u); VA.spara(); } else A.oppna('sak', { u: sak.u }); }, { lager: 0 }); }
   // effekter i världen
   for(const e of X.fx){ if(e.t < 0) continue; const x = sx(e.wx), y = sy(e.wy);
     if(e.typ === 'damm'){ const f = Math.min(3, Math.floor(e.t * 7)); g.globalAlpha = Math.max(0, 1 - e.t / 0.6); rit(G.damm(f), x - 20, y - 16); g.globalAlpha = 1; }
     else if(e.typ === 'glimt'){ if(Math.floor(e.t * 10) % 2 === 0) rit(G.glimt(), x - 7, y - 7); }
-    else if(e.typ === 'tal'){ g.globalAlpha = Math.max(0, Math.min(1, 2 - e.t * 2.2)); text(e.s, x, y - e.t * 40, { size: e.stor ? 16 : 13, bold: true, farg: e.c, kant: C.mork, align: 'center' }); if(e.stj) ikL('stjarna', x + textBredd(e.s, 16, true) / 2 + 2, y - e.t * 40 - 10); g.globalAlpha = 1; } }
+    else if(e.typ === 'tal'){ g.globalAlpha = Math.max(0, Math.min(1, 2 - e.t * 2.2)); text(e.s, x, e.nk ? y - 16 - (e.t < 0.34 ? 4 : 0) : y - e.t * 40, { size: e.stor ? 16 : 13, bold: true, farg: e.c, kant: C.mork, align: 'center' }); if(e.stj) ikL('stjarna', x + textBredd(e.s, 16, true) / 2 + 2, y - e.t * 40 - 10); g.globalAlpha = 1; } }
   // publikens bubblor hålls under salongens namnrad
   for(const p of X.prat){ const a = p.g, rum = a.sal >= 0 ? VA.salRum(a.sal) : null; let by = sy(a.y) - 74 - (1.3 - p.t) * 10; if(rum) by = Math.max(by, sy(rum.y0) + 30); rit(G.pratbubbla(p.tecken), sx(a.x) - 4, by); }
 }
@@ -263,26 +322,46 @@ function ritaHud(){
   const gx = V.W - 56; biljett(gx, y0, 50, 52, VA.gavaKlar() ? 'rod' : 'mork', { ner: nedtryckt('gava') }); ik('gava', gx + 11, y0 + 4 + (VA.gavaKlar() ? -Math.abs(Math.round(Math.sin(X.t * 4) * 2)) * 2 : 0)); text(L(['Gift', 'Gåva']), gx + 25, y0 + 40, { size: 11, bold: true, farg: C.gradde, align: 'center', max: 44 });
   if(VA.gavaKlar()) prick(gx + 40, y0 - 2);
   yta('gava', gx - 2, y0, 54, 54, () => A.oppna('gava'));
-  // sviten
-  if(s.dag.svit > 1){ ik('eld', gx - 58, y0 + 12); text(String(s.dag.svit), gx - 28, y0 + 27, { size: 14, bold: true, farg: C.guldL }); }
+  // s1: knappen Uppdrag, och sviten som ett märke på gåvan (innehall.js)
+  IN.hud(gx, y0);
   // målet: nivån av tio och stapeln mot nästa
-  const my = y0 + 58, n = s.niva, nasta = D.NIVAER[n + 1];
+  // a1: målraden står kvar på den gamla nivån tills stjärnorna har landat och stapeln är full (X.visNiva går efter s.niva)
+  if(X.visNiva == null || X.visNiva > s.niva) X.visNiva = s.niva;
+  const my = y0 + 58, n = X.visNiva, nasta = D.NIVAER[n + 1], fylld = s.niva > n && vantar('stj') === 0;
   skylt(6, my, V.W - 12, 44, { fyll: C.mork2 });
   text(L(['Level {0}/10', 'Nivå {0}/10'], n + 1) + ' · ' + L(D.NIVAER[n].namn), 16, my + 14, { size: 13, bold: true, farg: C.gradde, max: V.W * 0.46 });
   const visS = Math.max(0, s.stj - vantar('stj'));
-  if(nasta){ textIk([fmtMal(visS, nasta.stj) + '/' + fmt(nasta.stj), { ik: 'stjarna' }, L(['to {0}', 'till {0}'], L(nasta.oppnar))], V.W - 16, my + 14, { size: 12, bold: true, farg: C.guldL, align: 'right' });
-    stapel(14, my + 26, V.W - 28, 12, visS / nasta.stj); }   // samma två tal som står i texten
+  if(nasta){ textIk([(fylld ? fmt(nasta.stj) : fmtMal(visS, nasta.stj)) + '/' + fmt(nasta.stj), { ik: 'stjarna' }, L(['to {0}', 'till {0}'], L(nasta.oppnar))], V.W - 16, my + 14, { size: 12, bold: true, farg: fylld ? C.vit : C.guldL, align: 'right' });
+    stapel(14, my + 26, V.W - 28, 12, fylld ? 1 : visS / nasta.stj, fylld && Math.floor(X.t * 8) & 1 ? C.guldL : C.guld); }   // samma två tal som står i texten
   else { textIk([fmt(visS), { ik: 'stjarna' }], V.W - 16, my + 14, { size: 12, bold: true, farg: C.guldL, align: 'right' }); text(L(['The Premiere Palace is yours! Collect every poster.', 'Premiärpalatset är ditt! Samla alla affischer.']), 16, my + 32, { size: 11, farg: C.guld, max: V.W - 32 }); }
   yta('mal', 6, my, V.W - 12, 46, () => A.oppna('mal'));
-  // kvällens premiär
-  const py = my + 48, prem = D.kvallensPremiar(), tim = new Date().getHours();
-  const ptxt = R.premiar ? L(['PREMIERE NOW: {0} · double stars until 21', 'PREMIÄR NU: {0} · dubbla stjärnor till kl. 21'], L(prem.namn)) : tim < D.PREMIAR_FRAN ? L(['Tonight\'s premiere at 18: {0}', 'Kvällens premiär kl. 18: {0}'], L(prem.namn)) : L(['Next premiere tomorrow at 18', 'Nästa premiär i morgon kl. 18']);
-  skylt(6, py - 4, V.W - 12, 22, R.premiar ? { fyll: C.sammet, kant: C.guld, kantL: C.guldL } : { fyll: C.mork2, kant: C.mork3, kantL: C.mork3 }); ikL('film', 12, py - 2); text(ptxt, 36, py + 7, { size: 11, bold: R.premiar, farg: R.premiar ? C.guldL : C.papper3, max: V.W - 58 });
+  // nästa steg: en grön rad som öppnar rätt flik. Räcker pengarna inte till något visar den vad spelaren sparar till.
+  // m3: när inget går att köpa växlar raden var femte sekund mellan sparmålet och ett litet delmål med belöning
+  const na = X.nastaA || 0, v = nastaVal(), ny = my + 46, dm = VA.delmal(), t5 = X.t % 10, visaDel = !!dm && (!v || (!v.rad && t5 >= 5));
+  if(na > 0 && visaDel){ g.globalAlpha = na * (v ? Math.min(1, (t5 - 5) / 0.2, (10 - t5) / 0.2) : 1); const ner = nedtryckt('nasta') ? 2 : 0, cy = ny + 14 + ner, bl = X.delBlink > 0 && Math.floor(X.delBlink * 10) & 1;
+    biljett(6, ny, V.W - 12, 30, bl ? 'guld' : 'petrol', { ner: !!ner }); ikL('stjarna', 12, cy - 9);
+    const hw = textIk(['+' + fmt(dm.mynt), { ik: 'mynt' }], V.W - 16, cy, { size: 12, bold: true, farg: C.vit, align: 'right' });
+    text(L(D.DELTEXT[dm.typ], dm.nu, dm.mal), 36, cy, { size: 13, bold: true, farg: C.vit, max: V.W - 60 - hw }); rekt(10, ny + 24, r2((V.W - 20) * dm.nu / dm.mal), 2, C.guldL);
+    g.globalAlpha = 1; if(na >= 1) yta('nasta', 6, ny - 8, V.W - 12, 46, () => A.toast(L(['Small goal: reach it for a reward.', 'Delmål: klara det och få en belöning.']))); }
+  else if(na > 0 && v){ g.globalAlpha = na * (v.rad || !dm ? 1 : Math.min(1, t5 / 0.2, (5 - t5) / 0.2)); const ner = nedtryckt('nasta') ? 2 : 0, cy = ny + 14 + ner;
+    biljett(6, ny, V.W - 12, 30, v.rad ? 'gron' : 'mork', { ner: !!ner });
+    const hw = v.rad ? textIk([{ ik: 'mynt' }, fmt(v.pris)], V.W - 18, cy, { size: 13, bold: true, farg: C.vit, align: 'right' }) : textIk([fmt(Math.min(s.mynt, v.pris - 1)) + '/' + fmt(v.pris), { ik: 'mynt' }], V.W - 16, cy, { size: 12, bold: true, farg: C.guldL, align: 'right' });
+    if(v.rad){ for(let i = 0; i < 5; i++) rekt(16 + i * 2, cy - 5 + i, 2, 10 - i * 2, C.vit); }   // ▶ finns inte i typsnittet
+    else rekt(10, ny + 24, r2((V.W - 20) * Math.min(1, s.mynt / v.pris)), 2, C.guld);
+    text(v.rad ? L(v.pers ? ['Next: hire {0}', 'Nästa: anställ {0}'] : v.ny ? ['Next: build {0}', 'Nästa: bygg {0}'] : ['Next: {0}', 'Nästa: {0}'], v.namn) : L(['Save up for {0}', 'Spara till {0}'], v.namn), v.rad ? 32 : 18, cy, { size: 13, bold: true, farg: v.rad ? C.vit : C.gradde, max: V.W - (v.rad ? 56 : 42) - hw });
+    g.globalAlpha = 1; if(na >= 1) yta('nasta', 6, ny - 8, V.W - 12, 46, () => oppnaSteg(v)); }
+  // kvällens premiär: ett eget band med nedräkning
+  const py = ny + r2(34 * na), prem = D.kvallensPremiar(), nu = new Date(), tim = nu.getHours(), sekIdag = tim * 3600 + nu.getMinutes() * 60 + nu.getSeconds();
+  const kvar = R.premiar ? D.PREMIAR_TILL * 3600 - sekIdag : (tim < D.PREMIAR_FRAN ? D.PREMIAR_FRAN * 3600 : (24 + D.PREMIAR_FRAN) * 3600) - sekIdag;
+  const ptxt = R.premiar ? L(['PREMIERE NOW: {0}', 'PREMIÄR NU: {0}'], L(prem.namn)) : tim < D.PREMIAR_FRAN ? L(['Tonight\'s premiere at 18: {0}', 'Kvällens premiär kl. 18: {0}'], L(prem.namn)) : L(['Next premiere tomorrow at 18', 'Nästa premiär i morgon kl. 18']);
+  skylt(6, py, V.W - 12, 22, R.premiar ? { fyll: C.sammet, kant: C.guld, kantL: C.guldL } : { fyll: C.mork2, kant: C.mork3, kantL: C.mork3 }); ikL('film', 12, py + 2);
+  const pw = R.premiar ? textIk(['×' + (s.niva >= 9 ? 3 : 2), { ik: 'stjarna' }, ' · ' + L(['{0} left', '{0} kvar'], tidLang(kvar))], V.W - 14, py + 11, { size: 11, bold: true, farg: C.guldL, align: 'right' }) : textIk([L(['in {0}', 'om {0}'], tidLang(kvar))], V.W - 14, py + 11, { size: 11, bold: true, farg: C.papper3, align: 'right' });
+  text(ptxt, 36, py + 11, { size: 11, bold: R.premiar, farg: R.premiar ? C.guldL : C.papper3, max: V.W - 58 - pw });
 
   // flikarna nertill: fyra biljetter
   const by = r2(V.H - barH()); tyg(0, by, V.W, barH() + 2, 'natt'); rekt(0, by - 2, V.W, 2, C.mork); list(0, by, V.W, 6); rekt(0, by + 6, V.W, 2, C.mork);
   yta('bar-bg', 0, by, V.W, barH(), null);
-  const fl = [['bygg', 'bygg', L(['Build', 'Bygg']), 'guld', s.nytt.bygg], ['film', 'film', L(['Films', 'Film']), 'petrol', s.nytt.film], ['folk', 'folk', L(['Staff', 'Folk']), 'gradde', 0], ['butik', 'butik', L(['Shop', 'Butik']), 'rod', erbjAktivt()]];
+  const fl = [['bygg', 'bygg', L(['Build', 'Bygg']), 'guld', s.nytt.bygg && (nastaVal(), byggC)], ['film', 'film', L(['Films', 'Film']), 'petrol', s.nytt.film], ['folk', 'folk', L(['Staff', 'Folk']), 'gradde', 0], ['butik', 'butik', L(['Shop', 'Butik']), 'rod', erbjAktivt()]];
   const bw = r2((V.W - 12 - 18) / 4);
   fl.forEach(([id, ikon, namn, farg, pr], i) => { const x = 6 + i * (bw + 6), ner = nedtryckt('flik-' + id);
     biljett(x, by + 8, bw, 54, farg, { ner, perf: 10 }); ik(ikon, x + bw / 2 - 14, by + 11 + (ner ? 2 : 0)); text(namn, x + bw / 2, by + 49 + (ner ? 2 : 0), { size: 12, bold: true, farg: farg === 'guld' || farg === 'gradde' ? C.text : C.vit, align: 'center', max: bw - 12 });
@@ -313,9 +392,12 @@ function ritaPlacering(){
 // ---------- ritning: rutan ----------
 function ritaRuta(dt){
   const m = X.modal; if(!m) return; const def = RUTOR[m.typ];
-  if(m.ut){ m.ut += dt; if(m.ut >= 0.15){ X.modal = null; X.scrollRuta = null; m.efter?.(); return; } } else m.a = Math.min(1, m.a + dt / 0.2);
+  if(m.ut){ m.ut += dt; if(m.ut >= 0.15){ X.modal = m.under || null; X.scrollRuta = null; m.efter?.(); if(!X.modal) return; ritaRuta(0); return; } } else m.a = Math.min(1, m.a + dt / 0.2);
   const a = m.ut ? 1 - m.ut / 0.15 : m.a, e = 1 - Math.pow(1 - a, 3);
   const w = Math.min(V.W - 12, 420), fritt = V.H - V.ST - V.SB - 20, h = r2(Math.min(def.h(m, w - 28), fritt)), x = r2((V.W - w) / 2), y = r2(V.ST + 10 + (fritt - h) / 2);
+  // rutan under ritas stilla och utan tryckytor
+  if(m.under){ const u = m.under, ud = RUTOR[u.typ], uh = r2(Math.min(ud.h(u, w - 28), fritt)), uy = r2(V.ST + 10 + (fritt - uh) / 2), n0 = KN.length;
+    rekt(0, 0, V.W, V.H, 'rgba(24,14,18,.62)'); UI.lager = 2; ui_sammet(x, uy, w, uh, ud.titel(u)); ud.rita(u, x + 14, uy + 58, w - 28, uh - 72); KN.length = n0; X.scrollRuta = null; }
   g.globalAlpha = a; rekt(0, 0, V.W, V.H, 'rgba(24,14,18,.62)');
   g.save(); const sk = m.ut ? 1 : 0.9 + 0.1 * e; g.translate(V.W / 2, y + h / 2); g.scale(sk, sk); g.translate(-V.W / 2, -(y + h / 2) + (m.ut ? 0 : (1 - e) * 24));
   UI.lager = 2; m.rekt = { x, y, w, h };
@@ -374,8 +456,11 @@ function ritaRubrik(){
   for(let x = 8; x < V.W; x += 24) rekt(x, h - 6, 8, 4, C.guldD);
   stycke(L(BUTIKSRUBRIK[X.rubrik]), V.W / 2, h / 2 - 2, V.W - 40, { size: 30, bold: true, farg: C.gradde, kant: C.mork, align: 'center', lh: 34, maxRader: 2, mitt: true });
 }
+function ritaFlyg(under){
+  for(const f of X.flyg){ if(f.t < 0 || !!(f.under && X.modal) !== under) continue; const [tx, ty] = malPos[f.typ](), u = Math.min(1, f.t / f.dur), e = u * u * (3 - 2 * u), x = f.x0 + (tx - f.x0) * e + f.bx * Math.sin(u * Math.PI) * 0.5, y = f.y0 + (ty - f.y0) * e - Math.sin(u * Math.PI) * 70; rit(G.ikon(f.typ === 'stj' ? 'stjarna' : f.typ === 'bilj' ? 'biljett' : 'mynt'), x - 14, y - 14); }
+}
 function ritaOverst(dt){
-  for(const f of X.flyg){ if(f.t < 0) continue; const [tx, ty] = malPos[f.typ](), u = Math.min(1, f.t / f.dur), e = u * u * (3 - 2 * u), x = f.x0 + (tx - f.x0) * e + f.bx * Math.sin(u * Math.PI) * 0.5, y = f.y0 + (ty - f.y0) * e - Math.sin(u * Math.PI) * 70; rit(G.ikon(f.typ === 'stj' ? 'stjarna' : f.typ === 'bilj' ? 'biljett' : 'mynt'), x - 14, y - 14); }
+  ritaFlyg(false);
   // firandet av en ny nivå: en kort paus med banderoll innan rutan kommer
   if(X.fira && !X.modal){ const f = X.fira, a = Math.min(1, f.t * 5) * Math.min(1, (1.6 - f.t) * 4); if(a > 0){ g.globalAlpha = a; const w = V.W - 40, y = V.H * 0.36; skylt(20, y, w, 76, { fyll: C.sammet, kant: C.guld, kantL: C.guldL }); text(L(['Level {0}!', 'Nivå {0}!'], f.niva + 1), V.W / 2, y + 26, { size: 22, bold: true, farg: C.guldL, align: 'center' }); text(L(D.NIVAER[f.niva].namn), V.W / 2, y + 54, { size: 16, bold: true, farg: C.gradde, align: 'center', max: w - 20 }); g.globalAlpha = 1; } }
 }
@@ -428,7 +513,12 @@ function uppdatera(dt){
   X.t += dt;
   const pausad = X.modal && RUTOR[X.modal.typ].paus;
   if(!pausad){ let kvar = dt; while(kvar > 0){ const d = Math.min(0.05, kvar); VA.steg(d); kvar -= d; } }
-  guideSteg(); tipsKoll(dt); X.guideT = (X.guideT || 0) + dt;
+  guideSteg(); tipsKoll(dt); zoomSteg(dt); X.guideT = (X.guideT || 0) + dt; SC.steg(dt); FE.steg(dt); ST.steg(dt); SA.steg(dt); BE.steg(dt);
+  if(X.delBlink > 0) X.delBlink -= dt;
+  if(R.premiar && S().premBesok !== VA.idag()){ S().premBesok = VA.idag(); hStat('premiar_besok', { plats: 'n' + (S().niva + 1) }); }   // p1: spelaren är inne under kvällens premiär (en gång per dag)
+  // a1: när sista stjärnan har landat står stapeln full och blinkar i 0,6 s, och sedan byter raden till nästa nivå
+  if(X.visNiva != null && X.visNiva < S().niva && vantar('stj') === 0){ X.nivaBlink = (X.nivaBlink || 0) + dt; if(X.nivaBlink >= 0.6){ X.nivaBlink = 0; X.visNiva++; } }
+  { const mal = nastaVal() || VA.delmal() ? 1 : 0, a = X.nastaA || 0; X.nastaA = mal > a ? Math.min(1, a + dt / 0.25) : Math.max(0, a - dt / 0.25); }   // K16: raden «Nästa» glider in
   // effekterna
   for(let i = X.flyg.length - 1; i >= 0; i--){ const f = X.flyg[i]; f.t += dt; if(f.t >= f.dur){ X.flyg.splice(i, 1); X.studs[f.typ] = 0.25; if(f.typ === 'mynt' && X.t - sistMyntLjud > 0.09){ sistMyntLjud = X.t; ljud('mynt'); } else if(f.typ === 'stj') ljud('pling'); } }
   for(const k of ['mynt', 'stj', 'bilj']) if(X.studs[k] > 0) X.studs[k] -= dt;
@@ -449,9 +539,13 @@ const fullForr = UT.full; UT.full = (i) => { fullForr(i); X.fullNu = true; };
 function rita(dt){
   g.setTransform(V.DPR, 0, 0, V.DPR, 0, 0); g.imageSmoothingEnabled = false; KN.length = 0; UI.lager = 0; UI.klipp = null;
   X.cam.y = klampKam(X.cam.y);
-  ritaVarld(); for(const k of X.konf) rekt(k.x, k.y, k.s, k.s, k.c);   // K5: konfettin ligger över biografen men under räknarna och rutorna
-  UI.lager = 1; ritaHud(); ritaTips(); ritaDragTips(); ritaPlacering();
-  ritaRuta(dt); ritaGuide(); ritaOverst(dt); ritaRubrik();
+  const zl = zoomLage(), kn0 = KN.length;
+  if(zl){ rekt(0, 0, V.W, V.H, '#241a22'); g.save(); g.translate(zl.cx, zl.cy); g.scale(zl.k, zl.k); g.translate(-zl.px, -zl.py); }
+  ritaVarld();
+  if(zl){ g.restore(); for(let i = kn0; i < KN.length; i++){ const k = KN[i]; k.x = zl.cx + (k.x - zl.px) * zl.k; k.y = zl.cy + (k.y - zl.py) * zl.k; k.w *= zl.k; k.h *= zl.k; } }
+  for(const k of X.konf) rekt(k.x, k.y, k.s, k.s, k.c);   // K5: konfettin ligger över biografen men under räknarna och rutorna
+  UI.lager = 1; ritaHud(); IN.hudEfter(); if(!guideAktiv()) ST.sidknapp(hudH() + FE.sidknapp(hudH())); ritaTips(); ritaDragTips(); ritaPlacering();
+  ritaFlyg(true); ritaRuta(dt); ritaGuide(); ritaOverst(dt); ritaRubrik();
 }
 function bild(nu){ const dt = Math.min(0.1, (nu - sist) / 1000); sist = nu; uppdatera(dt); rita(dt); requestAnimationFrame(bild); }
 
@@ -463,10 +557,12 @@ function start(){
   PL.startaNotiser({ lage: () => ({ kassaFull: s.ips > 0 && s.guide.klar ? Date.now() + VA.kassaTim() * 3600e3 : null, kassaSumma: fmt(s.ips * VA.kassaTim() * 3600 * D.BORTA_ANDEL), premiar: L(D.kvallensPremiar(Date.now() + (new Date().getHours() >= D.PREMIAR_FRAN ? 864e5 : 0)).namn), gava: true }),
     serverInfo: () => ({ namn: S().namn, stjarnor: S().niva + 1, svit: S().dag.svit, idag: S().idagDag === VA.idag() ? S().idagSalda : 0 }) });
   PL.startaUppdatering();
+  X.nastaA = nastaVal() || VA.delmal() ? 1 : 0;
   X.cam.y = klampKam(camMax() - 60);
   // kassaskåpet: det biografen tjänat medan spelaren var borta (den enda rutan som öppnas av sig själv vid start)
   const b = VA.bortaMynt(); if(b && b.mynt > 0) A.ko('kassaskap', b);
   if(!s.guide.klar){ if(s.guide.steg === 0){ for(let i = 0; i < 3; i++) VA_slappIn(); } GUIDE[Math.min(s.guide.steg, GUIDE.length - 1)].in?.(); if(s.guide.steg >= 4) visaRum(VA.salRum(0), true); else X.cam.y = klampKam((VA.salRum(0).y0 - 2) * TS - hudH() - 8); }
+  if(s.guide.klar && s.visningar > 0) VA.forfyll();   // m9: salongerna spelar vidare när spelaren kommer tillbaka
   for(let i = 0; i < 20; i++) VA.steg(0.1);
   VA.spara();
   document.addEventListener('visibilitychange', () => { if(document.hidden) VA.spara(); else { sist = performance.now(); const b2 = VA.bortaMynt(); if(b2 && b2.mynt > 0 && !X.modal) A.ko('kassaskap', b2); VA.S.sist = Date.now(); } });

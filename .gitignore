@@ -9,3 +9,5 @@ ios/App/build/
 .secrets/
 spel/bilder/
 tools/ljud/__pycache__/
+server/.wrangler/
+tools/out/

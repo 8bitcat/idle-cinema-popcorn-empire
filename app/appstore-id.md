@@ -45,7 +45,7 @@ Bagikan kode temanmu dan lihat bioskop siapa yang paling bersinar.
 
 Seni piksel gambar tangan. Sesi singkat, satu tangan, layar tegak.
 
-Tanpa iklan, tanpa kotak jarahan, dan tanpa pelacakan. Setiap bioskop bisa dicapai tanpa membayar. Pembelian opsional: Tiket Istana Premier, Harta Sutradara, Loket Ganda, Dekor Karpet Merah, Paket Premier, Karung Tiket, dan Ember Popcorn.
+Tanpa iklan, tanpa kotak jarahan, dan tanpa pelacakan. Setiap bioskop bisa dicapai tanpa membayar. Pembelian opsional: Tiket Istana Premier, Pass Festival, Malam Premiere, Harta Sutradara, Loket Ganda, Dekor Karpet Merah, Paket Premier, Karung Tiket, dan Ember Popcorn.
 
 Tersedia dalam 15 bahasa.
 ```
@@ -68,4 +68,18 @@ https://8bitcat.github.io/idle-cinema-popcorn-empire/
 **Copyright**
 ```
 2026 8bitcat
+```
+
+**What's New** (1.1)
+```
+Cat baru di dinding dan lebih banyak hal untuk dilakukan.
+
+• Semua grafis digambar ulang: penonton, kru, setiap ruangan, film, poster, dan menu.
+• Festival film setiap akhir pekan: putar film peserta, pikat juri, dan menangkan medali.
+• Tiga tugas baru setiap hari.
+• Tingkatkan setiap studio sampai tirai emas.
+• Kritikus dan bintang film datang berkunjung. Jaga kebersihan!
+• Istana Premier selesai? Pindah ke kota baru dan mulai lagi dengan lebih banyak bintang.
+• Kunjungi bioskop teman dan tinggalkan ulasan.
+• Angka dan harga lebih mudah dibaca.
 ```

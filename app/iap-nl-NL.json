@@ -1,9 +1,38 @@
 {
- "popcorn": ["Popcornemmer", "40 gouden kaartjes"],
- "startpaket": ["Premièrepakket", "15.000 munten, gouden popcornmachine, poster"],
- "biljettsack": ["Kaartjeszak", "Munten voor ongeveer twee uur inkomsten"],
- "rodamattan": ["Rode-loperdecor", "Loper, gouden koord, spotlight, +10% sterren"],
- "dubbelkassa": ["Dubbele kassa", "Dubbele kassa-inkomsten en grotere kluis"],
- "valv": ["Kluis van de regisseur", "Munten voor een level, team en decor"],
- "premiar": ["Premièrepaleis-pas", "Alle eenmalige pakketten en 500 kaartjes"]
+ "popcorn": [
+  "Popcornemmer",
+  "40 gouden kaartjes"
+ ],
+ "startpaket": [
+  "Premièrepakket",
+  "15.000 munten, gouden popcornmachine, poster"
+ ],
+ "biljettsack": [
+  "Kaartjeszak",
+  "Munten voor ongeveer twee uur inkomsten"
+ ],
+ "rodamattan": [
+  "Rode-loperdecor",
+  "Loper, gouden koord, spotlight, +10% sterren"
+ ],
+ "dubbelkassa": [
+  "Dubbele kassa",
+  "Dubbele kassa-inkomsten en grotere kluis"
+ ],
+ "valv": [
+  "Kluis van de regisseur",
+  "Munten voor een level, team en decor"
+ ],
+ "premiar": [
+  "Premièrepaleis-pas",
+  "Alle eenmalige pakketten en 500 kaartjes"
+ ],
+ "premiarkvall": [
+  "Premièreavond",
+  "Een uur dubbele sterren, wanneer je wilt"
+ ],
+ "festivalpass": [
+  "Festivalpas",
+  "Pasladder: festivaldecor en posters"
+ ]
 }

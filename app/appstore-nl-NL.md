@@ -45,7 +45,7 @@ Deel je vriendcode en kijk wiens bioscoop het felst straalt.
 
 Met de hand getekende pixelart. Korte sessies, met één hand, staand scherm.
 
-Geen reclame, geen lootboxen en geen tracking. Elke bioscoop is te halen zonder te betalen. Optionele aankopen: Premièrepaleis-pas, Kluis van de regisseur, Dubbele kassa, Rode-loperdecor, Premièrepakket, Kaartjeszak en Popcornemmer.
+Geen reclame, geen lootboxen en geen tracking. Elke bioscoop is te halen zonder te betalen. Optionele aankopen: Premièrepaleis-pas, Festivalpas, Premièreavond, Kluis van de regisseur, Dubbele kassa, Rode-loperdecor, Premièrepakket, Kaartjeszak en Popcornemmer.
 
 Beschikbaar in 15 talen.
 ```
@@ -68,4 +68,18 @@ https://8bitcat.github.io/idle-cinema-popcorn-empire/
 **Copyright**
 ```
 2026 8bitcat
+```
+
+**What's New** (1.1)
+```
+Een frisse verflaag en veel meer te doen.
+
+• Alle graphics zijn opnieuw getekend: het publiek, het team, de zalen, de films, de posters en de menu's.
+• Elk weekend filmfestival: vertoon de wedstrijdfilms, overtuig de jury en win medailles.
+• Elke dag drie nieuwe opdrachten.
+• Verbeter elke zaal, tot en met een gouden doek.
+• Filmcritici en filmsterren komen langs. Houd het netjes!
+• Klaar met het Premièrepaleis? Verhuis naar een nieuwe stad en begin opnieuw met meer sterren.
+• Bezoek de bioscoop van een vriend en laat een recensie achter.
+• Cijfers en prijzen zijn beter leesbaar.
 ```

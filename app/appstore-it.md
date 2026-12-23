@@ -45,7 +45,7 @@ Condividi il tuo codice amico e scopri quale cinema brilla di più.
 
 Pixel art disegnata a mano. Partite brevi, a una mano, in verticale.
 
-Niente pubblicità, niente loot box e nessun tracciamento. Ogni cinema si raggiunge senza pagare. Acquisti facoltativi: Pass Palazzo delle Prime, Caveau del regista, Cassa doppia, Decori tappeto rosso, Pacchetto Prima, Sacco biglietti e Secchiello popcorn.
+Niente pubblicità, niente loot box e nessun tracciamento. Ogni cinema si raggiunge senza pagare. Acquisti facoltativi: Pass Palazzo delle Prime, Pass del festival, Serata della prima, Caveau del regista, Cassa doppia, Decori tappeto rosso, Pacchetto Prima, Sacco biglietti e Secchiello popcorn.
 
 Disponibile in 15 lingue.
 ```
@@ -68,4 +68,18 @@ https://8bitcat.github.io/idle-cinema-popcorn-empire/
 **Copyright**
 ```
 2026 8bitcat
+```
+
+**What's New** (1.1)
+```
+Una mano di vernice e molto altro da fare.
+
+• Tutta la grafica è stata ridisegnata: il pubblico, lo staff, le sale, i film, le locandine e i menu.
+• Festival del cinema ogni fine settimana: proietta i film in gara, conquista la giuria e vinci medaglie.
+• Tre nuovi incarichi ogni giorno.
+• Migliora ogni sala, fino al sipario dorato.
+• Critici e stelle del cinema passano a trovarti. Tieni tutto pulito!
+• Hai finito il Palazzo delle Prime? Trasferisciti in una nuova città e ricomincia con più stelle.
+• Visita il cinema di un amico e lascia una recensione.
+• Numeri e prezzi sono più facili da leggere.
 ```

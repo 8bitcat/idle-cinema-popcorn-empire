@@ -1,9 +1,38 @@
 {
- "popcorn": ["Cubo de palomitas", "40 entradas doradas"],
- "startpaket": ["Pack Estreno", "15.000 monedas, palomitera dorada y cartel"],
- "biljettsack": ["Saco de entradas", "Monedas por unas dos horas de ingresos"],
- "rodamattan": ["Decoración alfombra roja", "Alfombra, cordón, foco y +10% estrellas"],
- "dubbelkassa": ["Taquilla doble", "Taquilla al doble y caja fuerte mayor"],
- "valv": ["Cámara del director", "Monedas para un nivel, equipo y decoración"],
- "premiar": ["Pase Palacio de Estrenos", "Todos los packs únicos y 500 entradas doradas"]
+ "popcorn": [
+  "Cubo de palomitas",
+  "40 entradas doradas"
+ ],
+ "startpaket": [
+  "Pack Estreno",
+  "15.000 monedas, palomitera dorada y cartel"
+ ],
+ "biljettsack": [
+  "Saco de entradas",
+  "Monedas por unas dos horas de ingresos"
+ ],
+ "rodamattan": [
+  "Decoración alfombra roja",
+  "Alfombra, cordón, foco y +10% estrellas"
+ ],
+ "dubbelkassa": [
+  "Taquilla doble",
+  "Taquilla al doble y caja fuerte mayor"
+ ],
+ "valv": [
+  "Cámara del director",
+  "Monedas para un nivel, equipo y decoración"
+ ],
+ "premiar": [
+  "Pase Palacio de Estrenos",
+  "Todos los packs únicos y 500 entradas doradas"
+ ],
+ "premiarkvall": [
+  "Noche de estreno",
+  "Una hora de estrellas dobles cuando quieras"
+ ],
+ "festivalpass": [
+  "Pase del festival",
+  "Escalera del pase: decoración y carteles"
+ ]
 }

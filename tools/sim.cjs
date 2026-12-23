@@ -24,7 +24,7 @@ const srv = http.createServer((q, s) => { const f = path.join(ROT, decodeURIComp
   let r;
   for(let d = 1; d <= DAGAR && !klarDag; d++){
     // dagens gåva
-    await p.evaluate(() => { const V = window.SPEL.VA, S = window.SPEL.S(); S.dag.senast = V.idag(Date.now() - 864e5); V.taGava(); });
+    await p.evaluate(() => { const V = window.SPEL.VA, S = window.SPEL.S(); S.dag.senast = V.idag(Date.now() - 864e5); V.taGava(); window.SPEL_IN?.nyDag?.(); });   // s1: nya uppdrag varje speldag
     for(let ps = 0; ps < PASS; ps++){
       for(let t = 0; t < MIN * 60; t += 5){
         r = await steg(); aktiv += 5;
