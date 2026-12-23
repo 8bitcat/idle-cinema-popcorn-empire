@@ -1,7 +1,17 @@
-# Överlämning – Idle Cinema: Popcorn Empire (22 dec 2026, kväll)
+# Överlämning – Idle Cinema: Popcorn Empire (23 dec 2026)
 
-## Läget nu
-- **1.0 (bygge 2) ligger hos App Review** sedan 21 dec, reviewSubmission `d3718bcd…`, AFTER_APPROVAL. Alla 7 köp är med som inAppPurchaseVersion.
+## Läget nu (23 dec 2026)
+- **1.0 är ute** på App Store (READY_FOR_SALE). Självuppdateringen **1.0.2** ligger på Pages: 1.0-koden med den nya grafiken, utan AI-ljud.
+- **AI-ljudet väntar på Carl.** Inget godkännande finns nedskrivet. 1.0 (bygge 2) och självuppdateringen 1.0.1 hade med musiken och 17 effekter. Från 1.0.2 och 1.1 ligger filerna i `ljud-vantar/`, som aldrig packas, och spelet kör syntljud utan musik. Säger Carl ja: följ `ljud-vantar/README.md` och släpp som självuppdatering.
+- **1.1 (bygge 5)**, spelversion 1.1.0: festival, uppdrag, ny stad, kritiker, salongsuppgraderingar, besök hos vänner, köpen Premiärkväll och Festivalpasset. Inskicket: se raden INSKICK nedan.
+- INSKICK: <!--INSKICK-->pågår<!--/INSKICK-->
+- **App Store-bilderna och ikonen byts med 1.1** (bilderna laddades upp 23 dec). Siffror före och efter släppet går inte att jämföra rakt av.
+- **Pusha inte master till origin förrän 1.1 är godkänd.** Pages ska inte få det nya innehållet före granskningen. Origin/master följer grenen `sjalv-1.0.1`, som ligger i `C:/GamesProjects/idle-cinema-sjalv`.
+- Typsnittet: 5, 2, B, Z (`tools/femman.py`, får inte köras igen) och C (`tools/cet.py`) är omritade för att gå att läsa.
+- Appen har inget Game Center, så inga sådana bilder ska bytas.
+- Apples timkvot delas av alla spel: `node tools/kvot.mjs` visar vad som är kvar. Slut 23 dec 09:25–10:00.
+
+### Bakgrund
 - **1.0.1 bygge 4 är VALID och IN_BETA_TESTING** (22 dec 20:41), Carl INSTALLED. Bygget har hela omritningen och Festivalpasset i Butiken. Inskickskoll 0 fel, likhetskoll högst 10 % (kör den mot `spel/`, inte repots rot), logg `bygg-1.0.1-b4.log`.
 - **Omritningen är klar** (gren `omritning`, mergad i 3c7ad1f). Före och efter: https://kingensdator.taildec823.ts.net/rapport/idle-cinema-popcorn-empire-omritning/
   - Grafiken ligger i rita.js, ikoner.js, figurer.js, rum.js, saker.js och filmbild.js. grafik.js exporterar dem vidare.
@@ -20,13 +30,17 @@
   - skriver bara vid ändring (506b854)
   - s8-vägarna /bild och /recension(er)
   - bakåtkompatibel med 1.0
-- **Inget pågår** (kollat igen 22 dec efter att byggjobbet job-000438 blev klart; allt efter bygget är gjort). Ingen vakt, ingen loop och inget köjobb. Inget är publicerat som självuppdatering.
 
 ## Väntar på
-- **Apple, beslutet om 1.0.** Tornet väcker.
+- **Apple, beslutet om 1.1.** Tornet väcker. Efter godkännandet: merga och pusha master (Pages får 1.1.0), kontrollera POST /reg och /dag mot cinema.8bitcat.io en gång.
+- **Carl:** ja eller nej till AI-ljudet.
 - **p6** (PPO-test och In-App Event «Nyårspremiären») och **s7:s In-App Event** kräver READY_FOR_SALE. De står som `--vantar` i tornet.
 
 ## Nästa steg när du väcks
+1. **1.1 avslagen:** läs skälet (`node asc/asc-app.mjs inskick`), rätta på master, nytt bygge, `bygge` + `skicka`.
+2. **1.1 godkänd:** pusha master, släpp nästa självuppdatering från master, ta bort worktreen, gör p6 (PPO-test, In-App Event) och s7.
+
+## Äldre plan (före 1.0-godkännandet, bara för historik)
 1. **1.0 avslagen:** läs skälet och rätta på master. Bygg sedan som nedan och kör `node asc/asc-app.mjs bygge` + `skicka`.
 2. **1.0 godkänd (READY_FOR_SALE), i denna ordning:**
    1. Bygge 4 är redan byggt. Bygg nytt bara om koden har ändrats sedan dess.

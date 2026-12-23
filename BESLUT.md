@@ -158,3 +158,10 @@ Mätt med `node spel/testa.cjs --snabb --lang sv|de|fi` (390×844 och 430×932, 
 - 2026-12-22: Festivalpasset säljs nu också i Butiken (efter guiden, tills det är köpt), inte bara i festivalrutan på helger. Annars hittar Apples granskare inte köpet en vardag. Butiken får fortfarande plats utan att bläddra (de 390, nivå 4). Granskningsbilder och Review Notes satta för premiarkvall och festivalpass. Bygge 3 har inte den ändringen, så bygg 1.0.1 bygge 4 före inskicket.
 
 - 2026-12-22: Omritningen klar med Opus 5.6: all grafik, menyerna, appikonen och App Store-bilderna. Figurerna är nu 20×30 bildpunkter (förut 16×24). Butiksbilderna tas en vanlig premiärkväll i november, så att de inte visar julpynt. 1.0 ligger kvar hos Apple orörd, så grafiken går ut som 1.0.1 bygge 4 i TestFlight. Självuppdateringen och 1.0.1-inskicket görs när 1.0 är godkänd.
+
+## 2026-12-23: självuppdateringen och 1.1
+- Självuppdateringen fick bara den nya grafiken. Allt nytt innehåll går via App Review som 1.1.
+- AI-ljudet togs bort (1.0.2 och 1.1) eftersom Carls godkännande saknas. Det hade gått ut i 1.0 och 1.0.1. Rekommenderat val: syntljud tills vidare, musikknappen dold.
+- Versalen C fick större öppning i typsnittet; rubrikerna lästes som «Oonstruye» i App Store-bilderna.
+- Proven väntar på händelsen i stället för på fasta tider (medaljen, Ny stad-rutan, festivalknappen, besökets bild).
+- Kontroller 1.1: prov sv/en/de/fr 0 fel, i18n 0 fel, likhet högst 11 % mot tolv spel, inga prisord i Nytt i versionen, inget Game Center, NAMNVAL.md har ingen rad för spelet.
