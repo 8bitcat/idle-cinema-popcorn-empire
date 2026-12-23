@@ -186,6 +186,7 @@ async function c2(b, port, tot, W = 390, H = 844){
   await ev(() => { window.SPEL.guideHoppa(); window.SPEL.X().forstaPass = false; window.SPEL.ge(30000, 40, 320); }); await stang(); await spela(10); await stang();
 
   // ---- s3: festivalen ----
+  for(let i = 0; i < 30 && !(await kn()).some(k => k.id === 'festival'); i++) await p.waitForTimeout(200);   // knappen ritas i nästa bildruta
   if(!(await kn()).some(k => k.id === 'festival')) fel.push('knappen Festival syns inte en lördag');
   await bild('fest-knapp');
   await tryck(/^festival$/, 500); await bild('fest-inbjudan');
@@ -199,7 +200,9 @@ async function c2(b, port, tot, W = 390, H = 844){
   // ---- p7: stegarna med de poäng juryn gett hittills ----
   await tryck(/^festFlik-stege$/, 400); await bild('stegar-poang');
   // guld: palmen hamnar i förrådet
-  await ev(() => { const f = window.SPEL.S().fest; f.p = 9999; }); await stang(); await spela(6); await stang();
+  await ev(() => { const f = window.SPEL.S().fest; f.p = 9999; }); await stang();
+  for(let i = 0; i < 20 && !(await ev(() => window.SPEL.S().lager.festpalm > 0)); i++) await spela(3);   // medaljen delas ut när nästa visning slutar
+  await stang();
   if(!(await ev(() => window.SPEL.S().lager.festpalm > 0))) fel.push('guld gav ingen Festivalpalm');
   await oppna('festival', {}, 'festival-guld');
   await ev(() => { window.SPEL.X().ko.length = 0; window.SPEL.stang(); });
@@ -228,7 +231,8 @@ async function c2(b, port, tot, W = 390, H = 844){
   // ---- s6: en ny stad efter Premiärpalatset ----
   if((await kn()).some(k => k.id === 'stad')) fel.push('knappen Ny stad syns före nivå 10');
   const fore = await ev(() => ({ bilj: window.SPEL.S().bilj, aff: Object.keys(window.SPEL.S().affischer).length, kop: Object.keys(window.SPEL.S().kop).length, stjM: window.SPEL.VA.stjMult() }));
-  await ev(() => { const s = window.SPEL.S(); s.stj = 155000; s.niva = 9; }); await p.waitForTimeout(1800);
+  await ev(() => { const s = window.SPEL.S(); s.stj = 155000; s.niva = 9; });
+  await p.waitForFunction(() => window.SPEL.X().modal?.typ === 'stad', null, { timeout: 12000, polling: 150 }).catch(() => {}); await p.waitForTimeout(400);
   if(!(await ev(() => window.SPEL.X().modal?.typ === 'stad'))) fel.push('rutan En ny stad visades inte på nivå 10');
   await bild('stad-ruta');
   await tryck(/^stadFlytta$/, 400); await bild('stad-saker');
@@ -290,6 +294,7 @@ async function c2(b, port, tot, W = 390, H = 844){
   await ev(async (m) => { const be = await import(m); await be.hamtaRecensioner(true); }, BE);
   if(!(await ev((b) => window.SPEL.S().bilj === b + 5, bj1))) fel.push('samma recension gav guldbiljetter två gånger');
   // ögonblicksbilden: högst en gång per 10 minuter och bara när den ändrats
+  await ev(() => { window.SPEL.S().besok.sistT = 0; window.SPEL.S().besok.sist = ''; }); await p.waitForTimeout(400); posts = 0;   // spelets egen runda kan redan ha skickat en bild
   await ev(() => { window.SPEL.S().besok.sistT = 0; window.SPEL.S().besok.sist = ''; });
   await ev(async (m) => { const be = await import(m); await be.skickaBild(); await be.skickaBild(); }, BE);
   if(posts !== 1) fel.push(`bilden skickades ${posts} gånger i rad (ska vara 1)`);
