@@ -1,4 +1,5 @@
-// Ljud och musik: filerna i audio/ (gjorda med vår lokala AI, se tools/ljud/) spelas med WebAudio.
+// Ljud och musik: filerna som står i audio/manifest.json spelas med WebAudio. Bara ljud som Carl har godkänt får ligga där;
+// AI-ljuden väntar i ljud-vantar/.
 // Saknas en fil spelas ett litet syntljud i stället, så spelet låter alltid något.
 // Capacitors filserver svarar på ljudfiler utan HTTP-status (status 0), så r.ok räcker inte som kontroll (APPLE-FEL.md).
 const K = 'idlecinema.ljud';
@@ -30,7 +31,9 @@ export function ljudStart(){
 }
 const SYNT = { pling: [1568, 1568, 0.35, 'triangle'], mynt: [1200, 1800, 0.08, 'square'], kassa: [900, 1500, 0.14, 'square'], stad: [700, 300, 0.12, 'sine'],
   kop: [880, 1320, 0.12, 'triangle'], klick: [600, 600, 0.03, 'square'], fanfar: [660, 1320, 0.5, 'triangle'], buss: [110, 90, 0.35, 'sawtooth'], oj: [400, 200, 0.2, 'sine'],
-  bygg: [220, 160, 0.08, 'square'], gava: [660, 1320, 0.25, 'triangle'], hjarta: [880, 1100, 0.12, 'sine'], dorr: [300, 260, 0.08, 'triangle'] };
+  bygg: [220, 160, 0.08, 'square'], gava: [660, 1320, 0.25, 'triangle'], hjarta: [880, 1100, 0.12, 'sine'], dorr: [300, 260, 0.08, 'triangle'],
+  biljett: [1400, 700, 0.06, 'square'], popcorn: [500, 900, 0.05, 'square'], gong: [196, 188, 1.2, 'sine'], projektor: [90, 110, 0.5, 'triangle'],
+  jubel: [784, 1568, 0.45, 'triangle'], skratt: [520, 660, 0.18, 'triangle'], flamt: [440, 700, 0.2, 'sine'] };
 let sistLjud = {};
 export function ljud(namn){
   if(!AC || !INST.effekter) return;
@@ -53,6 +56,7 @@ export function musik(namn, tvinga = false){
   g.gain.setValueAtTime(0, nu); g.gain.linearRampToValueAtTime(1, nu + 1); s.start(); spelar = { namn, s, g };
 }
 export const installning = () => INST;
+export const harMusik = () => !!Object.keys(MAN?.music || {}).length;   // utan musik visas ingen musikknapp
 export function satt(typ, pa){
   INST[typ] = !!pa; sparaInst();
   if(typ === 'musik' && musikGain) musikGain.gain.value = pa ? 0.42 : 0;

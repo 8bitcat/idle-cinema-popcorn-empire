@@ -2,7 +2,7 @@
 // Premiärpalatset, kassaskåpet och belöningarna. Varje ruta är { h, titel, rita } och ritas i sammetsramen (ui.js).
 // spel.js sköter kön, in- och uttoningen och trycken.
 import { L, LANG, LANGS, langName, setLang } from './i18n.js';
-import { installning, satt as sattLjud } from './ljud.js';
+import { installning, harMusik, satt as sattLjud } from './ljud.js';
 import { VERSION } from './config.js';
 import * as G from './grafik.js';
 import * as D from './data.js';
@@ -169,7 +169,7 @@ export const RUTOR = {
         ['betyg', L(['Rate the game', 'Betygsätt']), 'betyg', () => PL.betygKnapp(), 'petrol'],
         ['aterstall', L(['Restore purchases', 'Återställ köp']), 'aterstall', () => A.aterstall(), 'gradde'],
         ['integritet', L(['Privacy', 'Integritet']), 'skold', () => PL.oppna(PL.integritetUrl()), 'gradde'],
-      ];
+      ].filter(([id]) => id !== 'musik' || harMusik());
       kn.forEach(([id, namn, ikon, fn, farg], i) => knapp('m-' + id, x + (i % 2) * (bw + 8), y + 54 + Math.floor(i / 2) * 52, bw, 46, namn, fn, { farg, ik: ikon, size: 12 }));
       text(S().namn + ' · v' + VERSION, x + w / 2, y + 54 + 5 * 52 + 14, { size: 11, farg: C.papper2, align: 'center' });
     } },
