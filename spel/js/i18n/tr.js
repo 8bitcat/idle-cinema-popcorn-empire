@@ -127,6 +127,7 @@ export default {
   "The road to the Premiere Palace": "Gala Sarayı'na giden yol",
   "You are here": "Buradasın",
   "Level {0} of 10": "Seviye {0}/10",
+  "Level {0} of 15": "Seviye {0}/15",
   "Reward:": "Ödül:",
   "New:": "Yeni:",
   "The safe": "Kasa",

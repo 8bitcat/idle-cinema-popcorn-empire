@@ -120,6 +120,7 @@ export default {
   "The road to the Premiere Palace": "O caminho até o Palácio das Estreias",
   "You are here": "Você está aqui",
   "Level {0} of 10": "Nível {0} de 10",
+  "Level {0} of 15": "Nível {0} de 15",
   "Reward:": "Prêmio:",
   "New:": "Novo:",
   "The safe": "O cofre",

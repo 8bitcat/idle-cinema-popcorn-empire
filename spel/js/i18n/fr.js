@@ -125,6 +125,7 @@ export default {
   "The road to the Premiere Palace": "En route vers le Palais des Premières",
   "You are here": "Tu es ici",
   "Level {0} of 10": "Niveau {0} sur 10",
+  "Level {0} of 15": "Niveau {0} sur 15",
   "Reward:": "Prix :",
   "New:": "Nouveau :",
   "The safe": "Le coffre",

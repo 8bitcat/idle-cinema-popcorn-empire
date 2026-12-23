@@ -120,6 +120,7 @@ export default {
   "The road to the Premiere Palace": "La strada per il Palazzo delle Prime",
   "You are here": "Sei qui",
   "Level {0} of 10": "Livello {0} di 10",
+  "Level {0} of 15": "Livello {0} di 15",
   "Reward:": "Premio:",
   "New:": "Novità:",
   "The safe": "Cassaforte",

@@ -120,6 +120,7 @@ export default {
   "The road to the Premiere Palace": "De weg naar het Premièrepaleis",
   "You are here": "Je bent hier",
   "Level {0} of 10": "Level {0} van 10",
+  "Level {0} of 15": "Level {0} van 15",
   "Reward:": "Beloning:",
   "New:": "Nieuw:",
   "The safe": "De kluis",

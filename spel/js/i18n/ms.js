@@ -127,6 +127,7 @@ export default {
   "The road to the Premiere Palace": "Jalan ke Istana Perdana",
   "You are here": "Anda di sini",
   "Level {0} of 10": "Tahap {0} daripada 10",
+  "Level {0} of 15": "Tahap {0} daripada 15",
   "Reward:": "Ganjaran:",
   "New:": "Baharu:",
   "The safe": "Peti besi",

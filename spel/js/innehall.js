@@ -30,7 +30,7 @@ export const UPPG = [
   { id: 'rida', niva: 8, stj: 12, namn: ['Golden curtains', 'Guldridå'] },
 ];
 export const DELAR = 4;
-const UBAS = [1000, 37500, 3e5, 1.25e6, 4e6], USAL = [1, 1.2, 1.4, 1.7, 2], UDEL = [0.7, 0.9, 1.1, 1.3];
+const UBAS = [1000, 37500, 3e5, 1.8e6, 8e6], USAL = [1, 1.2, 1.4, 1.7, 2], UDEL = [0.8, 0.95, 1.05, 1.2];
 export const uppNiva = (i) => (S().sal[i] && S().sal[i].upp) | 0;
 export const uppDel = (i) => uppNiva(i) < UPPG.length ? (S().sal[i] && S().sal[i].uppDel) | 0 : 0;
 export const uppPris = (i, u = uppNiva(i), n = uppDel(i)) => Math.round(UBAS[u] * USAL[i] * UDEL[n] / 100) * 100;

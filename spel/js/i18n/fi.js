@@ -122,6 +122,7 @@ export default {
   "The road to the Premiere Palace": "Tie Ensi-iltapalatsiin",
   "You are here": "Olet tässä",
   "Level {0} of 10": "Taso {0}/10",
+  "Level {0} of 15": "Taso {0}/15",
   "Reward:": "Palkinto:",
   "New:": "Uutta:",
   "The safe": "Kassakaappi",

@@ -358,7 +358,7 @@ export const RUTOR = {
     rita(m, x, y, w, h){
       const s = S().saker.find(a => a.u === m.u); if(!s){ A.stang(); return; } const d = D.SAKER[s.id], b = G.sak(s.id, d.w, d.h, s.n, 0).c, bw = r2((w - 8) / 2);
       papper(x, y, w, 96); rit(b, x + 14 + (b.width < 30 ? 16 : 0), y + r2((92 - b.height * 2) / 2));
-      if(d.typ === 'disk'){ text(L(['Level {0} of 10', 'Nivå {0} av 10'], s.n), x + 96, y + 18, { size: 14, bold: true });
+      if(d.typ === 'disk'){ text(L(['Level {0} of 15', 'Nivå {0} av 15'], s.n), x + 96, y + 18, { size: 14, bold: true });
         stycke(s.id === 'kassa' ? (VA.pers('kassa') ? L(['The cashier sells {0} tickets per second.', 'Kassörskan säljer {0} biljetter i sekunden.'], String(D.PERSONAL.kassa.takt[VA.pers('kassa')]).replace('.', LANG === 'en' ? '.' : ',')) : L(['Tap the box office to sell a ticket. A cashier does it for you.', 'Tryck på kassan för att sälja en biljett. En kassörska gör det åt dig.'])) : L(['Sells for {0} coins each.', 'Säljer för {0} mynt styck.'], fmt(VA.diskPris(s))), x + 96, y + 40, w - 108, { size: 12, farg: C.text2, maxRader: 3, lh: 14 }); }
       else { text(L(['+{0} charm', '+{0} trivsel'], d.triv), x + 96, y + 18, { size: 14, bold: true }); stycke(L(['Charm gives more stars from every guest.', 'Trivsel ger fler stjärnor från varje gäst.']), x + 96, y + 40, w - 108, { size: 12, farg: C.text2, lh: 14 }); }
       if(d.typ === 'disk' && s.n < D.MAXDISK){ const k = prisKnapp('sakUpp', VA.uppPris(s), () => VA.uppSak(s.u)); knapp(k.id, x, y + 106, w, 48, L(['Upgrade', 'Uppgradera']) + ' · ' + k.etikett, k.fn, { farg: k.farg, ik: 'uppgr', size: 14 }); }

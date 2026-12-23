@@ -122,6 +122,7 @@ export default {
   "The road to the Premiere Palace": "Veien til Premierepalasset",
   "You are here": "Du er her",
   "Level {0} of 10": "Nivå {0} av 10",
+  "Level {0} of 15": "Nivå {0} av 15",
   "Reward:": "Belønning:",
   "New:": "Nytt:",
   "The safe": "Safen",

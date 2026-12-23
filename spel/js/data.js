@@ -12,8 +12,8 @@ export const NIVAER = [
   { namn: ['Picture Palace', 'Biopalatset'], stj: 40000, oppnar: ['the Party Room', 'Kalasrummet'], ger: [['Birthday party room', 'Kalasrum för födelsedagar'], ['Scary movie nights', 'Skräckkvällar'], ['Fountain', 'Fontän']] },
   { namn: ['Star Cinema', 'Stjärnbion'], stj: 85000, oppnar: ['Screen 5', 'Salong 5'], ger: [['Screen 5', 'Salong 5'], ['A third box office', 'En tredje biljettkassa']] },
   { namn: ['Gala Cinema', 'Galabiografen'], stj: 140000, oppnar: ['the VIP Lounge', 'VIP-loungen'], ger: [['VIP lounge', 'VIP-lounge'], ['Golden star statue', 'Guldstjärna på sockel']] },
-  { namn: ['Rooftop Cinema', 'Takbion'], stj: 220000, oppnar: ['the Rooftop Drive-in', 'Drive-in på taket'], ger: [['Drive-in on the roof', 'Drive-in på taket']] },
-  { namn: ['Premiere Palace', 'Premiärpalatset'], stj: 320000, oppnar: ['the Red Carpet', 'Röda mattan'], ger: [['The red carpet at the entrance', 'Röda mattan vid entrén'], ['Double stars at every premiere', 'Dubbla stjärnor på varje premiär']] },
+  { namn: ['Rooftop Cinema', 'Takbion'], stj: 250000, oppnar: ['the Rooftop Drive-in', 'Drive-in på taket'], ger: [['Drive-in on the roof', 'Drive-in på taket']] },
+  { namn: ['Premiere Palace', 'Premiärpalatset'], stj: 500000, oppnar: ['the Red Carpet', 'Röda mattan'], ger: [['The red carpet at the entrance', 'Röda mattan vid entrén'], ['Double stars at every premiere', 'Dubbla stjärnor på varje premiär']] },
 ];
 // vad varje nyhet i «ger» är, i samma ordning: sal, rum:<typ>, sak:<id>, pers:<id>, film eller - (inget). Nivårutan visar pris och väg dit.
 export const NIVANY = ['', 'sal sak:lask pers:stad film', 'sal rum:arkad sak:godis pers:maskin', 'rum:vanthall sak:kassa pers:vakt film', 'sal sak:popcorn sak:palm', 'rum:kalas film sak:fontan', 'sal sak:kassa', 'rum:vip sak:staty', 'rum:tak', '- -'].map(a => a.split(' '));
@@ -25,7 +25,7 @@ export function nivaAv(stj){ let n = 0; for(let i = 0; i < NIVAER.length; i++) i
 
 // ---------- salongerna ----------
 export const SAL_NIVA = [0, 1, 2, 4, 6];                       // nivån (0-räknad) då salong 1–5 får byggas
-export const SAL_PRIS = [0, 500, 8000, 300000, 4000000];
+export const SAL_PRIS = [0, 500, 8000, 300000, 3000000];
 const SALF = [1, 6, 60];
 export const MAXRADER = 4, PLATSER = 6, MAXDUK = 4;
 const RADP = [null, null, null, [90000, 200000], [1500000, 2500000]];
@@ -79,12 +79,12 @@ export const SAKER = {
   festmatta: { typ: 'dekor', w: 2, h: 2, pris: 0, niva: 0, triv: 6, gar: 1, kop: 'festivalpass', ikon: 'premiar', namn: ['Festival Carpet', 'Festivalmatta'] },
 };
 export const MAXDEKOR = 4;                                      // högst fyra av varje dekor
-export const MAXDISK = 10;                                      // diskarnas högsta nivå (utseendet ändras till nivå 5)
-export const DISKMULT = [0, 1, 1.8, 3, 5, 8, 9, 10, 11, 12, 13.5];   // vad en disk tar betalt på nivå 1–10
+export const MAXDISK = 15;                                      // diskarnas högsta nivå (utseendet ändras till nivå 5)
+export const DISKMULT = [0, 1, 1.8, 3, 5, 8, 9, 10, 11, 12, 13.5, 14.5, 15.5, 16.5, 17.5, 19];   // vad en disk tar betalt på nivå 1–15
 export const sakPris = (id, antal) => Math.round(SAKER[id].pris * Math.pow(SAKER[id].typ === 'dekor' ? 1.6 : 12, antal));
-export const diskUppPris = (id, niva) => Math.round(Math.max(120, SAKER[id].pris || 900) * 1.6 * Math.pow(8, Math.min(niva, 3) - 1) * Math.pow(3, Math.max(0, Math.min(niva, 5) - 3)) * Math.pow(1.5, Math.max(0, niva - 5)));
-export const kassaUppPris = (niva) => Math.round(400 * Math.pow(10, Math.min(niva, 3) - 1) * Math.pow(5, Math.max(0, Math.min(niva, 5) - 3)) * Math.pow(1.5, Math.max(0, niva - 5)));
-export const KASSAMULT = [0, 1, 1.15, 1.3, 1.5, 1.75, 1.8, 1.85, 1.9, 1.95, 2];          // en finare kassa tar lite mer betalt per biljett
+export const diskUppPris = (id, niva) => Math.round(Math.max(120, SAKER[id].pris || 900) * 1.6 * Math.pow(8, Math.min(niva, 3) - 1) * Math.pow(3, Math.max(0, Math.min(niva, 5) - 3)) * Math.pow(1.5, Math.max(0, Math.min(niva, 10) - 5)) * Math.pow(1.3, Math.max(0, niva - 10)));
+export const kassaUppPris = (niva) => Math.round(400 * Math.pow(10, Math.min(niva, 3) - 1) * Math.pow(5, Math.max(0, Math.min(niva, 5) - 3)) * Math.pow(1.5, Math.max(0, Math.min(niva, 10) - 5)) * Math.pow(1.3, Math.max(0, niva - 10)));
+export const KASSAMULT = [0, 1, 1.15, 1.3, 1.5, 1.75, 1.8, 1.85, 1.9, 1.95, 2, 2.05, 2.1, 2.15, 2.2, 2.25];          // en finare kassa tar lite mer betalt per biljett
 
 // ---------- personalen ----------
 // niva = när rollen öppnas (0-räknad). Varje steg kostar pris × faktor^steg.

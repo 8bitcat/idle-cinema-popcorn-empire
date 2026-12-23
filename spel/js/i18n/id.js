@@ -127,6 +127,7 @@ export default {
   "The road to the Premiere Palace": "Jalan menuju Istana Premier",
   "You are here": "Kamu di sini",
   "Level {0} of 10": "Level {0} dari 10",
+  "Level {0} of 15": "Level {0} dari 15",
   "Reward:": "Imbalan:",
   "New:": "Baru:",
   "The safe": "Brankas",
