@@ -166,3 +166,12 @@ Mätt med `node spel/testa.cjs --snabb --lang sv|de|fi` (390×844 och 430×932, 
 - Proven väntar på händelsen i stället för på fasta tider (medaljen, Ny stad-rutan, festivalknappen, besökets bild).
 - Kontroller 1.1: prov sv/en/de/fr 0 fel, i18n 0 fel, likhet högst 11 % mot tolv spel, inga prisord i Nytt i versionen, inget Game Center, NAMNVAL.md har ingen rad för spelet.
 - 1.1 bygge 5 inskickad 23 dec 11:02, reviewSubmission `50cc92fe`, med de två nya köpen ($1.99 och $4.99, som i spelets butik). Inskickskoll 0 fel, 0 ljudfiler i appen.
+
+## Balansen, 23 dec 2026 (gren `balans`, bygger på 1.1.0)
+- Mätt med balansagenten (spelets egen kod, tre frön, åtta köp). Målen: `C:\GamesProjects\balansagenten\mal.json`.
+- **Kassaskåpet** rymmer lika mycket som spelaren har tjänat genom att spela sedan sist (dubbelt med Dubbel biljettkassa) och är fullt på 4 h. Den som köpte Dubbel biljettkassa eller Premiärpalatset före ändringen behåller det gamla skåpet för alltid.
+- **Stjärnkraven** för nivå 6–10 är högre (sista 155 000 → 500 000). En gammal sparfil behåller nivån och samma andel av vägen till nästa (`regler: 2`, `nyaRegler()` i varld.js).
+- **Priserna** i slutet är lägre men köpen fler: salongsuppgraderingarna byggs i fyra delar och diskarna har 15 nivåer. Inget pris på något påbörjat har höjts.
+- **Gåvan** räknar hämtade gåvor, inte dagar i rad. En missad dag kostar ingenting.
+- **Köp:** högst ett erbjudande per pass, i ordningen Premiärpaketet, det som gäller för alltid, Biljettsäcken. «Populärast» är borttaget. Priser och innehåll i köpen är orörda.
+- **Fel i 1.1.0 rättat:** en utställd Festivalpalm (eller Festivalskylt/Festivalmatta) gjorde att spelet inte startade igen. Sakerna definieras nu i data.js.

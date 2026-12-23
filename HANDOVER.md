@@ -10,6 +10,7 @@
 - Typsnittet: 5, 2, B, Z (`tools/femman.py`, får inte köras igen) och C (`tools/cet.py`) är omritade för att gå att läsa.
 - Appen har inget Game Center, så inga sådana bilder ska bytas.
 - Apples timkvot delas av alla spel: `node tools/kvot.mjs` visar vad som är kvar. Slut 23 dec 09:25–10:00.
+- **Balansen är klar på grenen `balans`** (23 dec, se BESLUT.md). Släpps som självuppdatering 1.1.1 så fort 1.1 är godkänd: `node C:/GamesProjects/balansagenten/slapp-gren.mjs C:/GamesProjects/_balans/idlecinemapopcornempire 1.1.1 master "Better balance"`. Viktig: 1.1.0 startar inte igen för den som har ställt ut en Festivalpalm, och 1.1.1 rättar det.
 
 ### Bakgrund
 - **1.0.1 bygge 4 är VALID och IN_BETA_TESTING** (22 dec 20:41), Carl INSTALLED. Bygget har hela omritningen och Festivalpasset i Butiken. Inskickskoll 0 fel, likhetskoll högst 10 % (kör den mot `spel/`, inte repots rot), logg `bygg-1.0.1-b4.log`.
