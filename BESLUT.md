@@ -165,3 +165,4 @@ Mätt med `node spel/testa.cjs --snabb --lang sv|de|fi` (390×844 och 430×932, 
 - Versalen C fick större öppning i typsnittet; rubrikerna lästes som «Oonstruye» i App Store-bilderna.
 - Proven väntar på händelsen i stället för på fasta tider (medaljen, Ny stad-rutan, festivalknappen, besökets bild).
 - Kontroller 1.1: prov sv/en/de/fr 0 fel, i18n 0 fel, likhet högst 11 % mot tolv spel, inga prisord i Nytt i versionen, inget Game Center, NAMNVAL.md har ingen rad för spelet.
+- 1.1 bygge 5 inskickad 23 dec 11:02, reviewSubmission `50cc92fe`, med de två nya köpen ($1.99 och $4.99, som i spelets butik). Inskickskoll 0 fel, 0 ljudfiler i appen.

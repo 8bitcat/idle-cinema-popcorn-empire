@@ -4,9 +4,9 @@
 - **1.0 är ute** på App Store (READY_FOR_SALE). Självuppdateringen **1.0.2** ligger på Pages: 1.0-koden med den nya grafiken, utan AI-ljud.
 - **AI-ljudet väntar på Carl.** Inget godkännande finns nedskrivet. 1.0 (bygge 2) och självuppdateringen 1.0.1 hade med musiken och 17 effekter. Från 1.0.2 och 1.1 ligger filerna i `ljud-vantar/`, som aldrig packas, och spelet kör syntljud utan musik. Säger Carl ja: följ `ljud-vantar/README.md` och släpp som självuppdatering.
 - **1.1 (bygge 5)**, spelversion 1.1.0: festival, uppdrag, ny stad, kritiker, salongsuppgraderingar, besök hos vänner, köpen Premiärkväll och Festivalpasset. Inskicket: se raden INSKICK nedan.
-- INSKICK: <!--INSKICK-->pågår<!--/INSKICK-->
+- INSKICK: 1.1 bygge 5 skickades in 23 dec 11:02, reviewSubmission `50cc92fe…`, WAITING_FOR_REVIEW, AFTER_APPROVAL, med premiarkvall och festivalpass som inAppPurchaseVersion. CHN avstängt. TestFlight: IN_BETA_TESTING, Carl INSTALLED. **Ingen självuppdatering medan den granskas.**
 - **App Store-bilderna och ikonen byts med 1.1** (bilderna laddades upp 23 dec). Siffror före och efter släppet går inte att jämföra rakt av.
-- **Pusha inte master till origin förrän 1.1 är godkänd.** Pages ska inte få det nya innehållet före granskningen. Origin/master följer grenen `sjalv-1.0.1`, som ligger i `C:/GamesProjects/idle-cinema-sjalv`.
+- **Pusha inte master till origin förrän 1.1 är godkänd.** Pages ska inte få det nya innehållet före granskningen. Origin/master följer grenen `sjalv-1.0.1` (ingen worktree kvar).
 - Typsnittet: 5, 2, B, Z (`tools/femman.py`, får inte köras igen) och C (`tools/cet.py`) är omritade för att gå att läsa.
 - Appen har inget Game Center, så inga sådana bilder ska bytas.
 - Apples timkvot delas av alla spel: `node tools/kvot.mjs` visar vad som är kvar. Slut 23 dec 09:25–10:00.
@@ -38,7 +38,7 @@
 
 ## Nästa steg när du väcks
 1. **1.1 avslagen:** läs skälet (`node asc/asc-app.mjs inskick`), rätta på master, nytt bygge, `bygge` + `skicka`.
-2. **1.1 godkänd:** pusha master, släpp nästa självuppdatering från master, ta bort worktreen, gör p6 (PPO-test, In-App Event) och s7.
+2. **1.1 godkänd:** pusha master, släpp nästa självuppdatering från master, gör p6 (PPO-test, In-App Event) och s7.
 
 ## Äldre plan (före 1.0-godkännandet, bara för historik)
 1. **1.0 avslagen:** läs skälet och rätta på master. Bygg sedan som nedan och kör `node asc/asc-app.mjs bygge` + `skicka`.
