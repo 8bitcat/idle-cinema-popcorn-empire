@@ -45,7 +45,7 @@ Arkadaş kodunu paylaş ve kimin sinemasının en çok parladığını gör.
 
 Elle çizilmiş piksel sanatı. Kısa oyunlar, tek el, dikey ekran.
 
-Reklam yok, ganimet kutusu yok, takip yok. Her sinemaya ödeme yapmadan ulaşılabilir. İsteğe bağlı satın alımlar: Gala Sarayı Pasosu, Yönetmenin Hazinesi, Çift Gişe, Kırmızı Halı Dekoru, Gala Paketi, Bilet Çuvalı ve Mısır Kovası.
+Reklam yok, ganimet kutusu yok, takip yok. Her sinemaya ödeme yapmadan ulaşılabilir. İsteğe bağlı satın alımlar: Gala Sarayı Pasosu, Festival Kartı, Gala Gecesi, Yönetmenin Hazinesi, Çift Gişe, Kırmızı Halı Dekoru, Gala Paketi, Bilet Çuvalı ve Mısır Kovası.
 
 15 dilde.
 ```
@@ -68,4 +68,18 @@ https://8bitcat.github.io/idle-cinema-popcorn-empire/
 **Copyright**
 ```
 2026 8bitcat
+```
+
+**What's New** (1.1)
+```
+Duvarlara yeni boya ve yapacak çok daha fazla şey.
+
+• Tüm grafikler yeniden çizildi: seyirciler, ekip, salonlar, filmler, afişler ve menüler.
+• Her hafta sonu film festivali: yarışma filmlerini göster, jüriyi etkile ve madalya kazan.
+• Her gün üç yeni görev.
+• Her salonu altın perdeye kadar geliştir.
+• Film eleştirmenleri ve yıldızlar uğruyor. Her yeri temiz tut!
+• Gala Sarayı tamam mı? Yeni bir şehre taşın ve daha çok yıldızla yeniden başla.
+• Bir arkadaşının sinemasını ziyaret et ve yorum bırak.
+• Sayılar ve fiyatlar daha kolay okunuyor.
 ```

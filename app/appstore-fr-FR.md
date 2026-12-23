@@ -45,7 +45,7 @@ Partage ton code ami et découvre quel cinéma brille le plus.
 
 Pixel art dessiné à la main. Parties courtes, à une main, en mode portrait.
 
-Pas de pub, pas de coffres à butin et aucun pistage. Chaque cinéma est accessible sans payer. Achats facultatifs : Pass Palais des Premières, Coffre du réalisateur, Double caisse, Déco tapis rouge, Pack Première, Sac de billets et Seau de popcorn.
+Pas de pub, pas de coffres à butin et aucun pistage. Chaque cinéma est accessible sans payer. Achats facultatifs : Pass Palais des Premières, Pass du festival, Soirée de première, Coffre du réalisateur, Double caisse, Déco tapis rouge, Pack Première, Sac de billets et Seau de popcorn.
 
 Disponible en 15 langues.
 ```
@@ -68,4 +68,18 @@ https://8bitcat.github.io/idle-cinema-popcorn-empire/
 **Copyright**
 ```
 2026 8bitcat
+```
+
+**What's New** (1.1)
+```
+Un coup de peinture et beaucoup plus à faire.
+
+• Tous les graphismes sont redessinés : le public, l'équipe, les salles, les films, les affiches et les menus.
+• Festival du film chaque week-end : projette les films en compétition, séduis le jury et gagne des médailles.
+• Trois nouvelles missions par jour.
+• Améliore chaque salle, jusqu'au rideau doré.
+• Des critiques et des stars de cinéma te rendent visite. Garde tout propre !
+• Palais des Premières terminé ? Pars dans une nouvelle ville et recommence avec plus d'étoiles.
+• Visite le cinéma d'un ami et laisse un avis.
+• Les chiffres et les prix sont plus lisibles.
 ```

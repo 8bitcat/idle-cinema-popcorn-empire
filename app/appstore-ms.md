@@ -45,7 +45,7 @@ Kongsi kod rakan anda dan lihat pawagam siapa yang paling bersinar.
 
 Seni piksel lukisan tangan. Sesi pendek, satu tangan, skrin menegak.
 
-Tiada iklan, tiada kotak rampasan dan tiada penjejakan. Setiap pawagam boleh dicapai tanpa membayar. Pembelian pilihan: Pas Istana Perdana, Bilik Kebal Pengarah, Kaunter Berganda, Hiasan Karpet Merah, Pek Perdana, Guni Tiket dan Baldi Popcorn.
+Tiada iklan, tiada kotak rampasan dan tiada penjejakan. Setiap pawagam boleh dicapai tanpa membayar. Pembelian pilihan: Pas Istana Perdana, Pas Festival, Malam Tayangan Perdana, Bilik Kebal Pengarah, Kaunter Berganda, Hiasan Karpet Merah, Pek Perdana, Guni Tiket dan Baldi Popcorn.
 
 Tersedia dalam 15 bahasa.
 ```
@@ -68,4 +68,18 @@ https://8bitcat.github.io/idle-cinema-popcorn-empire/
 **Copyright**
 ```
 2026 8bitcat
+```
+
+**What's New** (1.1)
+```
+Cat baharu di dinding dan lebih banyak perkara untuk dilakukan.
+
+• Semua grafik dilukis semula: penonton, kru, setiap bilik, filem, poster dan menu.
+• Festival filem setiap hujung minggu: tayangkan filem pertandingan, pikat juri dan menangi pingat.
+• Tiga tugasan baharu setiap hari.
+• Naik taraf setiap dewan hingga ke tirai emas.
+• Pengkritik dan bintang filem datang melawat. Pastikan semuanya kemas!
+• Istana Perdana sudah siap? Pindah ke bandar baharu dan mula semula dengan lebih banyak bintang.
+• Lawati pawagam rakan dan tinggalkan ulasan.
+• Nombor dan harga lebih mudah dibaca.
 ```

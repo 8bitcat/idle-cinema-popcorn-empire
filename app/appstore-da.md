@@ -45,7 +45,7 @@ Del din vennekode og se, hvis biograf skinner klarest.
 
 Håndtegnet pixelkunst. Korte spil, én hånd, stående skærm.
 
-Ingen reklamer, ingen lootbokse og ingen sporing. Alle biografer kan nås uden at betale. Valgfrie køb: Premierepaladset, Instruktørens boks, Dobbelt billetluge, Rød løber-pynt, Premierepakken, Billetsæk og Popcornspand.
+Ingen reklamer, ingen lootbokse og ingen sporing. Alle biografer kan nås uden at betale. Valgfrie køb: Premierepaladset, Festivalpasset, Premiereaften, Instruktørens boks, Dobbelt billetluge, Rød løber-pynt, Premierepakken, Billetsæk og Popcornspand.
 
 Findes på 15 sprog.
 ```
@@ -68,4 +68,18 @@ https://8bitcat.github.io/idle-cinema-popcorn-empire/
 **Copyright**
 ```
 2026 8bitcat
+```
+
+**What's New** (1.1)
+```
+Ny maling på væggene og meget mere at lave.
+
+• Al grafik er tegnet om: publikum, personale, rum, film, plakater og menuer.
+• Filmfestival hver weekend: vis konkurrencefilmene, imponér juryen og vind medaljer.
+• Tre nye opgaver hver dag.
+• Opgradér hver sal, helt til et tæppe i guld.
+• Filmkritikere og filmstjerner kommer på besøg. Hold det rent!
+• Færdig med Premierepaladset? Flyt til en ny by og begynd forfra med flere stjerner.
+• Besøg en vens biograf og skriv en anmeldelse.
+• Tal og priser er lettere at læse.
 ```
