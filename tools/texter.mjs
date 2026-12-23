@@ -9,6 +9,7 @@ for (const f of FILER) {
   for (const m of s.matchAll(RE)) {
     const en = m[1].replace(/\\'/g, "'"), sv = m[2].replace(/\\'/g, "'");
     if (/^[a-z0-9_]+$/.test(en) && /^[a-z0-9_]+$/.test(sv)) continue;   // id-par (ritordning m.m.), ingen text
+    if (/^\.\w+\.$/.test(en)) continue;   // bildrader i pixelkartor
     ut[en] = sv;
   }
 }

@@ -65,7 +65,6 @@ const MEDALJ = [['Bronze', 'Brons'], ['Silver', 'Silver'], ['Gold', 'Guld']];
 const MEDFARG = [[0xf4b888, 0xd08850, 0xa05c34, 0x6e3c24], [0xfff8ec, 0xdcd6cc, 0xaca49c, 0x767068], [0xfff0a0, 0xfad05c, 0xe8a83c, 0x8a5820]];
 
 // ---------- dekoren: Festivalpalmen på sin sockel ----------
-D.SAKER.festpalm = { typ: 'dekor', w: 1, h: 1, pris: 0, niva: 0, triv: 10, kop: 'festival', ikon: 'stjarna', namn: ['Festival Palm', 'Festivalpalm'] };
 const FROND = ['.....yy.....', '..y..yg..y..', '...g.yg.g...', 'y...gyggg..y', '.gg..ygg.gg.', '...g.yg.g...', '....gyggg...', '.....yg.....'];
 G.nySak('festpalm', 34, (P) => { const gu = F.guld, st = F.sten;
   P.skugga(8, 31, 8, 2); P.rect(2, 21, 12, 10, st[1]); P.rect(2, 21, 1, 10, st[0]); P.rect(13, 21, 1, 10, st[3]); P.rect(1, 19, 14, 3, st[0]); P.rect(1, 21, 14, 1, st[2]); P.rect(1, 30, 14, 2, st[1]); P.rect(1, 30, 14, 1, st[0]); P.rect(1, 31, 14, 1, st[3]); P.rect(4, 24, 8, 4, gu[2]); P.rect(4, 24, 8, 1, gu[0]); P.rect(4, 27, 8, 1, gu[4]); P.rect(6, 25, 4, 1, gu[4]);
@@ -233,8 +232,6 @@ function vad(b){
 }
 
 // ---------- dekoren i passet: Festivalskylten och Festivalmattan ----------
-D.SAKER.festskylt = { typ: 'dekor', w: 1, h: 1, pris: 0, niva: 0, triv: 6, kop: 'festivalpass', ikon: 'premiar', namn: ['Festival Sign', 'Festivalskylt'] };
-D.SAKER.festmatta = { typ: 'dekor', w: 2, h: 2, pris: 0, niva: 0, triv: 6, gar: 1, kop: 'festivalpass', ikon: 'premiar', namn: ['Festival Carpet', 'Festivalmatta'] };
 const STATY = ['.....yy.....', '..y..yg..y..', '...g.yg.g...', '.gg.gyggg.g.', '....gyggg...', '.....yg.....', '.....yg.....', '....gggg....', '....yggG....', '...gggggG...', '..GGGGGGGG..'];
 G.nySak('festskylt', 34, (P) => { const gu = F.guld, pe = F.petrol, tr = F.tra;
   P.skugga(8, 32, 7, 2);

@@ -72,6 +72,11 @@ export const SAKER = {
   guldrep:     { typ: 'dekor', w: 2, h: 1, pris: 0, niva: 0, triv: 6, kop: 'rodamattan', ikon: 'premiar', namn: ['Golden Rope', 'Guldrep'] },
   stralkastare:{ typ: 'dekor', w: 1, h: 1, pris: 0, niva: 0, triv: 6, kop: 'rodamattan', ikon: 'premiar', namn: ['Spotlight', 'Strålkastare'] },
   fotovagg:    { typ: 'dekor', w: 2, h: 1, pris: 0, niva: 0, triv: 6, kop: 'rodamattan', ikon: 'premiar', namn: ['Photo Wall', 'Fotovägg'] },
+  // festivalens saker (festival.js). De måste finnas här: varld.js läser sparfilen och bygger lobbyn innan festival.js har laddats,
+  // och en sparfil med en utställd festivalpalm stoppade annars hela spelet vid start (fel i 1.1.0).
+  festpalm: { typ: 'dekor', w: 1, h: 1, pris: 0, niva: 0, triv: 10, kop: 'festival', ikon: 'stjarna', namn: ['Festival Palm', 'Festivalpalm'] },
+  festskylt: { typ: 'dekor', w: 1, h: 1, pris: 0, niva: 0, triv: 6, kop: 'festivalpass', ikon: 'premiar', namn: ['Festival Sign', 'Festivalskylt'] },
+  festmatta: { typ: 'dekor', w: 2, h: 2, pris: 0, niva: 0, triv: 6, gar: 1, kop: 'festivalpass', ikon: 'premiar', namn: ['Festival Carpet', 'Festivalmatta'] },
 };
 export const MAXDEKOR = 4;                                      // högst fyra av varje dekor
 export const MAXDISK = 10;                                      // diskarnas högsta nivå (utseendet ändras till nivå 5)
